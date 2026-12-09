@@ -3,25 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Albufeira Pulse — Local Guide &amp; Events</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script id="pulseEventSchema" type="application/ld+json">[]</script>
+  <title>Albufeira Pulse — Events, Map &amp; Community Hub</title>
   <style>
     :root {
-      --bg-canvas: #090b16;
-      --bg-card: #121629;
-      --bg-elevated: #1a203b;
-      --border-subtle: rgba(255, 255, 255, 0.12);
-      --text-main: #f8fafc;
-      --text-muted: #a3b1cc;
-      --neon-pink: #ff2a85;
-      --neon-cyan: #00f0ff;
-      --neon-amber: #ffbe0b;
+      --bg-navy: #0B1020;
+      --bg-panel: #121A32;
+      --bg-card: #17213E;
+      --cyan: #00E5FF;
+      --pink: #FF2A85;
+      --white: #F8FAFC;
+      --muted: #A9B7D0;
+      --border: rgba(0, 229, 255, 0.22);
     }
 
     * {
@@ -31,3064 +23,711 @@
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
+      background-color: var(--bg-navy);
+      color: var(--white);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
       min-height: 100vh;
     }
 
-    h1, h2, h3, .brand-title {
-      font-family: 'Outfit', sans-serif;
-      letter-spacing: -0.02em;
+    a {
+      color: var(--cyan);
+      text-decoration: none;
     }
 
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: rgba(11, 14, 28, 0.92);
-      backdrop-filter: blur(14px);
-      border-bottom: 1.5px solid var(--border-subtle);
-    }
-
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 12px 18px;
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
+      padding: 18px 28px;
+      background: rgba(11, 16, 32, 0.92);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
       gap: 14px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-home-link {
+    .klaus-badge {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: inherit;
-      cursor: pointer;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--cyan);
+      border-radius: 999px;
+      padding: 6px 14px 6px 8px;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.16);
     }
 
-    .mascot-stage {
-      width: 58px;
-      height: 58px;
+    .klaus-avatar {
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 25%, #1e2952, #0b0e1c 75%);
-      border: 2px solid var(--neon-cyan);
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.3);
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 42, 133, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      overflow: hidden;
     }
 
-    .brand-mascot {
-      width: 50px;
-      height: 50px;
-      object-fit: contain;
-      display: block;
-    }
-
-    .brand-mascot.waving {
-      animation: klausWave 0.75s ease-in-out 2;
-    }
-
-    @keyframes klausWave {
-      0%, 100% { transform: rotate(0deg) scale(1); }
-      25% { transform: rotate(-10deg) scale(1.05); }
-      75% { transform: rotate(10deg) scale(1.05); }
-    }
-
-    .brand-title {
-      font-size: 1.5rem;
-      font-weight: 800;
-      background: linear-gradient(90deg, #ff4da6, #ffbe0b, #00f0ff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1.1;
-    }
-
-    .header-right {
+    .klaus-meta {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
+      line-height: 1.15;
     }
 
-    .admin-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
+    .klaus-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--white);
     }
 
-    .auth-status {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
-      color: var(--text-muted);
-    }
-
-    .auth-status.signed-in {
-      border-color: rgba(0, 240, 255, 0.5);
-      color: var(--neon-cyan);
-    }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      gap: 6px;
-      background: var(--bg-elevated);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-      scrollbar-width: none;
-    }
-
-    .nav-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    .nav-btn {
-      background: transparent;
-      color: var(--text-muted);
-      border: none;
-      padding: 7px 13px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: all 0.2s ease;
-    }
-
-    .nav-btn:hover {
-      color: var(--text-main);
-    }
-
-    .nav-btn.active {
-      background: linear-gradient(135deg, var(--neon-pink), #d91b6c);
-      color: #ffffff;
-      box-shadow: 0 2px 12px rgba(255, 42, 133, 0.35);
-    }
-
-    .klaus-speech-bubble {
-      display: none;
-      max-width: 640px;
-      margin: 10px auto 0;
-      background: linear-gradient(135deg, rgba(26, 32, 59, 0.98), rgba(14, 18, 36, 0.98));
-      border: 1.5px solid var(--neon-cyan);
-      border-radius: 16px;
-      padding: 12px 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-      font-size: 0.88rem;
-      color: var(--text-main);
-    }
-
-    .klaus-speech-bubble.visible {
-      display: block;
-    }
-
-    .klaus-bubble-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 4px;
-    }
-
-    .klaus-bubble-tag {
+    .klaus-role {
       font-size: 0.72rem;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .site-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--white);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-panel);
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--cyan);
+      color: var(--bg-navy);
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .hero-strip {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+    }
+
+    .klaus-spotlight {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      border-color: rgba(0, 229, 255, 0.4);
+    }
+
+    .klaus-feature-art {
+      width: 96px;
+      height: 96px;
+      border-radius: 20px;
+      background: linear-gradient(160deg, #172242 0%, #0E152B 100%);
+      border: 1.5px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.14);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--neon-amber);
+      letter-spacing: 0.08em;
+      color: var(--pink);
+      margin-bottom: 6px;
     }
 
-    .klaus-bubble-actions {
+    .panel h2 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+      color: var(--white);
+    }
+
+    .panel p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .filters-bar {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 26px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
     }
 
-    .klaus-next-tip-btn,
-    .klaus-bubble-close {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      border-radius: 8px;
-      padding: 2px 8px;
-      font-size: 0.74rem;
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-label {
+      font-size: 0.82rem;
       font-weight: 700;
-      cursor: pointer;
-    }
-
-    main {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 22px 18px 64px;
-    }
-
-    .section-view {
-      display: none;
-    }
-
-    .section-view.active {
-      display: block;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .scrollable-pills {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      max-width: 100%;
-      scrollbar-width: none;
-    }
-
-    .scrollable-pills::-webkit-scrollbar {
-      display: none;
+      color: var(--muted);
+      margin-right: 4px;
     }
 
     .pill-btn {
       background: var(--bg-card);
-      color: var(--text-muted);
-      border: 1.5px solid var(--border-subtle);
-      padding: 6px 14px;
+      color: var(--white);
+      border: 1px solid rgba(248, 250, 252, 0.16);
       border-radius: 999px;
-      font-size: 0.82rem;
+      padding: 8px 15px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: all 0.2s ease;
+      transition: all 0.15s ease;
     }
 
     .pill-btn:hover {
-      border-color: var(--neon-cyan);
-      color: var(--text-main);
+      border-color: var(--cyan);
     }
 
     .pill-btn.active {
-      background: rgba(0, 240, 255, 0.16);
-      border-color: var(--neon-cyan);
-      color: var(--neon-cyan);
-    }
-
-    .pulse-spotlight-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding: 10px 14px;
-      background: linear-gradient(90deg, rgba(255, 42, 133, 0.12), rgba(0, 240, 255, 0.1));
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-    }
-
-    .spotlight-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .spotlight-chip {
-      background: var(--bg-elevated);
-      color: var(--text-muted);
-      border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .spotlight-chip.active {
-      background: var(--neon-pink);
-      border-color: var(--neon-pink);
-      color: #ffffff;
-    }
-
-    .spotlight-chip.holiday.active {
-      background: linear-gradient(135deg, #16a34a, #0284c7);
-      border-color: #4ade80;
-      color: #ffffff;
-    }
-
-    .spotlight-next-up {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--neon-amber);
-      cursor: pointer;
-    }
-
-    .btn-primary,
-    .action-btn {
-      background: linear-gradient(135deg, var(--neon-pink), #d91b6c);
-      color: #ffffff;
-      border: none;
-      padding: 8px 15px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 3px 14px rgba(255, 42, 133, 0.35);
-    }
-
-    .btn-secondary {
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      border: 1.5px solid var(--border-subtle);
-      padding: 7px 13px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.82rem;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .btn-edit {
-      background: rgba(0, 240, 255, 0.14);
-      color: var(--neon-cyan);
-      border: 1px solid rgba(0, 240, 255, 0.45);
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    .grid-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(0, 240, 255, 0.45);
-    }
-
-    .card.event-card-clickable,
-    .card.venue-card-clickable {
-      cursor: pointer;
-    }
-
-    .card.past-event-dimmed {
-      opacity: 0.56;
-    }
-
-    .card-img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: 260px;
-      object-fit: contain;
-      background: #0b0e1c;
-      padding: 6px;
-      display: block;
-    }
-
-    .card-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
-    }
-
-    .card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: var(--neon-cyan);
-      font-weight: 600;
-    }
-
-    .vice-sticker {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 6px;
-      font-size: 0.72rem;
+      background: var(--cyan);
+      color: var(--bg-navy);
+      border-color: var(--cyan);
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
 
-    .sticker-pink {
-      background: rgba(255, 42, 133, 0.2);
-      color: #ff7ab2;
-      border: 1px solid rgba(255, 42, 133, 0.5);
+    .pill-btn.soon.active {
+      background: var(--pink);
+      color: var(--white);
+      border-color: var(--pink);
     }
 
-    .sticker-cyan {
-      background: rgba(0, 240, 255, 0.16);
-      color: var(--neon-cyan);
-      border: 1px solid rgba(0, 240, 255, 0.45);
-    }
-
-    .sticker-amber {
-      background: rgba(255, 190, 11, 0.18);
-      color: var(--neon-amber);
-      border: 1px solid rgba(255, 190, 11, 0.45);
-    }
-
-    .card-title {
-      font-size: 1.12rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .card-desc {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      flex: 1;
-    }
-
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-subtle);
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .map-day-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding: 10px 14px;
+    .date-input,
+    .quick-btn {
       background: var(--bg-card);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 14px;
-    }
-
-    .map-day-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .map-day-controls input[type="date"] {
-      width: auto;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-    }
-
-    .map-day-summary {
-      font-size: 0.82rem;
-      color: var(--neon-cyan);
-      font-weight: 700;
-    }
-
-    #homeMap,
-    #albufeiraMap {
-      width: 100%;
-      height: 360px;
-      border-radius: 16px;
-      border: 1.5px solid var(--border-subtle);
-      margin-bottom: 20px;
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    #venueDetailMap {
-      width: 100%;
-      height: 220px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border-subtle);
-      margin-top: 10px;
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    .venue-link-btn {
-      background: rgba(0, 240, 255, 0.12);
-      color: var(--neon-cyan);
-      border: 1px solid rgba(0, 240, 255, 0.45);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
+      color: var(--white);
+      border: 1px solid rgba(248, 250, 252, 0.2);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .gmaps-link-btn {
-      background: rgba(255, 190, 11, 0.14);
-      color: var(--neon-amber);
-      border: 1px solid rgba(255, 190, 11, 0.45);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .retro-info-strip {
+    .main-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 22px;
+      margin-bottom: 26px;
     }
 
-    .retro-tile {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 14px;
+    .map-box {
+      background: radial-gradient(circle at 30% 25%, rgba(0, 229, 255, 0.12), transparent 55%),
+                  radial-gradient(circle at 80% 75%, rgba(255, 42, 133, 0.12), transparent 55%),
+                  #0E162C;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      min-height: 290px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pin-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .pin-card {
+      background: rgba(23, 33, 62, 0.92);
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      border-radius: 12px;
       padding: 12px 14px;
     }
 
-    .emergency-banner {
-      background: linear-gradient(135deg, rgba(255, 42, 133, 0.16), rgba(0, 240, 255, 0.12));
-      border: 1.5px solid rgba(255, 42, 133, 0.45);
-      border-radius: 16px;
-      padding: 18px 20px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+    .pin-card strong {
+      display: block;
+      color: var(--cyan);
+      font-size: 0.94rem;
+      margin-bottom: 3px;
     }
 
-    .emergency-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 14px;
+    .pin-card span {
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
-    .emergency-card {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-subtle);
-      border-left: 4px solid var(--neon-pink);
-      border-radius: 14px;
-      padding: 15px 16px;
+    .event-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-    }
-
-    .emergency-card.cyan-accent {
-      border-left-color: var(--neon-cyan);
-    }
-
-    .emergency-card.amber-accent {
-      border-left-color: var(--neon-amber);
-    }
-
-    .emergency-cat {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-    }
-
-    .emergency-name {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .emergency-phones {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 2px;
-    }
-
-    .phone-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-elevated);
-      color: var(--neon-cyan);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      text-decoration: none;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 7, 15, 0.78);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 2000;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 18px;
-      width: 100%;
-      max-width: 560px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
-    }
-
-    .poster-modal-box {
-      max-width: 720px;
-    }
-
-    .full-poster-frame {
-      width: 100%;
-      background: #070913;
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .full-poster-img {
-      display: block;
-      max-width: 100%;
-      max-height: 68vh;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      border-radius: 8px;
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
       gap: 12px;
     }
 
-    .form-grid {
+    .event-item {
+      background: var(--bg-card);
+      border: 1px solid rgba(248, 250, 252, 0.1);
+      border-left: 4px solid var(--cyan);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .event-item.holiday {
+      border-left-color: var(--pink);
+    }
+
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .event-item h3 {
+      font-size: 1rem;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+
+    .event-item p {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .community-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .tag-chip {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .faq-list {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .form-group.full {
-      grid-column: 1 / -1;
-    }
-
-    label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    input, select, textarea {
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      width: 100%;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--neon-cyan);
-    }
-
-    textarea {
-      min-height: 85px;
-      resize: vertical;
-    }
-
-    .modal-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    footer {
-      max-width: 1280px;
-      margin: 0 auto 84px;
-      padding: 0 18px;
-    }
-
-    .impressum-box {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 20px 22px;
-      color: var(--text-muted);
-      font-size: 0.84rem;
-      line-height: 1.6;
-    }
-
-    .impressum-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .impressum-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .impressum-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
       margin-top: 10px;
     }
 
-    .impressum-sub {
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--neon-cyan);
-      margin-bottom: 4px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 20px;
+    .faq-card {
       background: var(--bg-card);
-      border: 1.5px dashed var(--border-subtle);
-      border-radius: 16px;
-      color: var(--text-muted);
-      grid-column: 1 / -1;
+      border: 1px solid rgba(248, 250, 252, 0.12);
+      border-radius: 14px;
+      padding: 16px;
     }
 
-    @media (max-width: 640px) {
-      .form-grid {
+    .faq-card h3 {
+      font-size: 0.96rem;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .faq-card p {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-strip,
+      .main-grid,
+      .community-grid,
+      .faq-list {
         grid-template-columns: 1fr;
-      }
-    }
-
-    .mobile-fab-add {
-      display: none;
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: 18px;
-      z-index: 2100;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      border: 2px solid #fffdf7;
-      background: linear-gradient(135deg, var(--neon-pink), #d91b6c);
-      color: #ffffff;
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.85rem;
-      font-weight: 800;
-      line-height: 1;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      box-shadow: 0 6px 22px rgba(255, 42, 133, 0.55), 0 3px 10px rgba(0, 0, 0, 0.75);
-    }
-
-    .mobile-fab-add:active {
-      transform: translateX(-50%) scale(0.94);
-    }
-
-    @media (max-width: 768px) {
-      .mobile-fab-add {
-        display: flex;
       }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <a id="klausHomeLink" class="brand-home-link" href="#events" aria-label="Albufeira Pulse Home" title="Albufeira Pulse Home">
-          <div class="mascot-stage">
-            <img
-              id="brandMascotImg"
-              class="brand-mascot"
-              src="./klaus-logo.svg"
-              alt="Klaus mascot — Home"
-            />
-          </div>
-          <span class="brand-title">Albufeira Pulse</span>
-        </a>
-      </div>
-
-      <div class="header-right">
-        <div class="admin-bar">
-          <button id="openAddEventBtn" class="action-btn" type="button" data-i18n="btn.addEvent">+ Add Event</button>
-          <button id="openAddVenueBtn" class="btn-secondary" type="button" data-i18n="btn.addVenue">+ Add Venue</button>
-          <div class="filter-pills" id="langSwitcher" role="group" aria-label="Idioma / Language">
-            <button id="langEnBtn" class="pill-btn active" type="button" data-lang="en">EN</button>
-            <button id="langPtBtn" class="pill-btn" type="button" data-lang="pt">PT</button>
-          </div>
-          <span id="authStatusBadge" class="auth-status">Signed Out</span>
-          <button id="authToggleBtn" class="btn-secondary" type="button">Sign In</button>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="klaus-badge" aria-label="Klaus mascot badge">
+        <div class="klaus-avatar">
+          <!-- Custom SVG Seagull Mascot: Klaus (no rainbow colors) -->
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Klaus the Albufeira Pulse seagull">
+            <path d="M16 42C16 28 24 18 35 18C44 18 50 24 50 32C50 41 43 48 32 48H18L16 42Z" fill="#F8FAFC"/>
+            <path d="M49 27L58 30L49 34V27Z" fill="#FF2A85"/>
+            <circle cx="42" cy="26" r="2.6" fill="#0B1020"/>
+            <circle cx="42.8" cy="25.2" r="0.9" fill="#00E5FF"/>
+            <path d="M22 36C27 33 34 34 39 39C34 42 26 42 22 36Z" fill="#00E5FF"/>
+            <path d="M20 44C26 47 37 47 44 43L42 49H22L20 44Z" fill="#00E5FF"/>
+            <path d="M27 49V55M36 49V55" stroke="#FF2A85" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
         </div>
-
-        <nav class="nav-tabs" aria-label="Primary Sections">
-          <button class="nav-btn active" data-tab="events" data-i18n="nav.events">Events</button>
-          <button class="nav-btn" data-tab="venues" data-i18n="nav.venues">Venues &amp; Map</button>
-          <button class="nav-btn" data-tab="classifieds" data-i18n="nav.classifieds">Classifieds</button>
-          <button class="nav-btn" data-tab="forum" data-i18n="nav.forum">Forum</button>
-          <button class="nav-btn" data-tab="links" data-i18n="nav.links">Useful Links</button>
-          <button class="nav-btn" data-tab="emergency" data-i18n="nav.emergency">Emergency</button>
-        </nav>
+        <div class="klaus-meta">
+          <span class="klaus-name">Klaus</span>
+          <span class="klaus-role">Mascot • APC</span>
+        </div>
       </div>
+      <div class="site-title">Albufeira Pulse</div>
+    </div>
+
+    <div class="lang-toggle" role="group" aria-label="Language switcher">
+      <button type="button" class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+      <button type="button" class="lang-btn" id="btn-pt" onclick="setLang('pt')">PT</button>
     </div>
   </header>
 
-  <div id="klausSpeechBubble" class="klaus-speech-bubble" role="status" aria-live="polite">
-    <div class="klaus-bubble-top">
-      <span id="klausBubbleTag" class="klaus-bubble-tag">Klaus • Daily Albufeira Tip</span>
-      <div class="klaus-bubble-actions">
-        <button id="klausNextTipBtn" class="klaus-next-tip-btn" type="button">Next tip</button>
-        <button id="klausBubbleCloseBtn" class="klaus-bubble-close" type="button" aria-label="Dismiss tip">✕</button>
-      </div>
-    </div>
-    <div id="klausSpeechText"></div>
-  </div>
-
-  <main>
-    <!-- EVENTS SECTION -->
-    <section id="section-events" class="section-view active">
-      <div class="toolbar">
-        <div class="filter-pills scrollable-pills" id="eventCategoryFilters">
-          <button class="pill-btn active" data-category="ALL" data-i18n="cat.all">All</button>
-          <button class="pill-btn" data-category="MARKETS" data-i18n="cat.markets">Markets</button>
-          <button class="pill-btn" data-category="MUSIC & NIGHTLIFE" data-i18n="cat.music">Music &amp; Nightlife</button>
-          <button class="pill-btn" data-category="ARTS & CULTURE" data-i18n="cat.arts">Arts &amp; Culture</button>
-          <button class="pill-btn" data-category="FAMILY & FESTIVALS" data-i18n="cat.family">Family &amp; Festivals</button>
-          <button class="pill-btn" data-category="SPORTS & OUTDOORS" data-i18n="cat.sports">Sports &amp; Outdoors</button>
+  <main class="container">
+    <section class="hero-strip">
+      <div class="panel klaus-spotlight">
+        <div class="klaus-feature-art">
+          <svg width="72" height="72" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Klaus featured illustration">
+            <circle cx="32" cy="32" r="28" stroke="#00E5FF" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <path d="M14 43C14 27 23 16 36 16C46 16 52 23 52 32C52 42 44 50 31 50H16L14 43Z" fill="#F8FAFC"/>
+            <path d="M51 27L60 30.5L51 35V27Z" fill="#FF2A85"/>
+            <circle cx="43" cy="25" r="3" fill="#0B1020"/>
+            <circle cx="44" cy="24" r="1" fill="#00E5FF"/>
+            <path d="M21 36C27 32 35 34 41 40C35 44 26 44 21 36Z" fill="#00E5FF"/>
+            <path d="M19 45C27 49 38 49 46 44L43 51H21L19 45Z" fill="#FF2A85"/>
+            <path d="M27 51V57M36 51V57" stroke="#00E5FF" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
         </div>
-      </div>
-
-      <div class="pulse-spotlight-bar" id="eventSpotlightBar">
-        <div class="spotlight-pills" role="group" aria-label="Quick Event Views">
-          <button type="button" class="spotlight-chip active" data-spotlight="SOON">Coming Up Soon</button>
-          <button type="button" class="spotlight-chip holiday" data-spotlight="HOLIDAYS">🎄 Christmas &amp; New Year's</button>
-          <button type="button" class="spotlight-chip" data-spotlight="ALL">Full Calendar</button>
-          <button type="button" class="spotlight-chip" id="pendingFilterChip" data-spotlight="PENDING" style="display:none;">Pending Review</button>
-        </div>
-        <span id="nextBigEventCallout" class="spotlight-next-up" title="Jump to next featured event"></span>
-      </div>
-
-      <div class="map-day-bar">
-        <div class="map-day-controls">
-          <label for="eventMapDateInput" style="margin:0; color:var(--text-main); font-weight:700;">Map Day:</label>
-          <input id="eventMapDateInput" type="date" />
-          <button id="eventMapTodayBtn" class="btn-secondary" type="button">Today</button>
-          <button id="eventMapAllDaysBtn" class="btn-secondary" type="button">All Event Days</button>
-        </div>
-        <span id="homeMapStatus" class="map-day-summary"></span>
-      </div>
-
-      <div id="homeMap"></div>
-      <div id="eventsGrid" class="grid-cards"></div>
-    </section>
-
-    <!-- VENUES & MAP SECTION -->
-    <section id="section-venues" class="section-view">
-      <div class="toolbar">
-        <div class="filter-pills scrollable-pills" id="venueZoneFilters">
-          <button class="pill-btn active" data-zone="ALL" data-i18n="zone.all">All Zones</button>
-          <button class="pill-btn" data-zone="Albufeira">Albufeira</button>
-          <button class="pill-btn" data-zone="Old Town">Old Town</button>
-          <button class="pill-btn" data-zone="Areias São João / The Strip">The Strip</button>
-          <button class="pill-btn" data-zone="Olhos de Água">Olhos de Água</button>
-          <button class="pill-btn" data-zone="Santa Eulália">Santa Eulália</button>
-          <button class="pill-btn" data-zone="Central / Lidl">Central / Lidl</button>
-        </div>
-      </div>
-
-      <div class="map-day-bar">
-        <div class="map-day-controls">
-          <label for="venueMapDateInput" style="margin:0; color:var(--text-main); font-weight:700;">Map Day:</label>
-          <input id="venueMapDateInput" type="date" />
-          <button id="venueMapTodayBtn" class="btn-secondary" type="button">Today</button>
-          <button id="venueMapAllDaysBtn" class="btn-secondary" type="button">All Event Days</button>
-        </div>
-        <span id="venuesMapStatus" class="map-day-summary"></span>
-      </div>
-
-      <div id="albufeiraMap"></div>
-      <div id="venuesGrid" class="grid-cards"></div>
-    </section>
-
-    <!-- CLASSIFIEDS SECTION -->
-    <section id="section-classifieds" class="section-view">
-      <div class="toolbar">
         <div>
-          <h2 style="font-size: 1.25rem;" data-i18n="cls.title">Albufeira Classifieds</h2>
-          <p style="font-size: 0.84rem; color: var(--text-muted);" data-i18n="cls.subtitle">Local listings, rentals, items, and services in Albufeira.</p>
+          <span class="eyebrow" id="klaus-eyebrow">Klaus • Daily Albufeira Tip</span>
+          <h2 id="klaus-heading">For central Old Town access, check P1, P5, or closures.</h2>
+          <p id="klaus-subtext">Welcome to APC—your warm, spam-free local hub for live music, alternative nights, sports, markets, daily photo themes, and chameleon &amp; stork sightings.</p>
         </div>
-        <button id="openAddClassifiedBtn" class="action-btn" type="button" data-i18n="btn.postListing">+ Post Listing</button>
       </div>
-      <div id="classifiedsGrid" class="grid-cards"></div>
+
+      <div class="panel">
+        <span class="eyebrow" id="photo-eyebrow">Daily Photo Competition</span>
+        <h2 id="photo-theme-title">Today's Theme: Weather &amp; Sea</h2>
+        <p id="photo-theme-desc">Share your Albufeira snapshots—morning clouds, golden sunsets, coastal swells, or your favorite lunch plate—with the community.</p>
+        <span class="tag-chip" id="nature-chip">Chameleon &amp; Nature Radar: Active</span>
+      </div>
     </section>
 
-    <!-- FORUM SECTION -->
-    <section id="section-forum" class="section-view">
-      <div class="toolbar">
+    <section class="filters-bar" aria-label="Event and map filters">
+      <div class="filter-row" id="category-row">
+        <span class="filter-label" id="cat-label">Categories:</span>
+        <button type="button" class="pill-btn active" data-cat="All" onclick="selectCategory('All', this)">All</button>
+        <button type="button" class="pill-btn" data-cat="Markets" onclick="selectCategory('Markets', this)">Markets</button>
+        <button type="button" class="pill-btn" data-cat="Music & Nightlife" onclick="selectCategory('Music & Nightlife', this)">Music &amp; Nightlife</button>
+        <button type="button" class="pill-btn" data-cat="Arts & Culture" onclick="selectCategory('Arts & Culture', this)">Arts &amp; Culture</button>
+        <button type="button" class="pill-btn" data-cat="Family & Festivals" onclick="selectCategory('Family & Festivals', this)">Family &amp; Festivals</button>
+        <button type="button" class="pill-btn" data-cat="Sports" onclick="selectCategory('Sports', this)">Sports</button>
+      </div>
+
+      <div class="filter-row">
+        <button type="button" class="pill-btn soon" id="soon-btn" onclick="toggleComingSoon()">Coming Up Soon</button>
+        <button type="button" class="pill-btn" id="xmas-btn" onclick="toggleHoliday()">Christmas &amp; New Year's</button>
+        <label class="filter-label" for="map-day" id="map-day-label">Map Day:</label>
+        <input type="date" id="map-day" class="date-input" value="2026-12-09" onchange="renderEvents()" />
+        <button type="button" class="quick-btn" id="today-btn" onclick="setToday()">Today</button>
+        <button type="button" class="quick-btn" id="all-days-btn" onclick="showAllDays()">All Event Days</button>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="map-box">
         <div>
-          <h2 style="font-size: 1.25rem;" data-i18n="frm.title">Albufeira Community Forum</h2>
-          <p style="font-size: 0.84rem; color: var(--text-muted);" data-i18n="frm.subtitle">Local discussions, tips, and neighborhood updates.</p>
+          <span class="eyebrow" id="map-eyebrow">Interactive Venue &amp; Event Map</span>
+          <h2 id="map-heading">Albufeira &amp; Central Algarve Pins</h2>
+          <p id="map-desc">Tap a filter above to highlight live spots across Old Town, Marina, Olhos de Água, and nearby nature &amp; harvest trails.</p>
         </div>
-        <button id="openAddThreadBtn" class="action-btn" type="button" data-i18n="btn.newThread">+ New Thread</button>
+
+        <div class="pin-list" id="pin-list"></div>
       </div>
-      <div id="forumGrid" class="grid-cards"></div>
+
+      <div class="panel">
+        <span class="eyebrow" id="events-eyebrow">Live Calendar</span>
+        <h2 id="events-heading">What's Happening</h2>
+        <div class="event-list" id="event-list"></div>
+      </div>
     </section>
 
-    <!-- USEFUL LINKS SECTION -->
-    <section id="section-links" class="section-view">
-      <div class="toolbar">
-        <div>
-          <span class="vice-sticker sticker-amber" style="margin-bottom: 6px;" data-i18n="lnk.badge">Albufeira Field Guide</span>
-          <h2 style="font-size: 1.3rem; margin-top: 4px;" data-i18n="lnk.title">Useful Links &amp; Local Essentials</h2>
-          <p style="font-size: 0.84rem; color: var(--text-muted);" data-i18n="lnk.subtitle">Official municipal, transport, tourist offices, and practical Albufeira tips.</p>
-        </div>
+    <section class="community-grid">
+      <div class="panel">
+        <span class="eyebrow">Daily Photo Themes</span>
+        <h2>Weather, Food, Fish &amp; Wine</h2>
+        <p>Every day brings a fresh local theme so residents and visitors can post photos, swap tips, and celebrate everyday Algarve life.</p>
       </div>
 
-      <div class="retro-info-strip">
-        <div class="retro-tile">
-          <div style="font-size: 0.72rem; font-weight: 800; color: var(--neon-pink); text-transform: uppercase;">GIRO &amp; Buses</div>
-          <div style="font-weight: 700; margin: 4px 0;">Alto dos Caliços Terminal</div>
-          <p style="font-size: 0.82rem; color: var(--text-muted);">5 GIRO urban lines (Green, Blue, Red 1 &amp; 2, Orange) link Old Town, The Strip, Marina, Santa Eulália &amp; Ferreiras station. Single ride ~€1.40 / 1-day pass ~€4.</p>
-        </div>
-        <div class="retro-tile">
-          <div style="font-size: 0.72rem; font-weight: 800; color: var(--neon-cyan); text-transform: uppercase;">Tourist Offices</div>
-          <div style="font-weight: 700; margin: 4px 0;">3 Albufeira Info Points</div>
-          <p style="font-size: 0.82rem; color: var(--text-muted);">Rua 5 de Outubro (by the tunnel, daily), EN 395 Municipal Office (Mon–Sat), and Santa Eulália Office (Mon–Fri).</p>
-        </div>
-        <div class="retro-tile">
-          <div style="font-size: 0.72rem; font-weight: 800; color: var(--neon-amber); text-transform: uppercase;">Parking &amp; Taxis</div>
-          <div style="font-weight: 700; margin: 4px 0;">P1, P5, P6 &amp; Av. da Liberdade</div>
-          <p style="font-size: 0.82rem; color: var(--text-muted);">Central taxi rank on south side of P1 near Pau da Bandeira; taxis, radio taxis, and rideshares available around town.</p>
-        </div>
+      <div class="panel">
+        <span class="eyebrow">Nature &amp; Chameleon Watch</span>
+        <h2>Chameleons, Storks &amp; Blossoms</h2>
+        <p>Log respectful sightings of chameleons in coastal scrub and gardens, nesting storks, citrus blossoms, and seasonal harvests.</p>
       </div>
 
-      <div id="usefulLinksGrid" class="grid-cards"></div>
+      <div class="panel">
+        <span class="eyebrow">Forums &amp; Classifieds</span>
+        <h2>Hive Mind &amp; Local Board</h2>
+        <p>Ask friendly local questions, find bands or sports partners, check rentals and jobs, and share festival recipes with vendor tags.</p>
+      </div>
     </section>
 
-    <!-- EMERGENCY CONTACTS SECTION -->
-    <section id="section-emergency" class="section-view">
-      <div class="emergency-banner">
-        <div>
-          <span class="vice-sticker sticker-amber">Contactos Úteis de Emergência</span>
-          <h2 style="margin-top: 8px; font-size: 1.3rem;" data-i18n="emg.title">Albufeira &amp; Portugal Emergency Directory</h2>
-          <p style="color: var(--text-muted); font-size: 0.88rem;">
-            Mantenha a calma e informe de forma simples e clara a situação. A proteção civil é uma responsabilidade de todos!
-          </p>
+    <section class="panel">
+      <span class="eyebrow">Local FAQs</span>
+      <h2>Quick Answers for Visitors &amp; Neighbors</h2>
+      <div class="faq-list">
+        <div class="faq-card">
+          <h3>Boat Tours &amp; Sea Conditions</h3>
+          <p>Coastal cave and dolphin trips depend on swell, wind, and tide. Always confirm live departures with your operator and bring sun protection.</p>
         </div>
-        <a class="phone-link" href="tel:112" style="font-size: 0.96rem; padding: 8px 15px;" data-i18n="emg.call112">Emergency 112</a>
-      </div>
-
-      <div id="emergencyGrid" class="emergency-grid"></div>
-    </section>
-
-    <!-- IMPRESSUM & LEGAL SECTION -->
-    <section id="section-impressum" class="section-view">
-      <div class="impressum-box" aria-label="Impressum e Nota Legal">
-        <div class="impressum-header">
-          <span class="impressum-title">Impressum &amp; Nota Legal — Projeto Comunitário Não Comercial (Albufeira)</span>
-          <span class="vice-sticker sticker-cyan">Sem Fins Comerciais</span>
+        <div class="faq-card">
+          <h3>ATMs &amp; Paying in EUR</h3>
+          <p>Always select EUR on ATMs and card terminals rather than dynamic currency conversion into your home currency, and keep small Euro notes handy.</p>
         </div>
-        <p>
-          <strong>Nota informativa (Português de Portugal):</strong> Este sítio web constitui um projeto comunitário, informativo e <strong>sem fins comerciais</strong> dedicado à divulgação local em Albufeira. As informações disponibilizadas têm caráter meramente indicativo e podem sofrer alterações sem aviso prévio.
-        </p>
-        <div class="impressum-grid">
-          <div>
-            <div class="impressum-sub">Responsabilidade Editorial &amp; Gestão</div>
-            <p>Projeto gerido a título não comercial pela equipa <strong>Albufeira Pulse</strong>. Os eventos submetidos por utilizadores autenticados são da responsabilidade dos respetivos autores.</p>
-          </div>
-          <div>
-            <div class="impressum-sub">Proteção de Dados (RGPD) &amp; Direitos</div>
-            <p>Em conformidade com o RGPD e a legislação aplicável em Portugal, para pedidos de retificação ou remoção de conteúdos contacte <a href="mailto:support@albufeira-pulse.com" style="color: var(--neon-cyan);">support@albufeira-pulse.com</a>.</p>
-          </div>
-          <div>
-            <div class="impressum-sub">Emergências &amp; Entidades Oficiais</div>
-            <p>Este portal não substitui serviços oficiais nem linhas de emergência. Em caso de perigo imediato, ligue <strong>112</strong>.</p>
-          </div>
+        <div class="faq-card">
+          <h3>Holiday &amp; Sunday Hours</h3>
+          <p>Restaurant and shop hours shift on Sundays and during Christmas and New Year. Always double-check before heading out.</p>
+        </div>
+        <div class="faq-card">
+          <h3>Town Etiquette &amp; Sun Care</h3>
+          <p>Keep swimwear for the beach and pool rather than town streets, wear high-UV sunscreen, and look out for one another.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ADD VENUE MODAL -->
-  <div id="venueModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="venueModalTitle">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="venueModalTitle" style="font-size: 1.2rem;">Add Venue</h3>
-        <button id="closeVenueModalBtn" class="btn-secondary" type="button">✕</button>
-      </div>
-
-      <form id="venueForm">
-        <div class="form-grid">
-          <div class="form-group full">
-            <label for="venueNameInput">Venue Name *</label>
-            <input id="venueNameInput" type="text" required placeholder="e.g., Yolo Lounge" />
-          </div>
-
-          <div class="form-group">
-            <label for="venueZoneInput">Zone *</label>
-            <select id="venueZoneInput" required>
-              <option value="Albufeira" selected>Albufeira</option>
-              <option value="Central / Lidl">Central / Lidl</option>
-              <option value="Old Town">Old Town</option>
-              <option value="Areias São João / The Strip">Areias São João / The Strip</option>
-              <option value="Olhos de Água">Olhos de Água</option>
-              <option value="Santa Eulália">Santa Eulália</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="venueCategoryInput">Category</label>
-            <input id="venueCategoryInput" type="text" value="Venue" placeholder="e.g., Bar, Lounge, Square, Hall" />
-          </div>
-
-          <div class="form-group full">
-            <label for="venueAddressInput">Address (Albufeira)</label>
-            <div style="display:flex; gap:8px;">
-              <input id="venueAddressInput" type="text" placeholder="e.g., Rua 5 de Outubro, Albufeira" />
-              <button id="lookupVenueCoordsBtn" class="btn-secondary" type="button">Find GPS</button>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="venueLatInput">Latitude</label>
-            <input id="venueLatInput" type="number" step="any" value="37.0955" />
-          </div>
-
-          <div class="form-group">
-            <label for="venueLngInput">Longitude</label>
-            <input id="venueLngInput" type="number" step="any" value="-8.2505" />
-          </div>
-        </div>
-
-        <div class="modal-actions">
-          <button id="cancelVenueBtn" class="btn-secondary" type="button">Cancel</button>
-          <button id="submitVenueBtn" class="btn-primary" type="submit">Save Venue</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- EVENT FULL POSTER & DETAILS MODAL -->
-  <div id="eventDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="eventDetailTitle">
-    <div class="modal-box poster-modal-box">
-      <div class="modal-header">
-        <div>
-          <span id="eventDetailCategory" class="vice-sticker sticker-pink" style="margin-bottom: 6px;">EVENT</span>
-          <h3 id="eventDetailTitle" style="font-size: 1.3rem;">Event Details</h3>
-        </div>
-        <button id="closeEventDetailModalBtn" class="btn-secondary" type="button">✕</button>
-      </div>
-
-      <div id="eventDetailPosterWrap" class="full-poster-frame" style="display:none;">
-        <img id="eventDetailPosterImg" class="full-poster-img" src="" alt="" />
-      </div>
-
-      <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.86rem; color:var(--neon-cyan); font-weight:700; margin-bottom:10px;">
-        <span id="eventDetailDateTime"></span>
-        <span id="eventDetailFee" style="color:var(--neon-amber);"></span>
-      </div>
-
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px;">
-        <button id="eventDetailVenueBtn" class="venue-link-btn" type="button" title="Open Venue Card &amp; Map">
-          <span id="eventDetailVenueText"></span>
-          <span style="font-size:0.76rem; opacity:0.85;">• View Venue &amp; Map →</span>
-        </button>
-        <a id="eventDetailGmapsLink" class="gmaps-link-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">
-          Google Maps ↗
-        </a>
-      </div>
-
-      <p id="eventDetailDesc" style="font-size:0.92rem; color:var(--text-muted); white-space:pre-line;"></p>
-
-      <div class="modal-actions">
-        <button id="eventDetailApproveBtn" class="btn-edit" type="button" style="display:none; padding:7px 14px; font-size:0.82rem;">Approve &amp; Publish</button>
-        <button id="eventDetailDeleteBtn" class="btn-secondary" type="button" style="display:none; border-color:rgba(255,42,133,0.55); color:#ff7ab2;">Delete Event</button>
-        <button id="eventDetailEditBtn" class="btn-edit" type="button" style="display:none; padding:7px 14px; font-size:0.82rem;">Edit Event</button>
-        <button id="closeEventDetailBtn" class="btn-secondary" type="button">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- VENUE CARD & MINI-MAP MODAL -->
-  <div id="venueDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="venueDetailTitle">
-    <div class="modal-box poster-modal-box">
-      <div class="modal-header">
-        <div>
-          <span id="venueDetailZoneBadge" class="vice-sticker sticker-cyan" style="margin-bottom: 6px;">ALBUFEIRA</span>
-          <h3 id="venueDetailTitle" style="font-size: 1.3rem;">Venue Details</h3>
-        </div>
-        <button id="closeVenueDetailModalBtn" class="btn-secondary" type="button">✕</button>
-      </div>
-
-      <p id="venueDetailAddress" style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;"></p>
-
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px;">
-        <a id="venueDetailGmapsLink" class="gmaps-link-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">
-          Open in Google Maps (Directions) ↗
-        </a>
-        <button id="venueDetailShowOnMainMapBtn" class="btn-secondary" type="button">
-          Show on Venues Map
-        </button>
-      </div>
-
-      <div id="venueDetailMap"></div>
-
-      <div style="margin-top:12px;">
-        <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--neon-amber); margin-bottom:6px;">
-          Scheduled Events at this Venue
-        </div>
-        <div id="venueDetailEventsList" style="display:flex; flex-direction:column; gap:6px;"></div>
-      </div>
-
-      <div class="modal-actions">
-        <button id="closeVenueDetailBtn" class="btn-secondary" type="button">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ADD / EDIT EVENT MODAL -->
-  <div id="eventModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div>
-          <h3 id="eventModalTitle" style="font-size: 1.2rem;">Add Event</h3>
-          <p id="eventPostingModeHint" style="font-size: 0.76rem; color: var(--neon-cyan); margin-top: 2px;"></p>
-        </div>
-        <button id="closeEventModalBtn" class="btn-secondary" type="button">✕</button>
-      </div>
-
-      <form id="eventForm">
-        <input type="hidden" id="editEventId" />
-        <input type="hidden" id="eventLat" value="37.0955" />
-        <input type="hidden" id="eventLng" value="-8.2505" />
-
-        <div class="form-grid">
-          <div class="form-group full">
-            <label for="eventTitle">Event Title *</label>
-            <input id="eventTitle" name="title" type="text" required placeholder="e.g., Christmas Day at Yolo Lounge" />
-          </div>
-
-          <div class="form-group">
-            <label for="eventZone">Town / Zone *</label>
-            <select id="eventZone" name="zone" required>
-              <option value="Albufeira" selected>Albufeira</option>
-              <option value="Central / Lidl">Central / Lidl</option>
-              <option value="Old Town">Old Town</option>
-              <option value="Areias São João / The Strip">Areias São João / The Strip</option>
-              <option value="Olhos de Água">Olhos de Água</option>
-              <option value="Santa Eulália">Santa Eulália</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="eventVenue">Venue *</label>
-            <input id="eventVenue" name="venueName" list="albufeiraVenueList" type="text" required placeholder="Select or type venue..." />
-            <datalist id="albufeiraVenueList"></datalist>
-          </div>
-
-          <div class="form-group">
-            <label for="eventDate">Date *</label>
-            <input id="eventDate" name="date" type="date" required />
-          </div>
-
-          <div class="form-group">
-            <label for="eventTime">Time *</label>
-            <select id="eventTime" name="time" required>
-              <option value="08:00">08:00</option>
-              <option value="09:00">09:00</option>
-              <option value="10:00">10:00</option>
-              <option value="11:00">11:00</option>
-              <option value="12:00">12:00</option>
-              <option value="13:00">13:00</option>
-              <option value="14:00">14:00</option>
-              <option value="14:00 - 19:00">14:00 - 19:00</option>
-              <option value="15:00">15:00</option>
-              <option value="16:00">16:00</option>
-              <option value="17:00">17:00</option>
-              <option value="18:00">18:00</option>
-              <option value="19:00">19:00</option>
-              <option value="20:00">20:00</option>
-              <option value="21:00">21:00</option>
-              <option value="22:00">22:00</option>
-              <option value="23:00">23:00</option>
-              <option value="All Day">All Day</option>
-            </select>
-          </div>
-
-          <div class="form-group full">
-            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
-              <input id="eventRepeatToggle" type="checkbox" style="width: auto;" />
-              <span>Repeat event (tick to choose frequency)</span>
-            </label>
-          </div>
-
-          <div class="form-group" id="eventRepeatOptionsWrap" style="display: none;">
-            <label for="eventRepeatFrequency">Repeat Frequency</label>
-            <select id="eventRepeatFrequency" name="repeatFrequency">
-              <option value="once" selected>Once</option>
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="fortnightly">Every fortnight</option>
-              <option value="monthly">Monthly</option>
-              <option value="yearly">Yearly</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="eventFee">Fee</label>
-            <input id="eventFee" name="fee" type="text" value="Free" placeholder="Free or €25" />
-          </div>
-
-          <div class="form-group">
-            <label for="eventCategory">Category *</label>
-            <select id="eventCategory" name="category" required>
-              <option value="MARKETS" selected>MARKETS</option>
-              <option value="MUSIC & NIGHTLIFE">MUSIC &amp; NIGHTLIFE</option>
-              <option value="ARTS & CULTURE">ARTS &amp; CULTURE</option>
-              <option value="FAMILY & FESTIVALS">FAMILY &amp; FESTIVALS</option>
-              <option value="SPORTS & OUTDOORS">SPORTS &amp; OUTDOORS</option>
-            </select>
-          </div>
-
-          <div class="form-group full">
-            <label for="eventImageFile">Upload Event Flyer / Poster (JPG/PNG/WEBP, max 3 MB)</label>
-            <input id="eventImageFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" />
-            <input id="eventImage" name="image" type="hidden" />
-            <div id="eventImagePreviewWrap" style="display:none; margin-top:8px; align-items:center; gap:10px;">
-              <img id="eventImagePreview" alt="Selected flyer preview" style="width:72px; height:72px; object-fit:contain; background:#070913; border-radius:8px; border:1px solid var(--border-subtle);" />
-              <span id="eventImageFileName" style="font-size:0.78rem; color:var(--neon-cyan);"></span>
-              <button id="clearEventImageBtn" class="btn-secondary" type="button" style="padding:4px 10px; font-size:0.75rem;">Remove</button>
-            </div>
-          </div>
-
-          <div class="form-group full">
-            <label for="eventDesc">Description</label>
-            <textarea id="eventDesc" name="desc" placeholder="Describe the Albufeira event..."></textarea>
-          </div>
-        </div>
-
-        <div class="modal-actions">
-          <button id="cancelEventBtn" class="btn-secondary" type="button">Cancel</button>
-          <button id="submitEventBtn" class="btn-primary" type="submit">Publish Event</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ADD CLASSIFIED MODAL -->
-  <div id="classifiedModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="classifiedModalTitle">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="classifiedModalTitle" style="font-size: 1.2rem;">Post Classified Listing</h3>
-        <button id="closeClassifiedModalBtn" class="btn-secondary" type="button">✕</button>
-      </div>
-      <form id="classifiedForm">
-        <div class="form-grid">
-          <div class="form-group full">
-            <label for="classifiedTitle">Title *</label>
-            <input id="classifiedTitle" type="text" required placeholder="Listing title..." />
-          </div>
-          <div class="form-group">
-            <label for="classifiedZone">Zone</label>
-            <select id="classifiedZone">
-              <option value="Albufeira" selected>Albufeira</option>
-              <option value="Central / Lidl">Central / Lidl</option>
-              <option value="Old Town">Old Town</option>
-              <option value="Areias São João / The Strip">Areias São João / The Strip</option>
-              <option value="Olhos de Água">Olhos de Água</option>
-              <option value="Santa Eulália">Santa Eulália</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="classifiedPrice">Price / Fee</label>
-            <input id="classifiedPrice" type="text" placeholder="e.g., €45 or Free" />
-          </div>
-          <div class="form-group full">
-            <label for="classifiedDesc">Details *</label>
-            <textarea id="classifiedDesc" required placeholder="Describe the listing and contact details..."></textarea>
-          </div>
-        </div>
-        <div class="modal-actions">
-          <button id="cancelClassifiedBtn" class="btn-secondary" type="button">Cancel</button>
-          <button class="btn-primary" type="submit">Post Listing</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ADD FORUM THREAD MODAL -->
-  <div id="forumModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="forumModalTitle">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="forumModalTitle" style="font-size: 1.2rem;">New Forum Thread</h3>
-        <button id="closeForumModalBtn" class="btn-secondary" type="button">✕</button>
-      </div>
-      <form id="forumForm">
-        <div class="form-grid">
-          <div class="form-group full">
-            <label for="forumTopic">Topic *</label>
-            <input id="forumTopic" type="text" required placeholder="Discussion topic..." />
-          </div>
-          <div class="form-group full">
-            <label for="forumAuthor">Your Name</label>
-            <input id="forumAuthor" type="text" placeholder="Your name" />
-          </div>
-          <div class="form-group full">
-            <label for="forumMessage">Message *</label>
-            <textarea id="forumMessage" required placeholder="Start the discussion..."></textarea>
-          </div>
-        </div>
-        <div class="modal-actions">
-          <button id="cancelForumBtn" class="btn-secondary" type="button">Cancel</button>
-          <button class="btn-primary" type="submit">Post Thread</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- SUPABASE USER SIGN-IN MODAL -->
-  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-    <div class="modal-box" style="max-width: 420px;">
-      <div class="modal-header">
-        <h3 id="authModalTitle" style="font-size: 1.2rem;">Sign In to Post Events</h3>
-        <button id="closeAuthModalBtn" class="btn-secondary" type="button">✕</button>
-      </div>
-      <form id="authLoginForm">
-        <div class="form-group" style="margin-bottom: 12px;">
-          <label for="authEmailInput">Email</label>
-          <input id="authEmailInput" type="email" required placeholder="you@albufeira-pulse.com" autocomplete="email" />
-        </div>
-        <div class="form-group">
-          <label for="authPasswordInput">Password</label>
-          <input id="authPasswordInput" type="password" required placeholder="Enter your password" autocomplete="current-password" />
-        </div>
-        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px;">
-          Only signed-in users can post events. Trusted accounts publish straight to the live calendar without poster review.
-        </p>
-        <div class="modal-actions">
-          <button id="cancelAuthBtn" class="btn-secondary" type="button">Cancel</button>
-          <button class="btn-primary" type="submit">Sign In</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <footer>
-    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:14px; font-size:0.82rem; color:var(--text-muted);">
-      <span>Albufeira Pulse — Local Guide &amp; Events</span>
-      <div style="display:flex; align-items:center; gap:16px;">
-        <a href="mailto:support@albufeira-pulse.com" style="color:var(--text-muted); text-decoration:none;">support@albufeira-pulse.com</a>
-        <button id="openImpressumTabBtn" type="button" style="background:none; border:none; color:var(--neon-cyan); font-weight:700; cursor:pointer; text-decoration:underline; font-size:0.82rem;">Impressum &amp; Legal</button>
-      </div>
-    </div>
+    Albufeira Pulse (APC) • With love &amp; good vibes — Kristina &amp; Klaus
   </footer>
 
-  <!-- Centered Bottom Mobile Add Event Button -->
-  <button id="mobileFabAddEvent" class="mobile-fab-add" type="button" onclick="handleAddEventClick()" aria-label="Add Event">+</button>
-
   <script>
-    const KLAUS_TIPS_BY_LANG = {
-      en: [
-        "GIRO urban buses link Old Town, The Strip, Marina, Santa Eulália & Ferreiras—handy when parking fills up.",
-        "Check the Map Day date picker above the map to see which venues have events on a specific day.",
-        "Tap any event card to open the full poster, venue details, and a direct Google Maps link.",
-        "For central Old Town access, check P1, P5, or P6 and keep an eye on seasonal street closures.",
-        "Coastal cliffs and Atlantic swells can change fast—check local conditions before heading into the water."
-      ],
-      pt: [
-        "Os autocarros urbanos GIRO ligam a Baixa, a Oura, a Marina, Santa Eulália e Ferreiras.",
-        "Usa o seletor de Dia no Mapa para ver que espaços têm eventos numa data específica.",
-        "Toca num cartão de evento para ver o cartaz completo, os detalhes do espaço e o Google Maps.",
-        "Para estacionar perto do centro histórico, verifica os parques P1, P5 ou P6.",
-        "A ondulação do Atlântico varia ao longo do dia—verifica sempre as condições locais antes de ir à água."
-      ]
+    const state = {
+      lang: "en",
+      category: "All",
+      comingSoon: false,
+      holidayOnly: false,
+      showAll: false
     };
 
-    const I18N = {
-      en: {
-        "btn.addEvent": "+ Add Event",
-        "btn.addVenue": "+ Add Venue",
-        "btn.postListing": "+ Post Listing",
-        "btn.newThread": "+ New Thread",
-        "nav.events": "Events",
-        "nav.venues": "Venues & Map",
-        "nav.classifieds": "Classifieds",
-        "nav.forum": "Forum",
-        "nav.links": "Useful Links",
-        "nav.emergency": "Emergency",
-        "cat.all": "All",
-        "cat.markets": "Markets",
-        "cat.music": "Music & Nightlife",
-        "cat.arts": "Arts & Culture",
-        "cat.family": "Family & Festivals",
-        "cat.sports": "Sports & Outdoors",
-        "zone.all": "All Zones",
-        "cls.title": "Albufeira Classifieds",
-        "cls.subtitle": "Local listings, rentals, items, and services in Albufeira.",
-        "frm.title": "Albufeira Community Forum",
-        "frm.subtitle": "Local discussions, tips, and neighborhood updates.",
-        "lnk.badge": "Albufeira Field Guide",
-        "lnk.title": "Useful Links & Local Essentials",
-        "lnk.subtitle": "Official municipal, transport, tourist offices, and practical Albufeira tips.",
-        "emg.title": "Albufeira & Portugal Emergency Directory",
-        "emg.call112": "Emergency 112",
-        "auth.signedOut": "Signed Out",
-        "auth.signIn": "Sign In",
-        "auth.signOut": "Sign Out",
-        "event.feeLabel": "Fee:",
-        "event.editBtn": "Edit",
-        "event.empty": "No events match this filter yet.",
-        "venue.empty": "No venues match this filter yet."
-      },
-      pt: {
-        "btn.addEvent": "+ Adicionar Evento",
-        "btn.addVenue": "+ Adicionar Espaço",
-        "btn.postListing": "+ Publicar Anúncio",
-        "btn.newThread": "+ Novo Tópico",
-        "nav.events": "Eventos",
-        "nav.venues": "Espaços e Mapa",
-        "nav.classifieds": "Classificados",
-        "nav.forum": "Fórum",
-        "nav.links": "Ligações Úteis",
-        "nav.emergency": "Emergência",
-        "cat.all": "Todos",
-        "cat.markets": "Mercados",
-        "cat.music": "Música e Noite",
-        "cat.arts": "Arte e Cultura",
-        "cat.family": "Família e Festas",
-        "cat.sports": "Desporto e Ar Livre",
-        "zone.all": "Todas as Zonas",
-        "cls.title": "Classificados de Albufeira",
-        "cls.subtitle": "Anúncios locais, arrendamentos, artigos e serviços em Albufeira.",
-        "frm.title": "Fórum Comunitário de Albufeira",
-        "frm.subtitle": "Conversas locais, dicas e novidades do bairro.",
-        "lnk.badge": "Guia Prático de Albufeira",
-        "lnk.title": "Ligações Úteis e Essenciais Locais",
-        "lnk.subtitle": "Câmara municipal, transportes GIRO, postos de turismo e dicas úteis.",
-        "emg.title": "Diretório de Emergência — Albufeira e Portugal",
-        "emg.call112": "Emergência 112",
-        "auth.signedOut": "Sem Sessão",
-        "auth.signIn": "Entrar",
-        "auth.signOut": "Sair",
-        "event.feeLabel": "Preço:",
-        "event.editBtn": "Editar",
-        "event.empty": "Ainda não há eventos com este filtro.",
-        "venue.empty": "Ainda não há espaços com este filtro."
-      }
-    };
-
-    let currentLang = localStorage.getItem("albufeira_pulse_lang") || "en";
-
-    function t(key) {
-      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
-    }
-
-    const SUPABASE_URL = window.SUPABASE_URL || "https://ljncrabbelxjnpvmvdau.supabase.co";
-    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "sb_publishable_hINv-8ZsFfgua8csDaTXNQ_8yBE7jb6";
-
-    const supabaseClient =
-      window.supabase && !SUPABASE_URL.includes("YOUR_PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_ANON_KEY")
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-        : null;
-
-    let currentSession = null;
-    let currentUserProfile = { role: "member", is_trusted: false, display_name: "" };
-
-    function isSignedIn() {
-      return Boolean(currentSession && currentSession.user);
-    }
-
-    function isAdminUser() {
-      return isSignedIn() && (currentUserProfile.role || "").toLowerCase() === "admin";
-    }
-
-    function canPublishDirectly() {
-      return isSignedIn() && (isAdminUser() || Boolean(currentUserProfile.is_trusted));
-    }
-
-    async function refreshUserProfile() {
-      if (!supabaseClient || !currentSession?.user) {
-        currentUserProfile = { role: "member", is_trusted: false, display_name: "" };
-        updateAuthUI();
-        return;
-      }
-
-      const user = currentSession.user;
-      const { data } = await supabaseClient
-        .from("profiles")
-        .select("role, is_trusted, display_name, email")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (data) {
-        currentUserProfile = {
-          role: data.role || "member",
-          is_trusted: Boolean(data.is_trusted),
-          display_name: data.display_name || user.email || "User"
-        };
-      } else {
-        currentUserProfile = {
-          role: "member",
-          is_trusted: false,
-          display_name: user.email || "User"
-        };
-      }
-
-      updateAuthUI();
-    }
-
-    function updateAuthUI() {
-      const badge = document.getElementById("authStatusBadge");
-      const toggleBtn = document.getElementById("authToggleBtn");
-      const pendingChip = document.getElementById("pendingFilterChip");
-
-      if (isSignedIn()) {
-        const trustLabel = isAdminUser()
-          ? "Admin"
-          : currentUserProfile.is_trusted
-            ? "Trusted Poster"
-            : "Pending Review";
-        if (badge) {
-          badge.textContent = `${currentUserProfile.display_name || currentSession.user.email} (${trustLabel})`;
-          badge.classList.add("signed-in");
-        }
-        if (toggleBtn) toggleBtn.textContent = t("auth.signOut");
-      } else {
-        if (badge) {
-          badge.textContent = t("auth.signedOut");
-          badge.classList.remove("signed-in");
-        }
-        if (toggleBtn) toggleBtn.textContent = t("auth.signIn");
-      }
-
-      if (pendingChip) {
-        pendingChip.style.display = isAdminUser() ? "inline-block" : "none";
-      }
-
-      renderEvents();
-    }
-
-    const EMERGENCY_CONTACTS = [
-      { name: "Número Europeu de Emergência (INEM)", category: "Medical & Emergency", phones: ["112"], accent: "" },
-      { name: "Intoxicações | INEM", category: "Poison & Medical", phones: ["800 250 250"], accent: "" },
-      { name: "Saúde 24 (SNS 24)", category: "Health Line", phones: ["808 24 24 24"], accent: "cyan-accent" },
-      { name: "Linha de Apoio à Vítima (APAV)", category: "Victim Support", phones: ["116 006"], accent: "cyan-accent" },
-      { name: "SOS Ambiente e Território – Comunicação de Queimas", category: "Environment & Fire Control", phones: ["808 200 520", "+351 211 389 320"], accent: "amber-accent" },
-      { name: "SOS Pessoa Idosa", category: "Senior Support", phones: ["800 102 100"], accent: "cyan-accent" },
-      { name: "Bombeiros Voluntários de Albufeira", category: "Firefighters & Rescue", phones: ["+351 289 586 333"], accent: "" },
-      { name: "Cruz Vermelha Portuguesa Silves-Albufeira", category: "Red Cross & First Aid", phones: ["+351 289 542 398"], accent: "" },
-      { name: "Guarda Nacional Republicana Albufeira", category: "GNR Police", phones: ["+351 289 590 790"], accent: "cyan-accent" },
-      { name: "Polícia Marítima Piquete Albufeira", category: "Maritime Police", phones: ["+351 916 613 540"], accent: "cyan-accent" },
-      { name: "Serviço Municipal de Proteção Civil", category: "Civil Protection", phones: ["+351 289 599 503"], accent: "amber-accent" },
-      { name: "Linha de Apoio SMPC Albufeira", category: "Civil Protection Helpline", phones: ["+351 968 339 212"], accent: "amber-accent" },
-      { name: "Polícia Municipal Albufeira", category: "Municipal Police", phones: ["+351 289 599 504"], accent: "cyan-accent" },
-      { name: "Centro de Bem Estar Animal", category: "Animal Welfare", phones: ["+351 924 051 601", "+351 969 956 125"], accent: "amber-accent" },
-      { name: "Piquete Águas e Saneamento", category: "Water & Sanitation", phones: ["+351 289 599 534"], accent: "cyan-accent" },
-      { name: "Lusagua", category: "Water Utility", phones: ["808 202 492"], accent: "cyan-accent" }
-    ];
-
-    const USEFUL_LINKS = [
+    const eventsData = [
       {
-        badge: "Municipality",
-        title: "Câmara Municipal de Albufeira",
-        desc: "Official municipal portal for local permits, civil protection alerts, cultural schedules, and public notices.",
-        url: "https://www.cm-albufeira.pt/"
+        id: 1,
+        titleEn: "Local Farmers & Craft Market",
+        titlePt: "Mercado Local de Produtores e Artesanato",
+        cat: "Markets",
+        zone: "Old Town & Central Square",
+        date: "2026-12-09",
+        soon: true,
+        holiday: false,
+        descEn: "Fresh regional produce, preserves, and handmade goods from local makers.",
+        descPt: "Produtos regionais frescos, conservas e artesanato de produtores locais."
       },
       {
-        badge: "Urban Transit",
-        title: "GIRO — Albufeira Urban Buses",
-        desc: "Local bus routes linking Old Town, Alto dos Caliços, The Strip, Marina, Santa Eulália, and Ferreiras.",
-        url: "https://www.cm-albufeira.pt/giro"
+        id: 2,
+        titleEn: "Live Acoustic & Alternative Night",
+        titlePt: "Noite Acústica e Alternativa ao Vivo",
+        cat: "Music & Nightlife",
+        zone: "Old Town / Marina",
+        date: "2026-12-09",
+        soon: true,
+        holiday: false,
+        descEn: "Independent live sets, craft drinks, and welcoming crowd—no stag/hen crawl noise.",
+        descPt: "Concertos independentes ao vivo, bebidas artesanais e ambiente acolhedor."
       },
       {
-        badge: "Regional Rail & Coach",
-        title: "Comboios de Portugal (CP) & Rede Expressos",
-        desc: "Train connections from Albufeira-Ferreiras station and intercity coaches across the Algarve and Portugal.",
-        url: "https://www.cp.pt/"
+        id: 3,
+        titleEn: "Coastal Trail & Chameleon Spotter Walk",
+        titlePt: "Caminhada Costeira e Observação de Camaleões",
+        cat: "Sports",
+        zone: "Falésia & Coastal Scrub",
+        date: "2026-12-10",
+        soon: true,
+        holiday: false,
+        descEn: "Easy morning walk with gentle exercise and respectful wildlife & stork observation.",
+        descPt: "Caminhada matinal acessível com exercício leve e observação respeitosa da natureza."
       },
       {
-        badge: "Tourism",
-        title: "Visite o Algarve / Albufeira Info",
-        desc: "Visitor guidance, beaches, coastal trails, and seasonal happenings around Albufeira and the Algarve.",
-        url: "https://www.visitalgarve.pt/"
+        id: 4,
+        titleEn: "Algarve Gallery & Ceramic Showcase",
+        titlePt: "Mostra de Arte e Cerâmica do Algarve",
+        cat: "Arts & Culture",
+        zone: "Old Town Gallery",
+        date: "2026-12-11",
+        soon: false,
+        holiday: false,
+        descEn: "Local painters, potters, and storytellers sharing year-round Algarve culture.",
+        descPt: "Artistas locais, ceramistas e cultura algarvia durante todo o ano."
+      },
+      {
+        id: 5,
+        titleEn: "Christmas Lights & Family Evening",
+        titlePt: "Luzes de Natal e Serão em Família",
+        cat: "Family & Festivals",
+        zone: "Praça & Old Town",
+        date: "2026-12-20",
+        soon: false,
+        holiday: true,
+        descEn: "Festive community gathering, seasonal treats, and recipe swaps with local tags.",
+        descPt: "Encontro festivo da comunidade, doces da época e partilha de receitas locais."
       }
     ];
 
-    let eventsData = [];
-    let venuesData = [];
-    let classifiedsData = [];
-    let forumData = [];
+    function setLang(lang) {
+      state.lang = lang;
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-pt").classList.toggle("active", lang === "pt");
 
-    let activeCategory = "ALL";
-    let activeZone = "ALL";
-    let activeSpotlight = "SOON";
-    let activeMapDate = "ALL";
-    let leafletMap = null;
-    let mapMarkersLayer = null;
-    let homeLeafletMap = null;
-    let homeMarkersLayer = null;
-    let venueDetailLeafletMap = null;
-    let venueDetailMarkerLayer = null;
-
-    function getLocalTodayIso() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function normalizeDateKey(val) {
-      if (!val) return "";
-      const str = String(val).trim();
-      const isoMatch = str.match(/\d{4}-\d{2}-\d{2}/);
-      if (isoMatch) return isoMatch[0];
-      const euMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-      if (euMatch) return `${euMatch[3]}-${euMatch[2]}-${euMatch[1]}`;
-      return str;
-    }
-
-    function normalizeNameKey(str) {
-      return String(str || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, " ")
-        .trim();
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function updateEventSchemaJsonLd() {
-      const schemaEl = document.getElementById("pulseEventSchema");
-      if (!schemaEl) return;
-      const publishedEvents = eventsData.filter((ev) => (ev.status || "published") === "published");
-      const list = publishedEvents.map((ev) => ({
-        "@context": "https://schema.org",
-        "@type": "Event",
-        name: ev.title || "Albufeira Event",
-        startDate: normalizeDateKey(ev.date) || undefined,
-        description: ev.desc || "",
-        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        location: {
-          "@type": "Place",
-          name: ev.venueName || "Albufeira",
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: "Albufeira",
-            addressRegion: "Algarve",
-            addressCountry: "PT"
-          }
-        }
-      }));
-      schemaEl.textContent = JSON.stringify(list);
-    }
-
-    function buildGoogleMapsUrl(venueObj) {
-      const namePart = (venueObj.name || venueObj.venueName || "").trim();
-      const addrPart = (venueObj.address || "").trim();
-      const query = namePart
-        ? [namePart, addrPart || "Albufeira, Portugal"].filter(Boolean).join(", ")
-        : "Albufeira, Portugal";
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-    }
-
-    function eventsMatchVenue(ev, venue) {
-      const en = normalizeNameKey(ev.venueName || ev.venue || "");
-      const vn = normalizeNameKey(venue.name || "");
-      if (!en || !vn) return false;
-      return en === vn || vn.includes(en) || en.includes(vn);
-    }
-
-    function getVisibleEventsForPublic() {
-      return eventsData.filter((ev) => {
-        const st = (ev.status || "published").toLowerCase();
-        if (st === "published") return true;
-        if (isAdminUser()) return true;
-        if (isSignedIn() && ev.created_by && ev.created_by === currentSession.user.id) return true;
-        return false;
-      });
-    }
-
-    function resolveVenueForEvent(ev) {
-      const targetKey = normalizeNameKey(ev.venueName || ev.venue || "");
-      const matched = venuesData.find((v) => {
-        const vn = normalizeNameKey(v.name || "");
-        return vn && targetKey && (vn === targetKey || vn.includes(targetKey) || targetKey.includes(vn));
-      });
-
-      const baseVenue = matched
-        ? { ...matched, lat: Number(matched.lat) || 37.0955, lng: Number(matched.lng) || -8.2505 }
-        : {
-            id: `ev-venue-${targetKey || "albufeira"}`,
-            name: (ev.venueName || ev.venue || "Albufeira Venue").trim(),
-            zone: ev.zone || "Albufeira",
-            address: `${(ev.venueName || ev.venue || "Albufeira").trim()}, Albufeira, Portugal`,
-            lat: Number(ev.lat) || 37.0955,
-            lng: Number(ev.lng) || -8.2505,
-            category: ev.category || "Venue"
-          };
-
-      const vKey = normalizeNameKey(baseVenue.name);
-      const venueEvents = getVisibleEventsForPublic().filter((item) => {
-        const ik = normalizeNameKey(item.venueName || item.venue || "");
-        return ik && vKey && (ik === vKey || ik.includes(vKey) || vKey.includes(ik));
-      });
-
-      return { ...baseVenue, events: venueEvents };
-    }
-
-    function getMapVenuesForFilter(zoneFilter, dateFilter) {
-      const normalizedTargetDate = (!dateFilter || dateFilter === "ALL") ? "ALL" : normalizeDateKey(dateFilter);
-      const visibleEvents = getVisibleEventsForPublic().filter((ev) => (ev.status || "published") === "published");
-
-      const dayEvents =
-        normalizedTargetDate === "ALL"
-          ? visibleEvents.slice()
-          : visibleEvents.filter((ev) => normalizeDateKey(ev.date) === normalizedTargetDate);
-
-      const filteredVenues =
-        (!zoneFilter || zoneFilter === "ALL")
-          ? venuesData
-          : venuesData.filter((v) => normalizeNameKey(v.zone) === normalizeNameKey(zoneFilter));
-
-      const matchedResults = [];
-      const claimedEventIds = new Set();
-
-      filteredVenues.forEach((v) => {
-        const matchingEvents = dayEvents.filter((ev) => eventsMatchVenue(ev, v));
-        if (matchingEvents.length > 0) {
-          matchingEvents.forEach((ev) => claimedEventIds.add(String(ev.id)));
-          matchedResults.push({
-            ...v,
-            lat: Number(v.lat) || 37.0955,
-            lng: Number(v.lng) || -8.2505,
-            events: matchingEvents
-          });
-        }
-      });
-
-      const unclaimedByVenue = new Map();
-      dayEvents.forEach((ev) => {
-        if (claimedEventIds.has(String(ev.id))) return;
-        if (zoneFilter && zoneFilter !== "ALL" && normalizeNameKey(ev.zone) !== normalizeNameKey(zoneFilter)) {
-          return;
-        }
-        const rawVenue = (ev.venueName || ev.venue || "Albufeira Venue").trim();
-        const key = normalizeNameKey(rawVenue) || "albufeira";
-        if (!unclaimedByVenue.has(key)) {
-          unclaimedByVenue.set(key, {
-            id: `ev-venue-${key}`,
-            name: rawVenue,
-            zone: ev.zone || "Albufeira",
-            address: `${rawVenue}, Albufeira`,
-            lat: Number(ev.lat) || 37.0955,
-            lng: Number(ev.lng) || -8.2505,
-            category: ev.category || "Event Venue",
-            events: []
-          });
-        }
-        unclaimedByVenue.get(key).events.push(ev);
-      });
-
-      unclaimedByVenue.forEach((entry) => matchedResults.push(entry));
-      return matchedResults;
-    }
-
-    function syncMapDateInputs() {
-      const val = activeMapDate === "ALL" ? "" : activeMapDate;
-      const homeInput = document.getElementById("eventMapDateInput");
-      const venueInput = document.getElementById("venueMapDateInput");
-      if (homeInput) homeInput.value = val;
-      if (venueInput) venueInput.value = val;
-
-      const dayNote = activeMapDate === "ALL" ? "All event days" : `Date: ${activeMapDate}`;
-
-      const homePlaces = getMapVenuesForFilter("ALL", activeMapDate);
-      const venuePlaces = getMapVenuesForFilter(activeZone, activeMapDate);
-
-      const homeStatus = document.getElementById("homeMapStatus");
-      if (homeStatus) {
-        homeStatus.textContent = `${homePlaces.length} ${homePlaces.length === 1 ? "venue" : "venues"} with events • ${dayNote}`;
-      }
-
-      const venuesStatus = document.getElementById("venuesMapStatus");
-      if (venuesStatus) {
-        venuesStatus.textContent = `${venuePlaces.length} ${venuePlaces.length === 1 ? "venue" : "venues"} with events • ${dayNote}`;
-      }
-    }
-
-    async function loadVenuesFromSupabase() {
-      if (!supabaseClient) {
-        venuesData = [];
-        return;
-      }
-
-      const { data: venuesRows, error: venuesErr } = await supabaseClient
-        .from("venues")
-        .select("*");
-
-      if (!venuesErr && Array.isArray(venuesRows)) {
-        venuesData = venuesRows.map((v, idx) => ({
-          id: v.id || idx + 1,
-          name: v.name || "Albufeira Venue",
-          zone: v.zone || v.town || "Albufeira",
-          address: v.address || "Albufeira, Algarve",
-          lat: Number(v.lat) || 37.0955,
-          lng: Number(v.lng) || -8.2505,
-          category: v.category || "Venue"
-        }));
-        return;
-      }
-
-      const { data: dirRows, error: dirErr } = await supabaseClient
-        .from("directory")
-        .select("*");
-
-      if (!dirErr && Array.isArray(dirRows)) {
-        venuesData = dirRows.map((v, idx) => ({
-          id: v.id || idx + 100,
-          name: v.name || "Albufeira Venue",
-          zone: v.zone || v.town || "Albufeira",
-          address: v.address || "Albufeira, Algarve",
-          lat: Number(v.lat) || 37.0955,
-          lng: Number(v.lng) || -8.2505,
-          category: v.category || "Venue"
-        }));
-      }
-    }
-
-    async function loadEventsFromSupabase() {
-      if (!supabaseClient) {
-        eventsData = [];
-        return;
-      }
-
-      const { data: evRows, error: evErr } = await supabaseClient
-        .from("events")
-        .select("*")
-        .order("date", { ascending: true });
-
-      if (!evErr && Array.isArray(evRows)) {
-        eventsData = evRows.map((row) => ({
-          id: row.id,
-          title: row.title || "",
-          venueName: row.venueName || row.venuename || row.venue || "",
-          zone: row.zone || "Albufeira",
-          town: row.town || "Albufeira",
-          category: row.category || "MARKETS",
-          date: row.date || "",
-          time: row.time || "",
-          fee: row.fee || "Free",
-          image: row.image || "",
-          desc: row.desc || "",
-          status: row.status || "published",
-          created_by: row.created_by || null,
-          lat: row.lat ? Number(row.lat) : undefined,
-          lng: row.lng ? Number(row.lng) : undefined
-        }));
-      }
-    }
-
-    async function loadInitialData() {
-      if (supabaseClient) {
-        const { data: sessionData } = await supabaseClient.auth.getSession();
-        currentSession = sessionData?.session || null;
-        await refreshUserProfile();
-
-        supabaseClient.auth.onAuthStateChange(async (_event, session) => {
-          currentSession = session || null;
-          await refreshUserProfile();
-          await loadEventsFromSupabase();
-          updateEventSchemaJsonLd();
-          syncMapDateInputs();
-          renderEvents();
-          renderVenues();
-        });
-      }
-
-      await Promise.all([loadVenuesFromSupabase(), loadEventsFromSupabase()]);
-      updateEventSchemaJsonLd();
-      populateVenueDatalist();
-      syncMapDateInputs();
-      applyLanguage(currentLang);
-      renderEvents();
-      renderVenues();
-      renderEmergencyContacts();
-      initHomeMap();
-      maybeShowDailyKlausTipOnLoad();
-    }
-
-    function populateVenueDatalist() {
-      const list = document.getElementById("albufeiraVenueList");
-      if (!list) return;
-      list.innerHTML = "";
-      venuesData.forEach((v) => {
-        const opt = document.createElement("option");
-        opt.value = v.name;
-        list.appendChild(opt);
-      });
-    }
-
-    function addTurquoisePinkCircleMarker(layerGroup, venue, idx) {
-      const isPink = idx % 2 === 1;
-      const strokeColor = isPink ? "#ff2a85" : "#00f0ff";
-      const fillColor = isPink ? "#ff2a85" : "#00f0ff";
-
-      const marker = L.circleMarker([venue.lat, venue.lng], {
-        radius: 10,
-        color: "#090b16",
-        weight: 2.5,
-        opacity: 1,
-        fillColor,
-        fillOpacity: 0.94
-      });
-
-      marker.on("mouseover", () => marker.setStyle({ radius: 12, color: strokeColor }));
-      marker.on("mouseout", () => marker.setStyle({ radius: 10, color: "#090b16" }));
-
-      const eventLines = Array.isArray(venue.events) && venue.events.length
-        ? `<br/><span style="color:#d91b6c;font-weight:700;">${venue.events.map((e) => `${escapeHtml(e.title)} (${escapeHtml(e.date)})`).join("<br/>")}</span>`
-        : "";
-      const gmapsUrl = buildGoogleMapsUrl(venue);
-      marker.bindPopup(
-        `<strong>${escapeHtml(venue.name)}</strong><br/><span style="font-weight:600;">${escapeHtml(venue.zone || "Albufeira")}</span>${eventLines}<br/><a href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;color:#0284c7;font-weight:700;text-decoration:underline;">Google Maps ↗</a>`
-      );
-
-      marker.addTo(layerGroup);
-    }
-
-    function initHomeMap() {
-      const mapEl = document.getElementById("homeMap");
-      if (!mapEl || typeof L === "undefined") return;
-      if (!homeLeafletMap) {
-        homeLeafletMap = L.map("homeMap").setView([37.0915, -8.248], 13);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap contributors"
-        }).addTo(homeLeafletMap);
-        homeMarkersLayer = L.layerGroup().addTo(homeLeafletMap);
-      }
-      homeLeafletMap.invalidateSize();
-      homeMarkersLayer.clearLayers();
-      const homePlaces = getMapVenuesForFilter("ALL", activeMapDate);
-      homePlaces.forEach((v, idx) => addTurquoisePinkCircleMarker(homeMarkersLayer, v, idx));
-    }
-
-    function initOrUpdateMap() {
-      const mapEl = document.getElementById("albufeiraMap");
-      if (!mapEl || typeof L === "undefined") return;
-      if (!leafletMap) {
-        leafletMap = L.map("albufeiraMap").setView([37.0915, -8.248], 13);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap contributors"
-        }).addTo(leafletMap);
-        mapMarkersLayer = L.layerGroup().addTo(leafletMap);
-      }
-      leafletMap.invalidateSize();
-      mapMarkersLayer.clearLayers();
-      const activePlaces = getMapVenuesForFilter(activeZone, activeMapDate);
-      activePlaces.forEach((v, idx) => addTurquoisePinkCircleMarker(mapMarkersLayer, v, idx));
-    }
-
-    function isHolidaySeasonEvent(ev) {
-      const d = normalizeDateKey(ev.date || "");
-      const hay = `${ev.title || ""} ${ev.desc || ""} ${ev.category || ""}`.toLowerCase();
-      const isDecOrJan = /-12-|-01-/.test(d);
-      const hasHolidayKeyword = /(christmas|natal|new year|ano novo|réveillon|reveillon|holiday|festas)/i.test(hay);
-      return isDecOrJan || hasHolidayKeyword;
-    }
-
-    function updateSpotlightCallout() {
-      const el = document.getElementById("nextBigEventCallout");
-      if (!el) return;
-      const published = eventsData.filter((ev) => (ev.status || "published") === "published");
-      const todayIso = getLocalTodayIso();
-      const upcoming = published
-        .filter((ev) => !normalizeDateKey(ev.date) || normalizeDateKey(ev.date) >= todayIso)
-        .sort((a, b) => normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date)));
-
-      const holidayEv = upcoming.find(isHolidaySeasonEvent) || published.find(isHolidaySeasonEvent);
-      const nextEv = upcoming[0] || published[0];
-
-      if (holidayEv && (!nextEv || String(holidayEv.id) !== String(nextEv.id))) {
-        el.textContent = `🎄 Highlight: ${holidayEv.title} (${holidayEv.date})`;
-        el.onclick = () => window.openEventDetailModal(holidayEv.id);
-      } else if (nextEv) {
-        el.textContent = `⚡ Next Up: ${nextEv.title} (${nextEv.date || "Soon"})`;
-        el.onclick = () => window.openEventDetailModal(nextEv.id);
+      if (lang === "pt") {
+        document.getElementById("klaus-eyebrow").textContent = "Klaus • Dica Diária de Albufeira";
+        document.getElementById("klaus-heading").textContent = "Para acesso à Baixa/Centro, verifique os parques P1, P5 ou condicionamentos.";
+        document.getElementById("klaus-subtext").textContent = "Bem-vindo ao APC — o seu espaço local, acolhedor e sem spam para música ao vivo, noites alternativas, desporto, mercados, temas fotográficos diários e avistamentos.";
+        document.getElementById("photo-eyebrow").textContent = "Passatempo Fotográfico Diário";
+        document.getElementById("photo-theme-title").textContent = "Tema de Hoje: Tempo & Mar";
+        document.getElementById("photo-theme-desc").textContent = "Partilhe as suas fotos de Albufeira — céus, pores do sol, mar ou petiscos — com a comunidade.";
+        document.getElementById("events-heading").textContent = "O Que Está a Acontecer";
       } else {
-        el.textContent = "";
+        document.getElementById("klaus-eyebrow").textContent = "Klaus • Daily Albufeira Tip";
+        document.getElementById("klaus-heading").textContent = "For central Old Town access, check P1, P5, or closures.";
+        document.getElementById("klaus-subtext").textContent = "Welcome to APC—your warm, spam-free local hub for live music, alternative nights, sports, markets, daily photo themes, and chameleon & stork sightings.";
+        document.getElementById("photo-eyebrow").textContent = "Daily Photo Competition";
+        document.getElementById("photo-theme-title").textContent = "Today's Theme: Weather & Sea";
+        document.getElementById("photo-theme-desc").textContent = "Share your Albufeira snapshots—morning clouds, golden sunsets, coastal swells, or your favorite lunch plate—with the community.";
+        document.getElementById("events-heading").textContent = "What's Happening";
       }
+      renderEvents();
     }
 
-    function canManageEvent(ev) {
-      if (!isSignedIn()) return false;
-      if (isAdminUser()) return true;
-      return Boolean(ev.created_by && ev.created_by === currentSession.user.id);
+    function selectCategory(cat, btn) {
+      state.category = cat;
+      document.querySelectorAll("#category-row .pill-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderEvents();
+    }
+
+    function toggleComingSoon() {
+      state.comingSoon = !state.comingSoon;
+      document.getElementById("soon-btn").classList.toggle("active", state.comingSoon);
+      renderEvents();
+    }
+
+    function toggleHoliday() {
+      state.holidayOnly = !state.holidayOnly;
+      document.getElementById("xmas-btn").classList.toggle("active", state.holidayOnly);
+      renderEvents();
+    }
+
+    function setToday() {
+      state.showAll = false;
+      document.getElementById("map-day").value = "2026-12-09";
+      renderEvents();
+    }
+
+    function showAllDays() {
+      state.showAll = true;
+      renderEvents();
     }
 
     function renderEvents() {
-      const grid = document.getElementById("eventsGrid");
-      if (!grid) return;
-      updateSpotlightCallout();
-
-      const todayIso = getLocalTodayIso();
-      let filtered = getVisibleEventsForPublic();
-
-      if (activeCategory !== "ALL") {
-        filtered = filtered.filter((ev) => (ev.category || "").toUpperCase() === activeCategory);
-      }
-
-      if (activeSpotlight === "PENDING") {
-        filtered = filtered.filter((ev) => (ev.status || "published") === "pending");
-      } else if (activeSpotlight === "SOON") {
-        const upcoming = filtered.filter((ev) => {
-          const dk = normalizeDateKey(ev.date);
-          return !dk || dk >= todayIso;
-        });
-        upcoming.sort((a, b) => normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date)));
-        filtered = upcoming.length > 0 ? upcoming : filtered;
-      } else if (activeSpotlight === "HOLIDAYS") {
-        const holidays = filtered.filter(isHolidaySeasonEvent);
-        holidays.sort((a, b) => normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date)));
-        filtered = holidays;
-      } else {
-        filtered.sort((a, b) => normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date)));
-      }
-
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state">${t("event.empty")}</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered
-        .map((ev) => {
-          const evDateKey = normalizeDateKey(ev.date);
-          const isPast = evDateKey && evDateKey < todayIso;
-          const isPending = (ev.status || "published") === "pending";
-          const allowedManage = canManageEvent(ev);
-
-          const imgHtml = ev.image
-            ? `<img class="card-img" src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.title)}" onerror="this.style.display='none'" />`
-            : "";
-
-          const statusBadge = isPending
-            ? `<span class="vice-sticker sticker-amber">Pending Review</span>`
-            : `<span class="vice-sticker sticker-pink">${escapeHtml(ev.category || "EVENT")}</span>`;
-
-          const approveBtnHtml =
-            isAdminUser() && isPending
-              ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); approveEventById('${escapeHtml(ev.id)}')">Approve</button>`
-              : "";
-
-          const manageButtonsHtml = allowedManage
-            ? `${approveBtnHtml}
-               <button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditEventModal('${escapeHtml(ev.id)}')">${t("event.editBtn")}</button>
-               <button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteEventById('${escapeHtml(ev.id)}')">Delete</button>`
-            : "";
-
-          return `
-            <article class="card event-card-clickable ${isPast ? "past-event-dimmed" : ""}" onclick="openEventDetailModal('${escapeHtml(ev.id)}')" title="Click to view full event & poster">
-              ${imgHtml}
-              <div class="card-body">
-                <div class="card-meta">
-                  <span>${escapeHtml(ev.date || "TBA")}${ev.time ? " • " + escapeHtml(ev.time) : ""}</span>
-                  ${statusBadge}
-                </div>
-                <h3 class="card-title">${escapeHtml(ev.title)}</h3>
-                <p style="font-size: 0.84rem; color: var(--neon-amber); font-weight: 600;">
-                  ${escapeHtml(ev.venueName)} — ${escapeHtml(ev.zone || "Albufeira")}
-                </p>
-                <p class="card-desc">${escapeHtml(ev.desc || "")}</p>
-                <div class="card-footer">
-                  <span>${t("event.feeLabel")} <strong>${escapeHtml(ev.fee || "Free")}</strong></span>
-                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    ${manageButtonsHtml}
-                  </div>
-                </div>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
-    }
-
-    const eventDetailModal = document.getElementById("eventDetailModal");
-    let currentDetailEventId = null;
-
-    window.openEventDetailModal = function (eventId) {
-      const ev = eventsData.find((item) => String(item.id) === String(eventId));
-      if (!ev) return;
-
-      currentDetailEventId = ev.id;
-      const venueObj = resolveVenueForEvent(ev);
-
-      document.getElementById("eventDetailCategory").textContent = ev.category || "EVENT";
-      document.getElementById("eventDetailTitle").textContent = ev.title || "Event";
-      document.getElementById("eventDetailDateTime").textContent = `${ev.date || "TBA"}${ev.time ? " • " + ev.time : ""}`;
-      document.getElementById("eventDetailFee").textContent = `${t("event.feeLabel")} ${ev.fee || "Free"}`;
-      document.getElementById("eventDetailVenueText").textContent = `${venueObj.name}${venueObj.zone ? " — " + venueObj.zone : ""}`;
-      document.getElementById("eventDetailGmapsLink").href = buildGoogleMapsUrl(venueObj);
-      document.getElementById("eventDetailDesc").textContent = ev.desc || "";
-
-      const posterWrap = document.getElementById("eventDetailPosterWrap");
-      const posterImg = document.getElementById("eventDetailPosterImg");
-      if (ev.image) {
-        posterImg.src = ev.image;
-        posterImg.alt = `${ev.title || "Event"} poster`;
-        posterWrap.style.display = "flex";
-      } else {
-        posterImg.src = "";
-        posterWrap.style.display = "none";
-      }
-
-      const approveBtn = document.getElementById("eventDetailApproveBtn");
-      const editBtn = document.getElementById("eventDetailEditBtn");
-      const deleteBtn = document.getElementById("eventDetailDeleteBtn");
-      const allowedManage = canManageEvent(ev);
-      const isPending = (ev.status || "published") === "pending";
-
-      approveBtn.style.display = isAdminUser() && isPending ? "inline-block" : "none";
-      editBtn.style.display = allowedManage ? "inline-block" : "none";
-      editBtn.textContent = t("event.editBtn");
-      deleteBtn.style.display = allowedManage ? "inline-block" : "none";
-
-      eventDetailModal.classList.add("open");
-    };
-
-    function closeEventDetailModal() {
-      eventDetailModal.classList.remove("open");
-      currentDetailEventId = null;
-    }
-
-    document.getElementById("eventDetailVenueBtn").addEventListener("click", () => {
-      const ev = eventsData.find((item) => String(item.id) === String(currentDetailEventId));
-      if (!ev) return;
-      const venueObj = resolveVenueForEvent(ev);
-      closeEventDetailModal();
-      openVenueDetailModal(venueObj);
-    });
-
-    document.getElementById("closeEventDetailModalBtn").addEventListener("click", closeEventDetailModal);
-    document.getElementById("closeEventDetailBtn").addEventListener("click", closeEventDetailModal);
-    eventDetailModal.addEventListener("click", (e) => {
-      if (e.target === eventDetailModal) closeEventDetailModal();
-    });
-
-    document.getElementById("eventDetailApproveBtn").addEventListener("click", async () => {
-      if (currentDetailEventId !== null) {
-        await approveEventById(currentDetailEventId);
-        closeEventDetailModal();
-      }
-    });
-
-    document.getElementById("eventDetailEditBtn").addEventListener("click", () => {
-      const targetId = currentDetailEventId;
-      closeEventDetailModal();
-      if (targetId !== null) window.openEditEventModal(targetId);
-    });
-
-    document.getElementById("eventDetailDeleteBtn").addEventListener("click", () => {
-      const targetId = currentDetailEventId;
-      if (targetId !== null) window.deleteEventById(targetId);
-    });
-
-    window.approveEventById = async function (eventId) {
-      if (!isAdminUser()) return;
-      if (supabaseClient) {
-        const { error } = await supabaseClient
-          .from("events")
-          .update({ status: "published" })
-          .eq("id", eventId);
-        if (error) {
-          alert("Could not approve event: " + error.message);
-          return;
-        }
-      }
-      eventsData = eventsData.map((item) =>
-        String(item.id) === String(eventId) ? { ...item, status: "published" } : item
-      );
-      updateEventSchemaJsonLd();
-      renderEvents();
-      renderVenues();
-    };
-
-    window.deleteEventById = async function (eventId) {
-      const target = eventsData.find((item) => String(item.id) === String(eventId));
-      if (!target || !canManageEvent(target)) {
-        alert("Sign in to delete your events.");
-        openAuthModal();
-        return;
-      }
-
-      const label = target.title ? `"${target.title}"` : "this event";
-      if (!confirm(`Delete ${label}?`)) return;
-
-      if (supabaseClient) {
-        const { error } = await supabaseClient
-          .from("events")
-          .delete()
-          .eq("id", eventId);
-
-        if (error) {
-          alert("Could not delete event from Supabase: " + error.message);
-          return;
-        }
-      }
-
-      eventsData = eventsData.filter((item) => String(item.id) !== String(eventId));
-      closeEventDetailModal();
-      updateEventSchemaJsonLd();
-      renderEvents();
-      renderVenues();
-    };
-
-    const venueDetailModal = document.getElementById("venueDetailModal");
-    let currentDetailVenue = null;
-
-    window.openVenueDetailModal = function (venueObj) {
-      if (!venueObj) return;
-      currentDetailVenue = venueObj;
-
-      document.getElementById("venueDetailZoneBadge").textContent = venueObj.zone || "ALBUFEIRA";
-      document.getElementById("venueDetailTitle").textContent = venueObj.name || "Venue";
-      document.getElementById("venueDetailAddress").textContent = venueObj.address || `${venueObj.name}, Albufeira, Portugal`;
-      document.getElementById("venueDetailGmapsLink").href = buildGoogleMapsUrl(venueObj);
-
-      const eventsListEl = document.getElementById("venueDetailEventsList");
-      const vEvents = Array.isArray(venueObj.events) ? venueObj.events : [];
-      if (vEvents.length > 0) {
-        eventsListEl.innerHTML = vEvents
-          .map(
-            (e) => `
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:10px; cursor:pointer;"
-                   onclick="closeVenueDetailModal(); openEventDetailModal('${escapeHtml(e.id)}')">
-                <div>
-                  <div style="font-weight:700; font-size:0.88rem; color:var(--text-main);">${escapeHtml(e.title)}</div>
-                  <div style="font-size:0.76rem; color:var(--neon-cyan);">${escapeHtml(e.date || "TBA")}${e.time ? " • " + escapeHtml(e.time) : ""}</div>
-                </div>
-                <span class="vice-sticker sticker-pink">${escapeHtml(e.category || "EVENT")}</span>
-              </div>
-            `
-          )
-          .join("");
-      } else {
-        eventsListEl.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted);">No scheduled events listed at this venue right now.</p>`;
-      }
-
-      venueDetailModal.classList.add("open");
-
-      const lat = Number(venueObj.lat) || 37.0955;
-      const lng = Number(venueObj.lng) || -8.2505;
-      setTimeout(() => {
-        if (typeof L === "undefined") return;
-        if (!venueDetailLeafletMap) {
-          venueDetailLeafletMap = L.map("venueDetailMap").setView([lat, lng], 15);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "&copy; OpenStreetMap contributors"
-          }).addTo(venueDetailLeafletMap);
-          venueDetailMarkerLayer = L.layerGroup().addTo(venueDetailLeafletMap);
-        }
-        venueDetailLeafletMap.invalidateSize();
-        venueDetailLeafletMap.setView([lat, lng], 15);
-        venueDetailMarkerLayer.clearLayers();
-        addTurquoisePinkCircleMarker(venueDetailMarkerLayer, { ...venueObj, lat, lng }, 0);
-      }, 90);
-    };
-
-    function closeVenueDetailModal() {
-      venueDetailModal.classList.remove("open");
-    }
-
-    document.getElementById("closeVenueDetailModalBtn").addEventListener("click", closeVenueDetailModal);
-    document.getElementById("closeVenueDetailBtn").addEventListener("click", closeVenueDetailModal);
-    venueDetailModal.addEventListener("click", (e) => {
-      if (e.target === venueDetailModal) closeVenueDetailModal();
-    });
-
-    document.getElementById("venueDetailShowOnMainMapBtn").addEventListener("click", () => {
-      const targetVenue = currentDetailVenue;
-      closeVenueDetailModal();
-
-      activeMapDate = "ALL";
-      activeZone = "ALL";
-      document.querySelectorAll("#venueZoneFilters .pill-btn").forEach((p) => {
-        p.classList.toggle("active", p.dataset.zone === "ALL");
+      const dayVal = document.getElementById("map-day").value;
+      const filtered = eventsData.filter((ev) => {
+        if (state.category !== "All" && ev.cat !== state.category) return false;
+        if (state.comingSoon && !ev.soon) return false;
+        if (state.holidayOnly && !ev.holiday) return false;
+        if (!state.showAll && !state.holidayOnly && dayVal && ev.date !== dayVal) return false;
+        return true;
       });
 
-      switchToTab("venues");
-      renderVenues();
-      if (leafletMap && targetVenue) {
-        const lat = Number(targetVenue.lat) || 37.0955;
-        const lng = Number(targetVenue.lng) || -8.2505;
-        setTimeout(() => {
-          leafletMap.invalidateSize();
-          leafletMap.setView([lat, lng], 15);
-        }, 120);
-      }
-    });
+      const listEl = document.getElementById("event-list");
+      const pinEl = document.getElementById("pin-list");
 
-    window.openVenueCardByIndex = function (idx) {
-      const activeVenues = getMapVenuesForFilter(activeZone, activeMapDate);
-      if (activeVenues[idx]) {
-        openVenueDetailModal(activeVenues[idx]);
-      }
-    };
-
-    function renderVenues() {
-      const grid = document.getElementById("venuesGrid");
-      const activeVenues = getMapVenuesForFilter(activeZone, activeMapDate);
-
-      if (grid) {
-        if (!activeVenues.length) {
-          grid.innerHTML = `<div class="empty-state">${t("venue.empty")}</div>`;
-        } else {
-          grid.innerHTML = activeVenues
-            .map((v, idx) => {
-              const eventBadges = v.events
-                .map((e) => `<span class="vice-sticker sticker-amber">${escapeHtml(e.title)}</span>`)
-                .join(" ");
-              const gmapsUrl = buildGoogleMapsUrl(v);
-              return `
-                <article class="card venue-card-clickable" onclick="openVenueCardByIndex(${idx})" title="Click to view venue card, map & events">
-                  <div class="card-body">
-                    <div class="card-meta">
-                      <span>${escapeHtml(v.zone || "Albufeira")}</span>
-                      <span class="vice-sticker sticker-cyan">${escapeHtml(v.category || "Venue")}</span>
-                    </div>
-                    <h3 class="card-title">${escapeHtml(v.name)}</h3>
-                    <p class="card-desc">${escapeHtml(v.address || "Albufeira, Portugal")}</p>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px;">${eventBadges}</div>
-                    <div class="card-footer">
-                      <span>GPS: ${Number(v.lat).toFixed(4)}, ${Number(v.lng).toFixed(4)}</span>
-                      <a class="gmaps-link-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Google Maps ↗</a>
-                    </div>
-                  </div>
-                </article>
-              `;
-            })
-            .join("");
-        }
-      }
-
-      initOrUpdateMap();
-      initHomeMap();
-    }
-
-    function renderClassifieds() {
-      const grid = document.getElementById("classifiedsGrid");
-      if (!grid) return;
-      if (!classifiedsData.length) {
-        grid.innerHTML = `<div class="empty-state">No listings yet.</div>`;
+      if (filtered.length === 0) {
+        const emptyMsg = state.lang === "pt"
+          ? "Sem eventos para este filtro neste dia. Experimente 'Todos os Dias' ou 'Tudo'."
+          : "No events match this filter for that day. Try 'All Event Days' or 'All'.";
+        listEl.innerHTML = `<div class="event-item"><p>${emptyMsg}</p></div>`;
+        pinEl.innerHTML = `<div class="pin-card"><strong>No Pins</strong><span>${emptyMsg}</span></div>`;
         return;
       }
-      grid.innerHTML = classifiedsData
-        .map(
-          (c) => `
-          <article class="card">
-            <div class="card-body">
-              <div class="card-meta">
-                <span>${escapeHtml(c.zone || "Albufeira")}</span>
-                <span class="vice-sticker sticker-amber">${escapeHtml(c.price || "Contact")}</span>
-              </div>
-              <h3 class="card-title">${escapeHtml(c.title)}</h3>
-              <p class="card-desc">${escapeHtml(c.desc)}</p>
+
+      listEl.innerHTML = filtered.map((ev) => {
+        const title = state.lang === "pt" ? ev.titlePt : ev.titleEn;
+        const desc = state.lang === "pt" ? ev.descPt : ev.descEn;
+        return `
+          <article class="event-item ${ev.holiday ? "holiday" : ""}">
+            <div class="event-meta">
+              <span>${ev.cat}</span>
+              <span>${ev.date} • ${ev.zone}</span>
             </div>
+            <h3>${title}</h3>
+            <p>${desc}</p>
           </article>
-        `
-        )
-        .join("");
-    }
+        `;
+      }).join("");
 
-    function renderForum() {
-      const grid = document.getElementById("forumGrid");
-      if (!grid) return;
-      if (!forumData.length) {
-        grid.innerHTML = `<div class="empty-state">No forum threads yet.</div>`;
-        return;
-      }
-      grid.innerHTML = forumData
-        .map(
-          (f) => `
-          <article class="card">
-            <div class="card-body">
-              <div class="card-meta">
-                <span>${escapeHtml(f.author || "Member")}</span>
-                <span class="vice-sticker sticker-cyan">Forum</span>
-              </div>
-              <h3 class="card-title">${escapeHtml(f.title)}</h3>
-              <p class="card-desc">${escapeHtml(f.message)}</p>
-            </div>
-          </article>
-        `
-        )
-        .join("");
-    }
-
-    function renderUsefulLinks() {
-      const grid = document.getElementById("usefulLinksGrid");
-      if (!grid) return;
-      grid.innerHTML = USEFUL_LINKS.map(
-        (item) => `
-        <article class="card">
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="vice-sticker sticker-cyan">${escapeHtml(item.badge)}</span>
-            </div>
-            <h3 class="card-title">${escapeHtml(item.title)}</h3>
-            <p class="card-desc">${escapeHtml(item.desc)}</p>
-            <div class="card-footer">
-              <span>Albufeira &amp; Algarve</span>
-              <a class="gmaps-link-btn" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Visit ↗</a>
-            </div>
+      pinEl.innerHTML = filtered.map((ev) => {
+        const title = state.lang === "pt" ? ev.titlePt : ev.titleEn;
+        return `
+          <div class="pin-card">
+            <strong>• ${ev.zone}</strong>
+            <span>${title} (${ev.cat})</span>
           </div>
-        </article>
-      `
-      ).join("");
+        `;
+      }).join("");
     }
 
-    function renderEmergencyContacts() {
-      const grid = document.getElementById("emergencyGrid");
-      if (!grid) return;
-      grid.innerHTML = EMERGENCY_CONTACTS.map(
-        (c) => `
-        <article class="emergency-card ${escapeHtml(c.accent || "")}">
-          <div class="emergency-cat">${escapeHtml(c.category)}</div>
-          <div class="emergency-name">${escapeHtml(c.name)}</div>
-          <div class="emergency-phones">
-            ${c.phones
-              .map(
-                (ph) =>
-                  `<a class="phone-link" href="tel:${escapeHtml(ph.replace(/[^+\d]/g, ""))}">${escapeHtml(ph)}</a>`
-              )
-              .join("")}
-          </div>
-        </article>
-      `
-      ).join("");
-    }
-
-    const eventModal = document.getElementById("eventModal");
-    const eventForm = document.getElementById("eventForm");
-    const repeatToggle = document.getElementById("eventRepeatToggle");
-    const repeatWrap = document.getElementById("eventRepeatOptionsWrap");
-    const eventImageFile = document.getElementById("eventImageFile");
-    const eventImageHidden = document.getElementById("eventImage");
-    const eventImagePreviewWrap = document.getElementById("eventImagePreviewWrap");
-    const eventImagePreview = document.getElementById("eventImagePreview");
-    const eventImageFileName = document.getElementById("eventImageFileName");
-
-    repeatToggle.addEventListener("change", () => {
-      repeatWrap.style.display = repeatToggle.checked ? "flex" : "none";
-    });
-
-    eventImageFile.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (file.size > 3 * 1024 * 1024) {
-        alert("Please select a flyer image under 3 MB.");
-        eventImageFile.value = "";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        eventImageHidden.value = reader.result || "";
-        eventImagePreview.src = eventImageHidden.value;
-        eventImageFileName.textContent = file.name;
-        eventImagePreviewWrap.style.display = "flex";
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("clearEventImageBtn").addEventListener("click", () => {
-      eventImageFile.value = "";
-      eventImageHidden.value = "";
-      eventImagePreview.src = "";
-      eventImageFileName.textContent = "";
-      eventImagePreviewWrap.style.display = "none";
-    });
-
-    function updatePostingModeHint() {
-      const hintEl = document.getElementById("eventPostingModeHint");
-      const submitBtn = document.getElementById("submitEventBtn");
-      if (!hintEl || !submitBtn) return;
-
-      if (canPublishDirectly()) {
-        hintEl.textContent = "Trusted account active: event & poster publish straight to the live calendar.";
-        submitBtn.textContent = document.getElementById("editEventId").value ? "Save Changes" : "Publish Event";
-      } else {
-        hintEl.textContent = "Standard account: event & poster will be saved as pending review until approved.";
-        submitBtn.textContent = document.getElementById("editEventId").value ? "Save Changes" : "Submit for Review";
-      }
-    }
-
-    window.handleAddEventClick = function () {
-      if (!isSignedIn()) {
-        openAuthModal();
-        return;
-      }
-      openAddEventModal();
-    };
-
-    window.openAddEventModal = function () {
-      if (!isSignedIn()) {
-        openAuthModal();
-        return;
-      }
-      document.getElementById("eventModalTitle").textContent = "Add Event";
-      document.getElementById("editEventId").value = "";
-      eventForm.reset();
-      document.getElementById("eventDate").value = getLocalTodayIso();
-      repeatWrap.style.display = "none";
-      eventImageHidden.value = "";
-      eventImagePreviewWrap.style.display = "none";
-      updatePostingModeHint();
-      eventModal.classList.add("open");
-    };
-
-    window.openEditEventModal = function (eventId) {
-      const ev = eventsData.find((item) => String(item.id) === String(eventId));
-      if (!ev || !canManageEvent(ev)) {
-        openAuthModal();
-        return;
-      }
-      document.getElementById("eventModalTitle").textContent = "Edit Event";
-      document.getElementById("editEventId").value = ev.id;
-      document.getElementById("eventTitle").value = ev.title || "";
-      document.getElementById("eventZone").value = ev.zone || "Albufeira";
-      document.getElementById("eventVenue").value = ev.venueName || "";
-      document.getElementById("eventDate").value = normalizeDateKey(ev.date) || getLocalTodayIso();
-      document.getElementById("eventTime").value = ev.time || "14:00";
-      document.getElementById("eventFee").value = ev.fee || "Free";
-      document.getElementById("eventCategory").value = ev.category || "MARKETS";
-      document.getElementById("eventDesc").value = ev.desc || "";
-      eventImageHidden.value = ev.image || "";
-      if (ev.image) {
-        eventImagePreview.src = ev.image;
-        eventImageFileName.textContent = "Existing flyer";
-        eventImagePreviewWrap.style.display = "flex";
-      } else {
-        eventImagePreviewWrap.style.display = "none";
-      }
-      updatePostingModeHint();
-      eventModal.classList.add("open");
-    };
-
-    function closeEventModal() {
-      eventModal.classList.remove("open");
-    }
-
-    document.getElementById("openAddEventBtn").addEventListener("click", handleAddEventClick);
-    document.getElementById("closeEventModalBtn").addEventListener("click", closeEventModal);
-    document.getElementById("cancelEventBtn").addEventListener("click", closeEventModal);
-    eventModal.addEventListener("click", (e) => {
-      if (e.target === eventModal) closeEventModal();
-    });
-
-    eventForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isSignedIn()) {
-        closeEventModal();
-        openAuthModal();
-        return;
-      }
-
-      const editId = document.getElementById("editEventId").value;
-      const venueName = document.getElementById("eventVenue").value.trim();
-      const zone = document.getElementById("eventZone").value;
-      const matchedVenue = venuesData.find(
-        (v) => normalizeNameKey(v.name) === normalizeNameKey(venueName)
-      );
-      const lat = matchedVenue ? Number(matchedVenue.lat) : 37.0955;
-      const lng = matchedVenue ? Number(matchedVenue.lng) : -8.2505;
-
-      const existingEv = editId ? eventsData.find((item) => String(item.id) === String(editId)) : null;
-      const nextStatus = editId
-        ? (existingEv?.status || (canPublishDirectly() ? "published" : "pending"))
-        : (canPublishDirectly() ? "published" : "pending");
-
-      const payload = {
-        title: document.getElementById("eventTitle").value.trim(),
-        venueName,
-        zone,
-        town: "Albufeira",
-        date: document.getElementById("eventDate").value,
-        time: document.getElementById("eventTime").value,
-        fee: document.getElementById("eventFee").value.trim() || "Free",
-        category: document.getElementById("eventCategory").value,
-        image: document.getElementById("eventImage").value || "",
-        desc: document.getElementById("eventDesc").value.trim(),
-        status: nextStatus,
-        created_by: existingEv?.created_by || currentSession.user.id,
-        lat,
-        lng
-      };
-
-      if (editId) {
-        if (supabaseClient) {
-          const { error } = await supabaseClient.from("events").update(payload).eq("id", editId);
-          if (error) {
-            alert("Could not update event: " + error.message);
-            return;
-          }
-        }
-        eventsData = eventsData.map((item) =>
-          String(item.id) === String(editId) ? { ...item, ...payload, id: item.id } : item
-        );
-      } else {
-        if (supabaseClient) {
-          const { data, error } = await supabaseClient.from("events").insert([payload]).select().single();
-          if (error) {
-            alert("Could not save event: " + error.message);
-            return;
-          }
-          eventsData.push(data && data.id ? { ...payload, id: data.id } : { ...payload, id: Date.now() });
-        } else {
-          eventsData.push({ ...payload, id: Date.now() });
-        }
-      }
-
-      closeEventModal();
-      updateEventSchemaJsonLd();
-      syncMapDateInputs();
-      renderEvents();
-      renderVenues();
-
-      if (nextStatus === "pending") {
-        alert("Event submitted for review. Once your account is marked trusted, your events publish immediately.");
-      }
-    });
-
-    const venueModal = document.getElementById("venueModal");
-    const venueForm = document.getElementById("venueForm");
-
-    function openVenueModal() {
-      if (!isSignedIn()) {
-        openAuthModal();
-        return;
-      }
-      venueForm.reset();
-      venueModal.classList.add("open");
-    }
-
-    function closeVenueModal() {
-      venueModal.classList.remove("open");
-    }
-
-    document.getElementById("openAddVenueBtn").addEventListener("click", openVenueModal);
-    document.getElementById("closeVenueModalBtn").addEventListener("click", closeVenueModal);
-    document.getElementById("cancelVenueBtn").addEventListener("click", closeVenueModal);
-    venueModal.addEventListener("click", (e) => {
-      if (e.target === venueModal) closeVenueModal();
-    });
-
-    document.getElementById("lookupVenueCoordsBtn").addEventListener("click", async () => {
-      const addr = document.getElementById("venueAddressInput").value.trim() || document.getElementById("venueNameInput").value.trim();
-      if (!addr) return;
-      try {
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(addr + ", Albufeira, Portugal")}`
-        );
-        const json = await res.json();
-        if (Array.isArray(json) && json[0]) {
-          document.getElementById("venueLatInput").value = Number(json[0].lat).toFixed(6);
-          document.getElementById("venueLngInput").value = Number(json[0].lon).toFixed(6);
-        }
-      } catch (_) {}
-    });
-
-    venueForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isSignedIn()) {
-        closeVenueModal();
-        openAuthModal();
-        return;
-      }
-      const newVenue = {
-        name: document.getElementById("venueNameInput").value.trim(),
-        zone: document.getElementById("venueZoneInput").value,
-        category: document.getElementById("venueCategoryInput").value.trim() || "Venue",
-        address: document.getElementById("venueAddressInput").value.trim() || "Albufeira, Portugal",
-        lat: Number(document.getElementById("venueLatInput").value) || 37.0955,
-        lng: Number(document.getElementById("venueLngInput").value) || -8.2505
-      };
-
-      if (supabaseClient) {
-        const { data, error } = await supabaseClient.from("venues").insert([newVenue]).select().single();
-        if (error) {
-          alert("Could not save venue: " + error.message);
-          return;
-        }
-        venuesData.push(data && data.id ? { ...newVenue, id: data.id } : { ...newVenue, id: Date.now() });
-      } else {
-        venuesData.push({ ...newVenue, id: Date.now() });
-      }
-
-      populateVenueDatalist();
-      closeVenueModal();
-      syncMapDateInputs();
-      renderVenues();
-    });
-
-    const classifiedModal = document.getElementById("classifiedModal");
-    const classifiedForm = document.getElementById("classifiedForm");
-    document.getElementById("openAddClassifiedBtn").addEventListener("click", () => {
-      if (!isSignedIn()) return openAuthModal();
-      classifiedForm.reset();
-      classifiedModal.classList.add("open");
-    });
-    document.getElementById("closeClassifiedModalBtn").addEventListener("click", () => classifiedModal.classList.remove("open"));
-    document.getElementById("cancelClassifiedBtn").addEventListener("click", () => classifiedModal.classList.remove("open"));
-    classifiedModal.addEventListener("click", (e) => {
-      if (e.target === classifiedModal) classifiedModal.classList.remove("open");
-    });
-    classifiedForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      classifiedsData.unshift({
-        id: Date.now(),
-        title: document.getElementById("classifiedTitle").value.trim(),
-        zone: document.getElementById("classifiedZone").value,
-        price: document.getElementById("classifiedPrice").value.trim() || "Contact",
-        desc: document.getElementById("classifiedDesc").value.trim()
-      });
-      classifiedModal.classList.remove("open");
-      renderClassifieds();
-    });
-
-    const forumModal = document.getElementById("forumModal");
-    const forumForm = document.getElementById("forumForm");
-    document.getElementById("openAddThreadBtn").addEventListener("click", () => {
-      if (!isSignedIn()) return openAuthModal();
-      forumForm.reset();
-      forumModal.classList.add("open");
-    });
-    document.getElementById("closeForumModalBtn").addEventListener("click", () => forumModal.classList.remove("open"));
-    document.getElementById("cancelForumBtn").addEventListener("click", () => forumModal.classList.remove("open"));
-    forumModal.addEventListener("click", (e) => {
-      if (e.target === forumModal) forumModal.classList.remove("open");
-    });
-    forumForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      forumData.unshift({
-        id: Date.now(),
-        title: document.getElementById("forumTopic").value.trim(),
-        author: document.getElementById("forumAuthor").value.trim() || currentUserProfile.display_name || "Member",
-        message: document.getElementById("forumMessage").value.trim()
-      });
-      forumModal.classList.remove("open");
-      renderForum();
-    });
-
-    const authModal = document.getElementById("authModal");
-    const authLoginForm = document.getElementById("authLoginForm");
-
-    function openAuthModal() {
-      authLoginForm.reset();
-      authModal.classList.add("open");
-    }
-
-    function closeAuthModal() {
-      authModal.classList.remove("open");
-    }
-
-    document.getElementById("authToggleBtn").addEventListener("click", async () => {
-      if (isSignedIn()) {
-        if (supabaseClient) {
-          await supabaseClient.auth.signOut();
-        }
-        currentSession = null;
-        currentUserProfile = { role: "member", is_trusted: false, display_name: "" };
-        updateAuthUI();
-      } else {
-        openAuthModal();
-      }
-    });
-
-    document.getElementById("closeAuthModalBtn").addEventListener("click", closeAuthModal);
-    document.getElementById("cancelAuthBtn").addEventListener("click", closeAuthModal);
-    authModal.addEventListener("click", (e) => {
-      if (e.target === authModal) closeAuthModal();
-    });
-
-    authLoginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("authEmailInput").value.trim();
-      const password = document.getElementById("authPasswordInput").value;
-
-      if (!supabaseClient) {
-        alert("Supabase client is not configured.");
-        return;
-      }
-
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        alert("Sign-in failed: " + error.message);
-        return;
-      }
-
-      currentSession = data?.session || null;
-      await refreshUserProfile();
-      await loadEventsFromSupabase();
-      closeAuthModal();
-      renderEvents();
-    });
-
-    function switchToTab(targetTab) {
-      document.querySelectorAll(".nav-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === targetTab);
-      });
-      document.querySelectorAll(".section-view").forEach((sec) => sec.classList.remove("active"));
-      const targetSec = document.getElementById(`section-${targetTab}`);
-      if (targetSec) targetSec.classList.add("active");
-
-      if (targetTab === "venues") {
-        initOrUpdateMap();
-      } else if (targetTab === "events") {
-        initHomeMap();
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function applyLanguage(lang) {
-      currentLang = lang === "pt" ? "pt" : "en";
-      localStorage.setItem("albufeira_pulse_lang", currentLang);
-      document.documentElement.lang = currentLang;
-
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const k = el.getAttribute("data-i18n");
-        if (k) el.textContent = t(k);
-      });
-
-      document.querySelectorAll("#langSwitcher .pill-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.lang === currentLang);
-      });
-
-      updateAuthUI();
-      renderVenues();
-      renderClassifieds();
-      renderForum();
-      renderUsefulLinks();
-    }
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchToTab(btn.dataset.tab));
-    });
-
-    document.getElementById("openImpressumTabBtn").addEventListener("click", () => switchToTab("impressum"));
-
-    document.querySelectorAll("#langSwitcher .pill-btn").forEach((btn) => {
-      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
-    });
-
-    document.querySelectorAll("#eventCategoryFilters .pill-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#eventCategoryFilters .pill-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeCategory = btn.dataset.category;
-        renderEvents();
-      });
-    });
-
-    document.querySelectorAll("#eventSpotlightBar .spotlight-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll("#eventSpotlightBar .spotlight-chip").forEach((c) => c.classList.remove("active"));
-        chip.classList.add("active");
-        activeSpotlight = chip.dataset.spotlight;
-        renderEvents();
-      });
-    });
-
-    document.querySelectorAll("#venueZoneFilters .pill-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#venueZoneFilters .pill-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeZone = btn.dataset.zone;
-        syncMapDateInputs();
-        renderVenues();
-      });
-    });
-
-    function setMapDate(dateStr) {
-      activeMapDate = dateStr || "ALL";
-      syncMapDateInputs();
-      initHomeMap();
-      initOrUpdateMap();
-      renderVenues();
-    }
-
-    document.getElementById("eventMapDateInput").addEventListener("change", (e) => setMapDate(e.target.value));
-    document.getElementById("venueMapDateInput").addEventListener("change", (e) => setMapDate(e.target.value));
-    document.getElementById("eventMapTodayBtn").addEventListener("click", () => setMapDate(getLocalTodayIso()));
-    document.getElementById("venueMapTodayBtn").addEventListener("click", () => setMapDate(getLocalTodayIso()));
-    document.getElementById("eventMapAllDaysBtn").addEventListener("click", () => setMapDate("ALL"));
-    document.getElementById("venueMapAllDaysBtn").addEventListener("click", () => setMapDate("ALL"));
-
-    const klausHomeLink = document.getElementById("klausHomeLink");
-    const brandMascotImg = document.getElementById("brandMascotImg");
-    const klausBubble = document.getElementById("klausSpeechBubble");
-    const klausSpeechText = document.getElementById("klausSpeechText");
-    const klausBubbleTag = document.getElementById("klausBubbleTag");
-
-    function getDayOfYearIndex() {
-      const now = new Date();
-      const start = new Date(now.getFullYear(), 0, 0);
-      const diff = now - start;
-      return Math.floor(diff / (1000 * 60 * 60 * 24));
-    }
-
-    let klausTipOffset = 0;
-
-    function getActiveTipsPool() {
-      return KLAUS_TIPS_BY_LANG[currentLang] || KLAUS_TIPS_BY_LANG.en;
-    }
-
-    function showKlausTip(cycleNext = false) {
-      if (!klausBubble || !klausSpeechText) return;
-      const pool = getActiveTipsPool();
-      if (cycleNext) klausTipOffset += 1;
-      const idx = (getDayOfYearIndex() + klausTipOffset) % pool.length;
-      klausSpeechText.textContent = pool[idx];
-      if (klausBubbleTag) {
-        klausBubbleTag.textContent = currentLang === "pt" ? "Klaus • Dica do Dia" : "Klaus • Daily Albufeira Tip";
-      }
-      klausBubble.classList.add("visible");
-      if (brandMascotImg) {
-        brandMascotImg.classList.remove("waving");
-        void brandMascotImg.offsetWidth;
-        brandMascotImg.classList.add("waving");
-      }
-    }
-
-    function maybeShowDailyKlausTipOnLoad() {
-      const todayKey = `klaus_daily_tip_shown_${getLocalTodayIso()}`;
-      if (!sessionStorage.getItem(todayKey)) {
-        sessionStorage.setItem(todayKey, "1");
-        setTimeout(() => showKlausTip(false), 500);
-      }
-    }
-
-    if (klausHomeLink) {
-      klausHomeLink.addEventListener("click", (e) => {
-        e.preventDefault();
-        if (window.location.hash) {
-          history.replaceState(null, "", window.location.pathname + window.location.search);
-        }
-        switchToTab("events");
-        showKlausTip(true);
-      });
-    }
-
-    document.getElementById("klausNextTipBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      showKlausTip(true);
-    });
-
-    document.getElementById("klausBubbleCloseBtn").addEventListener("click", () => {
-      klausBubble.classList.remove("visible");
-    });
-
-    loadInitialData();
+    renderEvents();
   </script>
 </body>
 </html>
