@@ -1058,6 +1058,223 @@
       }
     }
 
+
+    /* GoKunming-inspired Events Workspace + Right Vertical Sidebar (Mobile-First) */
+    .events-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .events-main-col {
+      min-width: 0;
+    }
+
+    .events-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 86px;
+    }
+
+    .sidebar-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .sidebar-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cal-month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cal-month-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--neon-cyan);
+    }
+
+    .cal-nav-btn {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-nav-btn:hover {
+      border-color: var(--neon-cyan);
+    }
+
+    .cal-dow-grid,
+    .cal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-dow-cell {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding: 3px 0;
+    }
+
+    .cal-day-btn {
+      position: relative;
+      min-height: 36px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+
+    .cal-day-btn:hover:not(:disabled) {
+      border-color: var(--neon-cyan);
+    }
+
+    .cal-day-btn.muted {
+      opacity: 0.34;
+    }
+
+    .cal-day-btn.today {
+      border-color: var(--neon-amber);
+      color: var(--neon-amber);
+      font-weight: 800;
+    }
+
+    .cal-day-btn.selected {
+      background: linear-gradient(135deg, var(--neon-pink), var(--sunset-coral));
+      color: #ffffff;
+      border-color: #fffdf7;
+      font-weight: 800;
+    }
+
+    .cal-event-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      margin-top: 2px;
+    }
+
+    .cal-day-btn.selected .cal-event-dot {
+      background: #ffffff;
+    }
+
+    .cal-selected-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      font-size: 0.84rem;
+    }
+
+    .sidebar-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-mini-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .sidebar-mini-item:hover {
+      border-color: var(--neon-cyan);
+    }
+
+    .sidebar-mini-meta {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--neon-amber);
+      margin-bottom: 2px;
+    }
+
+    .sidebar-mini-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .sidebar-mini-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .mobile-cal-drawer-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+
+    @media (max-width: 960px) {
+      .events-layout {
+        grid-template-columns: 1fr;
+      }
+      .events-sidebar {
+        position: static;
+        order: 2;
+      }
+      .mobile-cal-drawer-bar {
+        display: flex;
+      }
+      .events-sidebar.mobile-collapsed {
+        display: none;
+      }
+    }
+
     .logo-qr-wrap {
       position: relative;
       display: inline-flex;
@@ -1238,8 +1455,60 @@
         </div>
       </div>
 
-      <div id="homeMap"></div>
-      <div id="eventsGrid" class="grid-cards"></div>
+      <div class="mobile-cal-drawer-bar" id="mobileCalendarBar">
+        <span id="mobileCalSummaryLabel" style="font-size:0.8rem; font-weight:700; color:var(--neon-cyan);">📅 Calendar &amp; Picks</span>
+        <button id="toggleMobileCalendarBtn" class="btn-secondary" type="button" aria-expanded="false">Show Calendar</button>
+      </div>
+
+      <div class="events-layout">
+        <div class="events-main-col">
+          <div id="calSelectedDateBanner" class="cal-selected-banner" style="display:none;">
+            <span id="calSelectedDateText" style="font-weight:700; color:var(--neon-cyan);"></span>
+            <button id="clearSelectedCalendarDateBtn" class="btn-secondary" type="button">Show All Matching Events</button>
+          </div>
+          <div id="homeMap"></div>
+          <div id="eventsGrid" class="grid-cards"></div>
+        </div>
+
+        <aside id="eventsRightSidebar" class="events-sidebar mobile-collapsed" aria-label="Events Calendar & Highlights">
+          <div class="sidebar-card">
+            <div class="sidebar-card-title">
+              <span>📅 Events Calendar</span>
+              <button id="calJumpTodayBtn" class="cal-nav-btn" type="button">Today</button>
+            </div>
+            <div class="cal-month-nav">
+              <button id="calPrevMonthBtn" class="cal-nav-btn" type="button" aria-label="Previous month">‹</button>
+              <span id="calMonthTitle" class="cal-month-label">December 2026</span>
+              <button id="calNextMonthBtn" class="cal-nav-btn" type="button" aria-label="Next month">›</button>
+            </div>
+            <div class="cal-dow-grid" aria-hidden="true">
+              <span class="cal-dow-cell">Mon</span>
+              <span class="cal-dow-cell">Tue</span>
+              <span class="cal-dow-cell">Wed</span>
+              <span class="cal-dow-cell">Thu</span>
+              <span class="cal-dow-cell">Fri</span>
+              <span class="cal-dow-cell">Sat</span>
+              <span class="cal-dow-cell">Sun</span>
+            </div>
+            <div id="sidebarCalendarGrid" class="cal-days-grid" style="margin-top:4px;"></div>
+          </div>
+
+          <div class="sidebar-card">
+            <div class="sidebar-card-title">
+              <span>⚡ Happenings &amp; Picks</span>
+            </div>
+            <div id="sidebarUpcomingList" class="sidebar-mini-list"></div>
+          </div>
+
+          <div class="sidebar-card">
+            <div class="sidebar-card-title">
+              <span>💬 Latest Forum</span>
+              <button id="sidebarGoForumBtn" class="cal-nav-btn" type="button">All</button>
+            </div>
+            <div id="sidebarForumList" class="sidebar-mini-list"></div>
+          </div>
+        </aside>
+      </div>
     </section>
 
     <!-- VENUES & MAP SECTION -->
@@ -2441,6 +2710,7 @@
       populateVenueDatalist();
       syncMapDateInputs();
       applyLanguage(currentLang);
+      renderSidebarWidgets();
       renderEvents();
       renderVenues();
       renderEmergencyContacts();
@@ -2566,6 +2836,9 @@
       let filtered = eventsData.slice();
       if (activeCategory !== "ALL") {
         filtered = filtered.filter((ev) => (ev.category || "").toUpperCase() === activeCategory);
+      }
+      if (activeCalendarDate) {
+        filtered = filtered.filter((ev) => normalizeDateKey(ev.date) === activeCalendarDate);
       }
 
       if (activeSpotlight === "SOON") {
@@ -3179,6 +3452,7 @@
       });
       classifiedModal.classList.remove("open");
       renderClassifieds();
+      renderSidebarWidgets();
     });
 
     // Forum Modal & Form
@@ -3203,6 +3477,7 @@
       });
       forumModal.classList.remove("open");
       renderForum();
+      renderSidebarWidgets();
     });
 
     // Admin Modal & Auth
@@ -3531,6 +3806,219 @@
           alert("No matching member account found. Try Create Account if you are new here.");
         }
       }
+    });
+
+
+    let activeCalendarDate = ""; // "" = all dates; "YYYY-MM-DD" = filter to selected date
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth(); // 0-indexed
+
+    function formatMonthYearLabel(year, monthIdx) {
+      const dt = new Date(year, monthIdx, 1);
+      const locale = currentLang === "pt" ? "pt-PT" : "en-GB";
+      return dt.toLocaleDateString(locale, { month: "long", year: "numeric" });
+    }
+
+    function formatReadableDate(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const locale = currentLang === "pt" ? "pt-PT" : "en-GB";
+      return dt.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function getEventDatesSet() {
+      const set = new Set();
+      eventsData.forEach((ev) => {
+        const dk = normalizeDateKey(ev.date);
+        if (dk) set.add(dk);
+      });
+      return set;
+    }
+
+    function renderSidebarCalendar() {
+      const grid = document.getElementById("sidebarCalendarGrid");
+      const titleEl = document.getElementById("calMonthTitle");
+      if (!grid || !titleEl) return;
+
+      titleEl.textContent = formatMonthYearLabel(calViewYear, calViewMonth);
+      const eventDates = getEventDatesSet();
+      const todayIso = getLocalTodayIso();
+
+      const firstDayOfMonth = new Date(calViewYear, calViewMonth, 1);
+      // Monday = 0 ... Sunday = 6
+      const startDow = (firstDayOfMonth.getDay() + 6) % 7;
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
+
+      const cells = [];
+
+      // Leading days from previous month
+      for (let i = startDow - 1; i >= 0; i--) {
+        const dayNum = prevMonthDays - i;
+        cells.push(`<button type="button" class="cal-day-btn muted" disabled>${dayNum}</button>`);
+      }
+
+      // Current month days
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mm = String(calViewMonth + 1).padStart(2, "0");
+        const dd = String(d).padStart(2, "0");
+        const iso = `${calViewYear}-${mm}-${dd}`;
+        const hasEvent = eventDates.has(iso);
+        const isToday = iso === todayIso;
+        const isSelected = activeCalendarDate === iso;
+
+        const classes = ["cal-day-btn"];
+        if (isToday) classes.push("today");
+        if (isSelected) classes.push("selected");
+
+        cells.push(
+          `<button type="button" class="${classes.join(" ")}" data-cal-date="${iso}" title="${iso}">
+            <span>${d}</span>
+            ${hasEvent ? '<span class="cal-event-dot"></span>' : ""}
+          </button>`
+        );
+      }
+
+      // Trailing days to complete row
+      const remainder = cells.length % 7;
+      if (remainder !== 0) {
+        const needed = 7 - remainder;
+        for (let n = 1; n <= needed; n++) {
+          cells.push(`<button type="button" class="cal-day-btn muted" disabled>${n}</button>`);
+        }
+      }
+
+      grid.innerHTML = cells.join("");
+
+      grid.querySelectorAll(".cal-day-btn[data-cal-date]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const clickedIso = btn.getAttribute("data-cal-date") || "";
+          setCalendarFilterDate(activeCalendarDate === clickedIso ? "" : clickedIso);
+        });
+      });
+
+      updateSelectedDateBanner();
+    }
+
+    function updateSelectedDateBanner() {
+      const banner = document.getElementById("calSelectedDateBanner");
+      const textEl = document.getElementById("calSelectedDateText");
+      const mobileSummary = document.getElementById("mobileCalSummaryLabel");
+      if (!banner || !textEl) return;
+
+      if (activeCalendarDate) {
+        textEl.textContent = `Showing events for ${formatReadableDate(activeCalendarDate)}`;
+        banner.style.display = "flex";
+        if (mobileSummary) mobileSummary.textContent = `📅 ${formatReadableDate(activeCalendarDate)}`;
+      } else {
+        banner.style.display = "none";
+        if (mobileSummary) mobileSummary.textContent = `📅 ${formatMonthYearLabel(calViewYear, calViewMonth)}`;
+      }
+    }
+
+    function setCalendarFilterDate(isoDate) {
+      activeCalendarDate = isoDate || "";
+      if (activeCalendarDate) {
+        const parts = activeCalendarDate.split("-");
+        if (parts.length === 3) {
+          calViewYear = Number(parts[0]);
+          calViewMonth = Number(parts[1]) - 1;
+        }
+        activeMapDate = activeCalendarDate;
+      } else {
+        activeMapDate = "ALL";
+      }
+      syncMapDateInputs();
+      renderSidebarCalendar();
+      renderEvents();
+      initHomeMap();
+    }
+
+    function renderSidebarWidgets() {
+      renderSidebarCalendar();
+
+      const upcomingEl = document.getElementById("sidebarUpcomingList");
+      if (upcomingEl) {
+        const todayIso = getLocalTodayIso();
+        const sorted = eventsData
+          .slice()
+          .sort((a, b) => normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date)));
+        const upcoming = sorted.filter((ev) => !normalizeDateKey(ev.date) || normalizeDateKey(ev.date) >= todayIso);
+        const picks = (upcoming.length ? upcoming : sorted).slice(0, 4);
+
+        upcomingEl.innerHTML = picks.length
+          ? picks
+              .map(
+                (ev) => `
+              <div class="sidebar-mini-item" onclick="openEventDetailModal('${escapeHtml(ev.id)}')">
+                <div class="sidebar-mini-meta">${escapeHtml(ev.date || "Soon")} • ${escapeHtml(ev.time || "")}</div>
+                <div class="sidebar-mini-title">${escapeHtml(ev.title)}</div>
+                <div class="sidebar-mini-sub">${escapeHtml(ev.venueName || "Albufeira")}</div>
+              </div>
+            `
+              )
+              .join("")
+          : `<div class="sidebar-mini-sub">No upcoming events yet.</div>`;
+      }
+
+      const forumEl = document.getElementById("sidebarForumList");
+      if (forumEl) {
+        forumEl.innerHTML = forumData
+          .slice(0, 3)
+          .map(
+            (f) => `
+            <div class="sidebar-mini-item" onclick="switchToTab('forum')">
+              <div class="sidebar-mini-meta">${escapeHtml(f.author || "Neighbor")}</div>
+              <div class="sidebar-mini-title">${escapeHtml(f.title)}</div>
+            </div>
+          `
+          )
+          .join("");
+      }
+    }
+
+    document.getElementById("calPrevMonthBtn").addEventListener("click", () => {
+      calViewMonth -= 1;
+      if (calViewMonth < 0) {
+        calViewMonth = 11;
+        calViewYear -= 1;
+      }
+      renderSidebarCalendar();
+    });
+
+    document.getElementById("calNextMonthBtn").addEventListener("click", () => {
+      calViewMonth += 1;
+      if (calViewMonth > 11) {
+        calViewMonth = 0;
+        calViewYear += 1;
+      }
+      renderSidebarCalendar();
+    });
+
+    document.getElementById("calJumpTodayBtn").addEventListener("click", () => {
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      setCalendarFilterDate(getLocalTodayIso());
+    });
+
+    document.getElementById("clearSelectedCalendarDateBtn").addEventListener("click", () => {
+      setCalendarFilterDate("");
+    });
+
+    document.getElementById("sidebarGoForumBtn").addEventListener("click", () => {
+      switchToTab("forum");
+    });
+
+    document.getElementById("toggleMobileCalendarBtn").addEventListener("click", (e) => {
+      const sidebar = document.getElementById("eventsRightSidebar");
+      const btn = e.currentTarget;
+      if (!sidebar) return;
+      const isCollapsed = sidebar.classList.toggle("mobile-collapsed");
+      btn.textContent = isCollapsed ? "Show Calendar" : "Hide Calendar";
+      btn.setAttribute("aria-expanded", String(!isCollapsed));
     });
 
     updateMemberUI();
