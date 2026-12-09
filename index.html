@@ -1439,200 +1439,20 @@
 
       <div id="albufeiraBeachConditionsBar" class="retro-info-strip" style="margin-bottom: 12px;">
         <div class="retro-tile" style="padding: 10px 14px;">
-          <div style="font-size: 0.7rem; font-weight: 800; color: var(--neon-amber); text-transform: uppercase;">Albufeira Weather • Fri Nov 27</div>
-          <div style="font-weight: 700; font-size: 0.92rem; margin: 2px 0;">14°C now • High 18°C / Low 11°C</div>
-          <p style="font-size: 0.78rem; color: var(--text-muted);">Bright coastal sun in Albufeira with light breeze and pleasant daytime temperatures.</p>
+          <div id="wxLiveLabel" style="font-size: 0.7rem; font-weight: 800; color: var(--neon-amber); text-transform: uppercase;">Albufeira Weather • Live</div>
+          <div id="wxLiveMain" style="font-weight: 700; font-size: 0.92rem; margin: 2px 0;">Updating current weather...</div>
+          <p id="wxLiveSub" style="font-size: 0.78rem; color: var(--text-muted);">Checking temperature, sky &amp; wind for Albufeira.</p>
+          <div id="wxLiveSun" style="font-size: 0.76rem; color: var(--neon-amber); font-weight: 700; margin-top: 4px;">Sunrise --:-- • Sunset --:--</div>
         </div>
         <div class="retro-tile" style="padding: 10px 14px;">
-          <div style="font-size: 0.7rem; font-weight: 800; color: var(--neon-cyan); text-transform: uppercase;">Sea Temperature • Late Nov</div>
-          <div style="font-weight: 700; font-size: 0.92rem; margin: 2px 0;">~17.2°C – 18.8°C along the coast</div>
-          <p style="font-size: 0.78rem; color: var(--text-muted);">Crisp Atlantic water across the Algarve; wetsuit recommended for swimming or surfing.</p>
+          <div id="seaLiveLabel" style="font-size: 0.7rem; font-weight: 800; color: var(--neon-cyan); text-transform: uppercase;">Sea Temperature • Central Algarve</div>
+          <div id="seaLiveMain" style="font-weight: 700; font-size: 0.92rem; margin: 2px 0;">Updating sea temperature...</div>
+          <p id="seaLiveSub" style="font-size: 0.78rem; color: var(--text-muted);">Checking coastal Atlantic water temperature along Albufeira.</p>
         </div>
         <div class="retro-tile" style="padding: 10px 14px;">
-          <div style="font-size: 0.7rem; font-weight: 800; color: var(--neon-pink); text-transform: uppercase;">Waves &amp; Swell • Nov 27</div>
-          <div style="font-weight: 700; font-size: 0.92rem; margin: 2px 0;">~1.3m – 1.8m Atlantic swell</div>
-          <p style="font-size: 0.78rem; color: var(--text-muted);">Easing swell along southern Algarve beaches; always check local conditions before heading in.</p>
-        </div>
-      </div>
-
-      <div class="mobile-cal-drawer-bar" id="mobileCalendarBar">
-        <span id="mobileCalSummaryLabel" style="font-size:0.8rem; font-weight:700; color:var(--neon-cyan);">📅 Calendar &amp; Picks</span>
-        <button id="toggleMobileCalendarBtn" class="btn-secondary" type="button" aria-expanded="false">Show Calendar</button>
-      </div>
-
-      <div class="events-layout">
-        <div class="events-main-col">
-          <div id="calSelectedDateBanner" class="cal-selected-banner" style="display:none;">
-            <span id="calSelectedDateText" style="font-weight:700; color:var(--neon-cyan);"></span>
-            <button id="clearSelectedCalendarDateBtn" class="btn-secondary" type="button">Show All Matching Events</button>
-          </div>
-          <div id="homeMap"></div>
-          <div id="eventsGrid" class="grid-cards"></div>
-        </div>
-
-        <aside id="eventsRightSidebar" class="events-sidebar mobile-collapsed" aria-label="Events Calendar & Highlights">
-          <div class="sidebar-card">
-            <div class="sidebar-card-title">
-              <span>📅 Events Calendar</span>
-              <button id="calJumpTodayBtn" class="cal-nav-btn" type="button">Today</button>
-            </div>
-            <div class="cal-month-nav">
-              <button id="calPrevMonthBtn" class="cal-nav-btn" type="button" aria-label="Previous month">‹</button>
-              <span id="calMonthTitle" class="cal-month-label">December 2026</span>
-              <button id="calNextMonthBtn" class="cal-nav-btn" type="button" aria-label="Next month">›</button>
-            </div>
-            <div class="cal-dow-grid" aria-hidden="true">
-              <span class="cal-dow-cell">Mon</span>
-              <span class="cal-dow-cell">Tue</span>
-              <span class="cal-dow-cell">Wed</span>
-              <span class="cal-dow-cell">Thu</span>
-              <span class="cal-dow-cell">Fri</span>
-              <span class="cal-dow-cell">Sat</span>
-              <span class="cal-dow-cell">Sun</span>
-            </div>
-            <div id="sidebarCalendarGrid" class="cal-days-grid" style="margin-top:4px;"></div>
-          </div>
-
-          <div class="sidebar-card">
-            <div class="sidebar-card-title">
-              <span>⚡ Happenings &amp; Picks</span>
-            </div>
-            <div id="sidebarUpcomingList" class="sidebar-mini-list"></div>
-          </div>
-
-          <div class="sidebar-card">
-            <div class="sidebar-card-title">
-              <span>💬 Latest Forum</span>
-              <button id="sidebarGoForumBtn" class="cal-nav-btn" type="button">All</button>
-            </div>
-            <div id="sidebarForumList" class="sidebar-mini-list"></div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- VENUES & MAP SECTION -->
-    <section id="section-venues" class="section-view">
-      <div class="toolbar">
-        <div class="filter-pills scrollable-pills" id="venueZoneFilters">
-          <button class="pill-btn active" data-zone="ALL" data-i18n="zone.all">All Zones</button>
-          <button class="pill-btn" data-zone="Albufeira">Albufeira</button>
-          <button class="pill-btn" data-zone="Old Town">Old Town</button>
-          <button class="pill-btn" data-zone="Areias São João / The Strip">The Strip</button>
-          <button class="pill-btn" data-zone="Olhos de Água">Olhos de Água</button>
-          <button class="pill-btn" data-zone="Santa Eulália">Santa Eulália</button>
-          <button class="pill-btn" data-zone="Central / Lidl">Central / Lidl</button>
-        </div>
-      </div>
-
-      <div class="map-day-bar">
-        <div class="map-day-controls">
-          <label for="venueMapDateInput" style="margin:0; color:var(--text-main); font-weight:700;">Map Day:</label>
-          <input id="venueMapDateInput" type="date" />
-          <button id="venueMapTodayBtn" class="btn-secondary" type="button">Today</button>
-          <button id="venueMapAllDaysBtn" class="btn-secondary" type="button">All Event Days</button>
-        </div>
-        <span id="venuesMapStatus" class="map-day-summary"></span>
-      </div>
-
-      <div id="albufeiraMap"></div>
-      <div id="venuesGrid" class="grid-cards"></div>
-    </section>
-
-    <!-- CLASSIFIEDS SECTION -->
-    <section id="section-classifieds" class="section-view">
-      <div class="toolbar">
-        <div>
-          <h2 style="font-size: 1.25rem;" data-i18n="cls.title">Albufeira Classifieds</h2>
-          <p style="font-size: 0.84rem; color: var(--text-muted);" data-i18n="cls.subtitle">Local listings, rentals, items, and services in Albufeira.</p>
-        </div>
-        <button id="openAddClassifiedBtn" class="action-btn" type="button" data-i18n="btn.postListing">+ Post Listing</button>
-      </div>
-      <div id="classifiedsGrid" class="grid-cards"></div>
-    </section>
-
-    <!-- FORUM SECTION -->
-    <section id="section-forum" class="section-view">
-      <div class="toolbar">
-        <div>
-          <h2 style="font-size: 1.25rem;" data-i18n="frm.title">Albufeira Community Forum</h2>
-          <p style="font-size: 0.84rem; color: var(--text-muted);" data-i18n="frm.subtitle">Local discussions, tips, and neighbourhood updates.</p>
-        </div>
-        <button id="openAddThreadBtn" class="action-btn" type="button" data-i18n="btn.newThread">+ New Thread</button>
-      </div>
-      <div id="forumGrid" class="grid-cards"></div>
-    </section>
-
-    <!-- USEFUL LINKS SECTION -->
-    <section id="section-links" class="section-view">
-      <div class="toolbar">
-        <div>
-          <span class="vice-sticker sticker-amber" style="margin-bottom: 6px;" data-i18n="lnk.badge">Albufeira Field Guide</span>
-          <h2 style="font-size: 1.3rem; margin-top: 4px;" data-i18n="lnk.title">Useful Links & Local Essentials</h2>
-          <p style="font-size: 0.84rem; color: var(--text-muted);" data-i18n="lnk.subtitle">Official municipal, transport, tourist offices, and practical Albufeira tips.</p>
-        </div>
-      </div>
-
-      <div class="retro-info-strip">
-        <div class="retro-tile">
-          <div style="font-size: 0.72rem; font-weight: 800; color: var(--neon-pink); text-transform: uppercase;">GIRO & Buses</div>
-          <div style="font-weight: 700; margin: 4px 0;">Alto dos Caliços Terminal</div>
-          <p style="font-size: 0.82rem; color: var(--text-muted);">5 GIRO urban lines (Green, Blue, Red 1 & 2, Orange) link Old Town, The Strip, Marina, Santa Eulália & Ferreiras station. Single ride ~€1.40 / 1-day pass ~€4.</p>
-        </div>
-        <div class="retro-tile">
-          <div style="font-size: 0.72rem; font-weight: 800; color: var(--neon-cyan); text-transform: uppercase;">Tourist Offices</div>
-          <div style="font-weight: 700; margin: 4px 0;">3 Albufeira Info Points</div>
-          <p style="font-size: 0.82rem; color: var(--text-muted);">Rua 5 de Outubro (by the tunnel, daily), EN 395 Municipal Office (Mon–Sat), and Santa Eulália Office (Mon–Fri).</p>
-        </div>
-        <div class="retro-tile">
-          <div style="font-size: 0.72rem; font-weight: 800; color: var(--neon-amber); text-transform: uppercase;">Parking & Taxis</div>
-          <div style="font-weight: 700; margin: 4px 0;">P1, P5, P6 & Av. da Liberdade</div>
-          <p style="font-size: 0.82rem; color: var(--text-muted);">Central taxi rank on south side of P1 near Pau da Bandeira; taxis, radio taxis, and rideshares available around town.</p>
-        </div>
-      </div>
-
-      <div id="usefulLinksGrid" class="grid-cards"></div>
-    </section>
-
-    <!-- EMERGENCY CONTACTS SECTION -->
-    <section id="section-emergency" class="section-view">
-      <div class="emergency-banner">
-        <div>
-          <span class="vice-sticker sticker-amber">Contactos Úteis de Emergência</span>
-          <h2 style="margin-top: 8px; font-size: 1.3rem;" data-i18n="emg.title">Albufeira & Portugal Emergency Directory</h2>
-          <p style="color: var(--text-muted); font-size: 0.88rem;">
-            Mantenha a calma e informe de forma simples e clara a situação. A proteção civil é uma responsabilidade de todos!
-          </p>
-        </div>
-        <a class="phone-link" href="tel:112" style="font-size: 0.96rem; padding: 8px 15px;" data-i18n="emg.call112">Emergency 112</a>
-      </div>
-
-      <div id="emergencyGrid" class="emergency-grid"></div>
-    </section>
-
-    <!-- IMPRESSUM & LEGAL SECTION -->
-    <section id="section-impressum" class="section-view">
-      <div class="impressum-box" aria-label="Impressum e Nota Legal">
-        <div class="impressum-header">
-          <span class="impressum-title">Impressum &amp; Nota Legal — Projeto Comunitário Não Comercial (Albufeira)</span>
-          <span class="vice-sticker sticker-cyan">Sem Fins Comerciais</span>
-        </div>
-        <p>
-          <strong>Nota informativa (Português de Portugal):</strong> Este sítio web constitui um projeto comunitário, informativo e <strong>sem fins comerciais</strong> dedicado à divulgação local em Albufeira. As informações disponibilizadas (agenda, espaços, classificados, fórum, ligações úteis e contactos) têm caráter meramente indicativo e podem sofrer alterações sem aviso prévio.
-        </p>
-        <div class="impressum-grid">
-          <div>
-            <div class="impressum-sub">Responsabilidade Editorial &amp; Gestão</div>
-            <p>Projeto gerido a título não comercial pela equipa <strong>Albufeira Pulse</strong>. Os conteúdos submetidos por utilizadores nos classificados ou no fórum são da responsabilidade dos respetivos autores.</p>
-          </div>
-          <div>
-            <div class="impressum-sub">Proteção de Dados (RGPD) &amp; Direitos</div>
-            <p>Em conformidade com o Regulamento Geral sobre a Proteção de Dados (RGPD) e a legislação aplicável em Portugal, não se pretende recolha comercial de dados pessoais. Para pedidos de retificação ou remoção de conteúdos, contacte <a href="mailto:support@albufeira-pulse.com" style="color: var(--neon-cyan);">support@albufeira-pulse.com</a>.</p>
-          </div>
-          <div>
-            <div class="impressum-sub">Emergências &amp; Entidades Oficiais</div>
-            <p>Este portal não substitui serviços oficiais nem linhas de emergência. Em caso de perigo imediato ou emergência médica, ligue <strong>112</strong> ou consulte os serviços oficiais competentes.</p>
-          </div>
+          <div id="swellLiveLabel" style="font-size: 0.7rem; font-weight: 800; color: var(--neon-pink); text-transform: uppercase;">Waves &amp; Swell • Algarve Coast</div>
+          <div id="swellLiveMain" style="font-weight: 700; font-size: 0.92rem; margin: 2px 0;">Updating swell data...</div>
+          <p id="swellLiveSub" style="font-size: 0.78rem; color: var(--text-muted);">Checking Atlantic wave height &amp; period for coastal &amp; boat planning.</p>
         </div>
       </div>
     </section>
@@ -3649,7 +3469,138 @@
           localStorage.removeItem(ACTIVE_MEMBER_KEY);
         }
       } catch (_) {}
-      updateMemberUI();
+  
+    // Auto-updating live Albufeira weather, sunrise/sunset, sea temperature & swell
+    const WX_LAT = 37.0888;
+    const WX_LON = -8.2503;
+
+    function formatWxSunTime(isoStr) {
+      if (!isoStr || !isoStr.includes("T")) return "--:--";
+      const hm = isoStr.split("T")[1].slice(0, 5);
+      const [hStr, mStr] = hm.split(":");
+      const h = Number(hStr);
+      const suffix = h >= 12 ? "pm" : "am";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${mStr} ${suffix}`;
+    }
+
+    function describeWxCode(code) {
+      if (code === 0) return "Clear sky";
+      if ([1, 2].includes(code)) return "Partly cloudy";
+      if (code === 3) return "Overcast";
+      if ([45, 48].includes(code)) return "Mist / fog";
+      if ([51, 53, 55, 56, 57].includes(code)) return "Light drizzle";
+      if ([61, 63, 65, 80, 81, 82].includes(code)) return "Showers / rain";
+      if ([95, 96, 99].includes(code)) return "Thunderstorm";
+      return "Coastal weather";
+    }
+
+    async function refreshAlbufeiraConditions(targetIsoDate) {
+      const dateStr = normalizeDateKey(targetIsoDate) || getLocalTodayIso();
+      const dateObj = new Date(`${dateStr}T12:00:00`);
+      const locale = currentLang === "pt" ? "pt-PT" : "en-GB";
+      const dayLabel = Number.isNaN(dateObj.getTime())
+        ? dateStr
+        : dateObj.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
+
+      const labelEl = document.getElementById("wxLiveLabel");
+      if (labelEl) labelEl.textContent = `Albufeira Weather • ${dayLabel}`;
+
+      try {
+        const [wxRes, marRes] = await Promise.all([
+          fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${WX_LAT}&longitude=${WX_LON}` +
+            `&current=temperature_2m,weather_code,wind_speed_10m` +
+            `&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max` +
+            `&timezone=Europe%2FLisbon&start_date=${dateStr}&end_date=${dateStr}`
+          ),
+          fetch(
+            `https://marine-api.open-meteo.com/v1/marine?latitude=${WX_LAT}&longitude=${WX_LON}` +
+            `&current=sea_surface_temperature,wave_height,wave_period` +
+            `&daily=wave_height_max&timezone=Europe%2FLisbon&start_date=${dateStr}&end_date=${dateStr}`
+          )
+        ]);
+
+        if (wxRes.ok) {
+          const wx = await wxRes.json();
+          const curTemp = wx.current?.temperature_2m;
+          const hiTemp = wx.daily?.temperature_2m_max?.[0];
+          const loTemp = wx.daily?.temperature_2m_min?.[0];
+          const code = wx.current?.weather_code;
+          const wind = wx.current?.wind_speed_10m;
+          const uvMax = wx.daily?.uv_index_max?.[0];
+          const sunrise = formatWxSunTime(wx.daily?.sunrise?.[0]);
+          const sunset = formatWxSunTime(wx.daily?.sunset?.[0]);
+
+          const nowPart = curTemp != null ? `${Math.round(curTemp)}°C now` : "";
+          const hiLoPart = hiTemp != null && loTemp != null
+            ? `High ${Math.round(hiTemp)}°C / Low ${Math.round(loTemp)}°C`
+            : "";
+
+          const mainEl = document.getElementById("wxLiveMain");
+          const subEl = document.getElementById("wxLiveSub");
+          const sunEl = document.getElementById("wxLiveSun");
+
+          if (mainEl) mainEl.textContent = [nowPart, hiLoPart].filter(Boolean).join(" • ") || "Live forecast";
+          if (subEl) {
+            subEl.textContent =
+              `${describeWxCode(code)}${wind != null ? ` • Wind ${Math.round(wind)} km/h` : ""}${uvMax != null ? ` • Peak UV ${Math.round(uvMax)}` : ""}`;
+          }
+          if (sunEl) sunEl.textContent = `Sunrise ${sunrise} • Sunset ${sunset}`;
+        }
+
+        if (marRes.ok) {
+          const mar = await marRes.json();
+          const seaTemp = mar.current?.sea_surface_temperature;
+          const waveH = mar.current?.wave_height ?? mar.daily?.wave_height_max?.[0];
+          const waveP = mar.current?.wave_period;
+
+          const seaMainEl = document.getElementById("seaLiveMain");
+          const seaSubEl = document.getElementById("seaLiveSub");
+          if (seaMainEl) {
+            seaMainEl.textContent = seaTemp != null ? `~${seaTemp.toFixed(1)}°C along the coast` : "~17°C – 18°C along the coast";
+          }
+          if (seaSubEl) {
+            seaSubEl.textContent =
+              seaTemp != null && seaTemp < 19
+                ? "Crisp Atlantic water across the Algarve; wetsuit handy for swimming or surfing."
+                : "Coastal Atlantic water temperature around Albufeira; check local flags before heading in.";
+          }
+
+          const swellMainEl = document.getElementById("swellLiveMain");
+          const swellSubEl = document.getElementById("swellLiveSub");
+          if (swellMainEl && waveH != null) {
+            swellMainEl.textContent = `~${Number(waveH).toFixed(1)}m Atlantic swell${waveP != null ? ` (${Math.round(waveP)}s)` : ""}`;
+          }
+          if (swellSubEl) {
+            swellSubEl.textContent = "Live Atlantic swell data; boat tours and beach conditions depend on daily sea state.";
+          }
+        }
+      } catch (_) {
+        const sunEl = document.getElementById("wxLiveSun");
+        if (sunEl) sunEl.textContent = "Sunrise ~7:34 am • Sunset ~5:15 pm (Albufeira)";
+      }
+    }
+
+    const _origSetMapDate = setMapDate;
+    setMapDate = function (dateStr) {
+      _origSetMapDate(dateStr);
+      refreshAlbufeiraConditions(dateStr && dateStr !== "ALL" ? dateStr : getLocalTodayIso());
+    };
+
+    const _origSetCalDate = setCalendarFilterDate;
+    setCalendarFilterDate = function (isoDate) {
+      _origSetCalDate(isoDate);
+      refreshAlbufeiraConditions(isoDate || getLocalTodayIso());
+    };
+
+    refreshAlbufeiraConditions(getLocalTodayIso());
+    setInterval(() => {
+      const selectedDay = activeMapDate && activeMapDate !== "ALL" ? activeMapDate : getLocalTodayIso();
+      refreshAlbufeiraConditions(selectedDay);
+    }, 30 * 60 * 1000);
+
+    updateMemberUI();
     }
 
     function updateMemberUI() {
