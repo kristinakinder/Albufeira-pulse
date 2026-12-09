@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="./Klaus-favicon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1102,6 +1103,35 @@
       display: block;
     }
   </style>
+  <meta name="description" content="Albufeira Pulse — independent community guide, live events calendar, venue map, classifieds, forum, useful links, and emergency contacts for Albufeira in the Algarve, Portugal." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://kristinakinder.github.io/Albufeira-pulse/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Albufeira Pulse" />
+  <meta property="og:title" content="Albufeira Pulse — Local Guide, Events &amp; Community Directory" />
+  <meta property="og:description" content="Discover events, venues, interactive maps, classifieds, community discussions, and essential contacts in Albufeira, Portugal." />
+  <meta property="og:url" content="https://kristinakinder.github.io/Albufeira-pulse/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Albufeira Pulse — Local Guide, Events &amp; Community Directory" />
+  <meta name="twitter:description" content="Local events, venues, maps, classifieds, and community chat in Albufeira, Algarve." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Albufeira Pulse",
+    "url": "https://kristinakinder.github.io/Albufeira-pulse/",
+    "description": "Community event calendar, local venues map, classifieds, and forum for Albufeira, Algarve, Portugal.",
+    "inLanguage": ["en-GB", "pt-PT"],
+    "areaServed": {
+      "@type": "City",
+      "name": "Albufeira",
+      "containedInPlace": {
+        "@type": "AdministrativeArea",
+        "name": "Algarve, Portugal"
+      }
+    }
+  }
+  </script>
 </head>
 <body>
   <header>
@@ -1112,25 +1142,14 @@
             <img
               id="brandMascotImg"
               class="brand-mascot"
-              src=""
+              src="./Klaus-logo.svg"
               alt="Klaus — Albufeira-Pulse.com Home Mascot"
               title="Albufeira Pulse Home"
             />
           </div>
 
           <span class="brand-title">Albufeira Pulse</span>
-          <button id="logoQrToggleBtn" class="qr-chip-btn" type="button" aria-expanded="false" aria-controls="logoQrPopover">QR</button>
-          <div id="logoQrPopover" class="logo-qr-popover" role="dialog" aria-label="Albufeira Pulse Logo & QR Code">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-              <span style="font-family:'Outfit',sans-serif; font-size:0.78rem; font-weight:700; color:var(--neon-cyan);">ALBUFEIRA PULSE QR</span>
-              <button id="closeLogoQrBtn" type="button" style="background:none; border:none; color:var(--text-muted); font-weight:700; cursor:pointer;">✕</button>
-            </div>
-            <div style="position:relative; display:inline-block; background:#ffffff; padding:8px; border-radius:10px;">
-              <canvas id="logoQrCanvas" width="160" height="160" style="display:block;"></canvas>
-              <img id="qrCenterMascotImg" class="qr-center-mascot" src="" alt="Klaus seagull emblem" />
-            </div>
-            <p id="logoQrUrlLabel" style="margin-top:8px; font-size:0.72rem; color:var(--text-muted); word-break:break-all;"></p>
-          </div>
+
         </div>
       </div>
 
@@ -1142,6 +1161,8 @@
             <button id="langEnBtn" class="pill-btn active" type="button" data-lang="en">EN</button>
             <button id="langPtBtn" class="pill-btn" type="button" data-lang="pt">PT</button>
           </div>
+          <span id="memberStatusBadge" class="admin-status">Guest</span>
+          <button id="memberAuthBtn" class="btn-secondary" type="button">Log In / Sign Up</button>
           <span id="adminStatusBadge" class="admin-status">Admin: Locked</span>
           <button id="adminToggleBtn" class="btn-secondary" type="button">Admin</button>
         </div>
@@ -1266,7 +1287,7 @@
       <div class="toolbar">
         <div>
           <h2 style="font-size: 1.25rem;" data-i18n="frm.title">Albufeira Community Forum</h2>
-          <p style="font-size: 0.84rem; color: var(--text-muted);" data-i18n="frm.subtitle">Local discussions, tips, and neighborhood updates.</p>
+          <p style="font-size: 0.84rem; color: var(--text-muted);" data-i18n="frm.subtitle">Local discussions, tips, and neighbourhood updates.</p>
         </div>
         <button id="openAddThreadBtn" class="action-btn" type="button" data-i18n="btn.newThread">+ New Thread</button>
       </div>
@@ -1419,7 +1440,7 @@
       </div>
 
       <div id="eventDetailPosterWrap" class="full-poster-frame" style="display:none;">
-        <img id="eventDetailPosterImg" class="full-poster-img" src="" alt="" />
+        <img id="eventDetailPosterImg" class="full-poster-img" src="./Klaus-logo.svg" alt="" />
       </div>
 
       <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.86rem; color:var(--neon-cyan); font-weight:700; margin-bottom:10px;">
@@ -1696,6 +1717,61 @@
     </div>
   </div>
 
+  <!-- MEMBER LOG IN / CREATE ACCOUNT MODAL -->
+  <div id="memberModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+    <div class="modal-box" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="memberModalTitle" style="font-size: 1.2rem;">Member Account</h3>
+        <button id="closeMemberModalBtn" class="btn-secondary" type="button">✕</button>
+      </div>
+
+      <div class="filter-pills" style="margin-bottom: 14px;" role="tablist">
+        <button id="memberModeLoginBtn" class="pill-btn active" type="button">Log In</button>
+        <button id="memberModeSignupBtn" class="pill-btn" type="button">Create Account</button>
+      </div>
+
+      <form id="memberAuthForm">
+        <div class="form-grid">
+          <div class="form-group full" id="memberNameGroup" style="display:none;">
+            <label for="memberDisplayNameInput">Display Name *</label>
+            <input id="memberDisplayNameInput" type="text" placeholder="e.g., Clara in Old Town" />
+          </div>
+
+          <div class="form-group full">
+            <label for="memberEmailInput">Email *</label>
+            <input id="memberEmailInput" type="email" required placeholder="you@example.com" />
+          </div>
+
+          <div class="form-group full">
+            <label for="memberPasswordInput">Password *</label>
+            <input id="memberPasswordInput" type="password" required minlength="6" placeholder="At least 6 characters" />
+          </div>
+
+          <div class="form-group full" id="memberZoneGroup" style="display:none;">
+            <label for="memberZoneInput">Favourite Albufeira Area</label>
+            <select id="memberZoneInput">
+              <option value="Albufeira" selected>Albufeira</option>
+              <option value="Old Town">Old Town</option>
+              <option value="Areias São João / The Strip">The Strip</option>
+              <option value="Santa Eulália">Santa Eulália</option>
+              <option value="Olhos de Água">Olhos de Água</option>
+              <option value="Central / Lidl">Central / Lidl</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="memberAuthHint" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 10px;">
+          Sign in to post threads in the forum and list items in classifieds under your name.
+        </p>
+
+        <div class="modal-actions">
+          <button id="cancelMemberBtn" class="btn-secondary" type="button">Cancel</button>
+          <button id="submitMemberAuthBtn" class="btn-primary" type="submit">Log In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ADMIN SIGN-IN MODAL -->
   <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="modal-box" style="max-width: 400px;">
@@ -1854,12 +1930,18 @@
       </g>
     </svg>`;
 
-    const KLAUS_DATA_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(KLAUS_BADGE_SVG);
+    const KLAUS_LOGO_SRC = "./Klaus-logo.svg";
+    const KLAUS_FALLBACK_SRC = "https://ljncrabbelxjnpvmvdau.supabase.co/storage/v1/object/public/events/logo.png";
 
     const brandMascotImg = document.getElementById("brandMascotImg");
-    const qrCenterMascotImg = document.getElementById("qrCenterMascotImg");
-    if (brandMascotImg) brandMascotImg.src = KLAUS_DATA_URI;
-    if (qrCenterMascotImg) qrCenterMascotImg.src = KLAUS_DATA_URI;
+    if (brandMascotImg) {
+      brandMascotImg.src = KLAUS_LOGO_SRC;
+      brandMascotImg.onerror = () => {
+        if (brandMascotImg.src !== KLAUS_FALLBACK_SRC) {
+          brandMascotImg.src = KLAUS_FALLBACK_SRC;
+        }
+      };
+    }
 
     const I18N = {
       en: {
@@ -1883,7 +1965,7 @@
         "cls.title": "Albufeira Classifieds",
         "cls.subtitle": "Local listings, rentals, items, and services in Albufeira.",
         "frm.title": "Albufeira Community Forum",
-        "frm.subtitle": "Local discussions, tips, and neighborhood updates.",
+        "frm.subtitle": "Local discussions, tips, and neighbourhood updates.",
         "lnk.badge": "Albufeira Field Guide",
         "lnk.title": "Useful Links & Local Essentials",
         "lnk.subtitle": "Official municipal, transport, tourist offices, and practical Albufeira tips.",
@@ -2140,7 +2222,7 @@
         id: 1,
         title: "Best spots for winter sunset walks?",
         author: "Admin",
-        message: "Sharing favorite viewpoints between Old Town, São Rafael, and Santa Eulália for late-afternoon walks."
+        message: "Sharing favourite viewpoints between Old Town, São Rafael, and Santa Eulália for late-afternoon walks."
       }
     ];
 
@@ -3249,86 +3331,209 @@
       klausBubble.classList.remove("visible");
     });
 
-    const qrToggleBtn = document.getElementById("logoQrToggleBtn");
-    const qrPopover = document.getElementById("logoQrPopover");
-    const qrUrlLabel = document.getElementById("logoQrUrlLabel");
-    const qrCanvas = document.getElementById("logoQrCanvas");
 
-    function drawSimpleQrMatrix(canvas, text) {
-      if (!canvas || !canvas.getContext) return;
-      const ctx = canvas.getContext("2d");
-      const size = canvas.width;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, size, size);
 
-      const cells = 21;
-      const pad = 12;
-      const cellSize = Math.floor((size - pad * 2) / cells);
-      const offset = Math.floor((size - cellSize * cells) / 2);
 
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
+    // Member Log In / Create Account (supports Supabase Auth + local member directory fallback)
+    const MEMBER_USERS_KEY = "albufeira_pulse_members_v1";
+    const ACTIVE_MEMBER_KEY = "albufeira_pulse_active_member_v1";
 
-      const drawFinder = (r0, c0) => {
-        for (let r = 0; r < 7; r++) {
-          for (let c = 0; c < 7; c++) {
-            const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
-            const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            if (isBorder || isCenter) {
-              ctx.fillStyle = "#090b16";
-              ctx.fillRect(offset + (c0 + c) * cellSize, offset + (r0 + r) * cellSize, cellSize, cellSize);
-            }
-          }
-        }
-      };
-
-      drawFinder(0, 0);
-      drawFinder(0, cells - 7);
-      drawFinder(cells - 7, 0);
-
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          const inTopLeft = r < 8 && c < 8;
-          const inTopRight = r < 8 && c >= cells - 8;
-          const inBottomLeft = r >= cells - 8 && c < 8;
-          if (inTopLeft || inTopRight || inBottomLeft) continue;
-          const bit = ((hash >>> ((r * cells + c) % 24)) ^ (r * 31 + c * 17)) & 1;
-          if (bit) {
-            ctx.fillStyle = "#090b16";
-            ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
-          }
-        }
+    function loadMemberAccounts() {
+      try {
+        const raw = localStorage.getItem(MEMBER_USERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
       }
     }
 
-    qrToggleBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const willOpen = !qrPopover.classList.contains("open");
-      qrPopover.classList.toggle("open", willOpen);
-      qrToggleBtn.setAttribute("aria-expanded", String(willOpen));
-      if (willOpen) {
-        const shareUrl = window.location.href && window.location.href.startsWith("http")
-          ? window.location.href
-          : "https://albufeira-pulse.com";
-        if (qrUrlLabel) qrUrlLabel.textContent = shareUrl;
-        drawSimpleQrMatrix(qrCanvas, shareUrl);
+    function saveMemberAccounts(list) {
+      try {
+        localStorage.setItem(MEMBER_USERS_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    let currentMember = (() => {
+      try {
+        const raw = sessionStorage.getItem(ACTIVE_MEMBER_KEY) || localStorage.getItem(ACTIVE_MEMBER_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    })();
+
+    function setCurrentMember(memberObj) {
+      currentMember = memberObj || null;
+      try {
+        if (currentMember) {
+          sessionStorage.setItem(ACTIVE_MEMBER_KEY, JSON.stringify(currentMember));
+          localStorage.setItem(ACTIVE_MEMBER_KEY, JSON.stringify(currentMember));
+        } else {
+          sessionStorage.removeItem(ACTIVE_MEMBER_KEY);
+          localStorage.removeItem(ACTIVE_MEMBER_KEY);
+        }
+      } catch (_) {}
+      updateMemberUI();
+    }
+
+    function updateMemberUI() {
+      const badge = document.getElementById("memberStatusBadge");
+      const btn = document.getElementById("memberAuthBtn");
+      const forumAuthorInput = document.getElementById("forumAuthor");
+      const clsZoneSelect = document.getElementById("classifiedZone");
+
+      if (currentMember && currentMember.email) {
+        const label = currentMember.name || currentMember.email.split("@")[0];
+        if (badge) {
+          badge.textContent = `Member: ${label}`;
+          badge.classList.add("active");
+        }
+        if (btn) btn.textContent = "Log Out";
+        if (forumAuthorInput && !forumAuthorInput.value) {
+          forumAuthorInput.value = label;
+        }
+        if (clsZoneSelect && currentMember.zone) {
+          clsZoneSelect.value = currentMember.zone;
+        }
+      } else {
+        if (badge) {
+          badge.textContent = "Guest";
+          badge.classList.remove("active");
+        }
+        if (btn) btn.textContent = "Log In / Sign Up";
+      }
+    }
+
+    const memberModal = document.getElementById("memberModal");
+    const memberAuthForm = document.getElementById("memberAuthForm");
+    const memberModeLoginBtn = document.getElementById("memberModeLoginBtn");
+    const memberModeSignupBtn = document.getElementById("memberModeSignupBtn");
+    const memberNameGroup = document.getElementById("memberNameGroup");
+    const memberZoneGroup = document.getElementById("memberZoneGroup");
+    const submitMemberAuthBtn = document.getElementById("submitMemberAuthBtn");
+    const memberAuthHint = document.getElementById("memberAuthHint");
+    let memberAuthMode = "login";
+
+    function setMemberAuthMode(mode) {
+      memberAuthMode = mode === "signup" ? "signup" : "login";
+      const isSignup = memberAuthMode === "signup";
+      memberModeLoginBtn.classList.toggle("active", !isSignup);
+      memberModeSignupBtn.classList.toggle("active", isSignup);
+      memberNameGroup.style.display = isSignup ? "flex" : "none";
+      memberZoneGroup.style.display = isSignup ? "flex" : "none";
+      document.getElementById("memberDisplayNameInput").required = isSignup;
+      document.getElementById("memberModalTitle").textContent = isSignup ? "Create Member Account" : "Member Log In";
+      submitMemberAuthBtn.textContent = isSignup ? "Create Account" : "Log In";
+      memberAuthHint.textContent = isSignup
+        ? "Create a free community profile to post in the forum and share local classifieds."
+        : "Sign in to post threads in the forum and list items in classifieds under your name.";
+    }
+
+    function openMemberModal(defaultMode = "login") {
+      setMemberAuthMode(defaultMode);
+      memberAuthForm.reset();
+      memberModal.classList.add("open");
+    }
+
+    function closeMemberModal() {
+      memberModal.classList.remove("open");
+    }
+
+    document.getElementById("memberAuthBtn").addEventListener("click", async () => {
+      if (currentMember) {
+        if (supabaseClient && supabaseClient.auth) {
+          try { await supabaseClient.auth.signOut(); } catch (_) {}
+        }
+        setCurrentMember(null);
+        return;
+      }
+      openMemberModal("login");
+    });
+
+    memberModeLoginBtn.addEventListener("click", () => setMemberAuthMode("login"));
+    memberModeSignupBtn.addEventListener("click", () => setMemberAuthMode("signup"));
+    document.getElementById("closeMemberModalBtn").addEventListener("click", closeMemberModal);
+    document.getElementById("cancelMemberBtn").addEventListener("click", closeMemberModal);
+    memberModal.addEventListener("click", (e) => {
+      if (e.target === memberModal) closeMemberModal();
+    });
+
+    memberAuthForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("memberEmailInput").value.trim().toLowerCase();
+      const password = document.getElementById("memberPasswordInput").value;
+      const displayName = document.getElementById("memberDisplayNameInput").value.trim();
+      const zone = document.getElementById("memberZoneInput").value;
+
+      if (!email || password.length < 6) {
+        alert("Please enter a valid email and a password of at least 6 characters.");
+        return;
+      }
+
+      if (supabaseClient && supabaseClient.auth) {
+        try {
+          if (memberAuthMode === "signup") {
+            const { data, error } = await supabaseClient.auth.signUp({
+              email,
+              password,
+              options: { data: { display_name: displayName || email.split("@")[0], zone } }
+            });
+            if (!error && data && data.user) {
+              setCurrentMember({
+                email: data.user.email || email,
+                name: displayName || (data.user.user_metadata && data.user.user_metadata.display_name) || email.split("@")[0],
+                zone
+              });
+              closeMemberModal();
+              return;
+            }
+          } else {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (!error && data && data.user) {
+              setCurrentMember({
+                email: data.user.email || email,
+                name: (data.user.user_metadata && data.user.user_metadata.display_name) || email.split("@")[0],
+                zone: (data.user.user_metadata && data.user.user_metadata.zone) || "Albufeira"
+              });
+              closeMemberModal();
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+
+      // Local member account store fallback
+      const accounts = loadMemberAccounts();
+      if (memberAuthMode === "signup") {
+        const existing = accounts.find((u) => u.email === email);
+        if (existing) {
+          alert("An account with this email already exists on this browser. Switching to Log In.");
+          setMemberAuthMode("login");
+          return;
+        }
+        const newAccount = {
+          email,
+          password,
+          name: displayName || email.split("@")[0],
+          zone: zone || "Albufeira"
+        };
+        accounts.push(newAccount);
+        saveMemberAccounts(accounts);
+        setCurrentMember({ email: newAccount.email, name: newAccount.name, zone: newAccount.zone });
+        closeMemberModal();
+      } else {
+        const matched = accounts.find((u) => u.email === email && u.password === password);
+        if (matched) {
+          setCurrentMember({ email: matched.email, name: matched.name, zone: matched.zone });
+          closeMemberModal();
+        } else {
+          alert("No matching member account found. Try Create Account if you are new here.");
+        }
       }
     });
 
-    document.getElementById("closeLogoQrBtn").addEventListener("click", () => {
-      qrPopover.classList.remove("open");
-      qrToggleBtn.setAttribute("aria-expanded", "false");
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!qrPopover.contains(e.target) && e.target !== qrToggleBtn) {
-        qrPopover.classList.remove("open");
-        qrToggleBtn.setAttribute("aria-expanded", "false");
-      }
-    });
+    updateMemberUI();
 
     loadInitialData();
   </script>
