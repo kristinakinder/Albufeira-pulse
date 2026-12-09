@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Albufeira Pulse — Events, Map &amp; Community Hub</title>
+  <link rel="icon" type="image/png" href="Klaus-favicon.png" />
   <style>
     :root {
       --bg-navy: #0B1020;
@@ -41,8 +42,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 18px 28px;
-      background: rgba(11, 16, 32, 0.92);
+      padding: 16px 28px;
+      background: rgba(11, 16, 32, 0.94);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
@@ -63,19 +64,17 @@
       background: var(--bg-panel);
       border: 1.5px solid var(--cyan);
       border-radius: 999px;
-      padding: 6px 14px 6px 8px;
+      padding: 5px 14px 5px 6px;
       box-shadow: 0 0 18px rgba(0, 229, 255, 0.16);
     }
 
     .klaus-avatar {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--pink);
       background: var(--bg-card);
-      border: 1px solid rgba(255, 42, 133, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
       flex-shrink: 0;
     }
 
@@ -152,20 +151,18 @@
       display: flex;
       gap: 18px;
       align-items: center;
-      border-color: rgba(0, 229, 255, 0.4);
+      border-color: rgba(0, 229, 255, 0.42);
     }
 
-    .klaus-feature-art {
-      width: 96px;
-      height: 96px;
-      border-radius: 20px;
-      background: linear-gradient(160deg, #172242 0%, #0E152B 100%);
-      border: 1.5px solid var(--cyan);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .klaus-feature-img {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--cyan);
+      background: var(--bg-card);
       flex-shrink: 0;
-      box-shadow: 0 0 24px rgba(0, 229, 255, 0.14);
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.16);
     }
 
     .eyebrow {
@@ -409,18 +406,7 @@
   <header class="topbar">
     <div class="brand-group">
       <div class="klaus-badge" aria-label="Klaus mascot badge">
-        <div class="klaus-avatar">
-          <!-- Custom SVG Seagull Mascot: Klaus (no rainbow colors) -->
-          <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Klaus the Albufeira Pulse seagull">
-            <path d="M16 42C16 28 24 18 35 18C44 18 50 24 50 32C50 41 43 48 32 48H18L16 42Z" fill="#F8FAFC"/>
-            <path d="M49 27L58 30L49 34V27Z" fill="#FF2A85"/>
-            <circle cx="42" cy="26" r="2.6" fill="#0B1020"/>
-            <circle cx="42.8" cy="25.2" r="0.9" fill="#00E5FF"/>
-            <path d="M22 36C27 33 34 34 39 39C34 42 26 42 22 36Z" fill="#00E5FF"/>
-            <path d="M20 44C26 47 37 47 44 43L42 49H22L20 44Z" fill="#00E5FF"/>
-            <path d="M27 49V55M36 49V55" stroke="#FF2A85" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <img src="Klaus-favicon.png" alt="Klaus mascot icon" class="klaus-avatar" />
         <div class="klaus-meta">
           <span class="klaus-name">Klaus</span>
           <span class="klaus-role">Mascot • APC</span>
@@ -438,18 +424,7 @@
   <main class="container">
     <section class="hero-strip">
       <div class="panel klaus-spotlight">
-        <div class="klaus-feature-art">
-          <svg width="72" height="72" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Klaus featured illustration">
-            <circle cx="32" cy="32" r="28" stroke="#00E5FF" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4"/>
-            <path d="M14 43C14 27 23 16 36 16C46 16 52 23 52 32C52 42 44 50 31 50H16L14 43Z" fill="#F8FAFC"/>
-            <path d="M51 27L60 30.5L51 35V27Z" fill="#FF2A85"/>
-            <circle cx="43" cy="25" r="3" fill="#0B1020"/>
-            <circle cx="44" cy="24" r="1" fill="#00E5FF"/>
-            <path d="M21 36C27 32 35 34 41 40C35 44 26 44 21 36Z" fill="#00E5FF"/>
-            <path d="M19 45C27 49 38 49 46 44L43 51H21L19 45Z" fill="#FF2A85"/>
-            <path d="M27 51V57M36 51V57" stroke="#00E5FF" stroke-width="2.6" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <img src="Klaus-logo.svg" alt="Klaus Albufeira-Pulse.com logo" class="klaus-feature-img" />
         <div>
           <span class="eyebrow" id="klaus-eyebrow">Klaus • Daily Albufeira Tip</span>
           <h2 id="klaus-heading">For central Old Town access, check P1, P5, or closures.</h2>
