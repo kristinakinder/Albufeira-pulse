@@ -171,7 +171,7 @@
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.2fr 1.15fr;
       gap: 24px;
       align-items: stretch;
     }
@@ -243,7 +243,7 @@
       color: var(--text-white);
     }
 
-    /* Klaus Mascot Card */
+    /* Klaus Mascot Card - Larger & Unmistakable Seagull */
     .klaus-card {
       background: var(--bg-surface);
       border: 1px solid rgba(255, 42, 133, 0.35);
@@ -258,38 +258,49 @@
     .klaus-header {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 18px;
     }
 
     .klaus-avatar {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #1e293b, #0B1020);
+      width: 112px;
+      height: 112px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 30% 25%, #1e293b, #0B1020);
       border: 2px solid var(--accent-cyan);
+      box-shadow: 0 8px 24px rgba(0, 229, 255, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 520px) {
+      .klaus-avatar {
+        width: 92px;
+        height: 92px;
+      }
     }
 
     .klaus-meta h2 {
-      font-size: 1.1rem;
-      font-weight: 700;
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
     }
 
     .klaus-meta p {
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       color: var(--accent-pink);
       font-weight: 600;
+      margin-top: 2px;
     }
 
     .klaus-tip {
       background: var(--bg-surface-2);
       border-left: 3px solid var(--accent-cyan);
-      padding: 12px 14px;
+      padding: 13px 15px;
       border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      font-size: 0.92rem;
+      font-size: 0.93rem;
     }
 
     .pt-lesson {
@@ -302,6 +313,20 @@
 
     .pt-lesson strong {
       color: var(--accent-pink);
+    }
+
+    .klaus-admin-box {
+      background: rgba(11, 16, 32, 0.72);
+      border: 1px dashed rgba(0, 229, 255, 0.38);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .klaus-admin-box.open {
+      display: flex;
     }
 
     /* Sections */
@@ -418,13 +443,6 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
     }
 
     .tag-row {
@@ -616,28 +634,69 @@
         <aside class="klaus-card" aria-label="Klaus Seasonal Radar">
           <div class="klaus-header">
             <div class="klaus-avatar" aria-hidden="true">
-              <!-- Klaus Gull Mascot SVG -->
-              <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="32" cy="34" r="18" fill="#F8FAFC" />
-                <path d="M16 30C16 20 24 14 33 14C41 14 47 19 48 26H16Z" fill="#00E5FF" />
-                <circle cx="38" cy="28" r="2.6" fill="#0B1020" />
-                <path d="M49 30L59 33L49 36Z" fill="#FF2A85" />
-                <path d="M22 48H42" stroke="#00E5FF" stroke-width="3" stroke-linecap="round" />
+              <!-- Bigger, Unmistakable Seagull Mascot SVG (Klaus) -->
+              <svg width="96" height="96" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Seagull Tail & Folded Wings -->
+                <path d="M22 72L10 64L16 78L26 82Z" fill="#94A3B8" />
+                <path d="M25 68C32 54 52 50 68 58C74 61 76 74 68 84C54 94 32 90 25 76Z" fill="#64748B" />
+                <path d="M28 70C36 60 52 58 64 65C56 75 40 78 28 70Z" fill="#00E5FF" fill-opacity="0.35" />
+                <!-- Seagull Plump White Body & Chest -->
+                <ellipse cx="52" cy="72" rx="28" ry="20" fill="#F8FAFC" />
+                <!-- Seagull Neck & Head -->
+                <circle cx="74" cy="46" r="19" fill="#F8FAFC" />
+                <!-- Subtle Grey Gull Crown -->
+                <path d="M57 39C61 29 72 26 83 29C88 31 91 35 92 39C82 37 68 38 57 39Z" fill="#94A3B8" />
+                <!-- Expressive Gull Eye & Brow -->
+                <circle cx="80" cy="43" r="4.2" fill="#0B1020" />
+                <circle cx="81.4" cy="41.6" r="1.4" fill="#FFFFFF" />
+                <path d="M75 37L85 38" stroke="#0B1020" stroke-width="2" stroke-linecap="round" />
+                <!-- Distinct Yellow/Pink Gull Beak with Red Spot -->
+                <path d="M92 42L112 48L92 54Z" fill="#F59E0B" />
+                <path d="M92 49L108 49L92 54Z" fill="#FF2A85" />
+                <circle cx="104" cy="50.5" r="1.6" fill="#991B1B" />
+                <!-- Orange Gull Feet -->
+                <path d="M44 91L40 104M40 104L33 106M40 104L41 108M40 104L47 106" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+                <path d="M58 91L56 104M56 104L49 106M56 104L57 108M56 104L63 106" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
               </svg>
             </div>
             <div class="klaus-meta">
-              <h2>Klaus · Seasonal Radar</h2>
+              <h2>Klaus · Albufeira Gull</h2>
               <p id="klausSeasonBadge">December · Winter Coast &amp; Citrus Radar</p>
             </div>
           </div>
 
           <div class="klaus-tip" id="klausTipText">
-            <strong>Seasonal Radar:</strong> Crisp Atlantic breezes over the cliffs, fresh Algarve oranges &amp; persimmons in season, and cozy indoor live sessions &amp; sports nights across town.
+            <strong>Klaus’s Tip:</strong> Check out the terrace for sunset and a 2 Euro caneca from the bifana place on the right when coming up from the escalator.
           </div>
 
           <div class="pt-lesson" id="klausPtLesson">
-            <strong>PT Micro-Lesson:</strong> <em>“O que há hoje à noite?”</em> (Ooh kuh ah oh-zhuh ah noyt-shuh) — “What’s on tonight?”
+            <strong>PT Micro-Lesson:</strong> <em>“Uma bifana e uma caneca, por favor.”</em> (OO-muh bee-FAH-nuh ee OO-muh kuh-NEH-kuh, poor fuh-VOR) — “A bifana and a mug/glass, please.”
           </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="card-meta" id="klausUpdatedLabel">Updated: Daily Briefing</span>
+            <button type="button" class="btn" style="padding: 6px 11px; font-size: 0.78rem;" id="toggleKlausAdminBtn">Admin: Edit Tip</button>
+          </div>
+
+          <form class="klaus-admin-box" id="klausAdminForm">
+            <div class="field">
+              <label for="klausSeasonInput">Season / Radar Badge</label>
+              <input type="text" id="klausSeasonInput" placeholder="e.g., December · Winter Coast & Citrus Radar" />
+            </div>
+            <div class="field">
+              <label for="klausTipInput">Klaus’s Daily Tip</label>
+              <textarea id="klausTipInput" rows="2" placeholder="Write Klaus's tip..."></textarea>
+            </div>
+            <div class="field">
+              <label for="klausPtInput">PT Micro-Lesson (Optional)</label>
+              <input type="text" id="klausPtInput" placeholder="e.g., Uma bifana e uma caneca, por favor." />
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <button type="submit" class="btn btn-cyan" style="padding: 6px 12px; font-size: 0.8rem;">Save Tip</button>
+              <button type="button" class="btn" style="padding: 6px 12px; font-size: 0.8rem;" id="exportKlausJsonBtn">Copy Briefing JSON</button>
+              <span class="status-msg" id="klausAdminStatus" style="margin-top: 0;"></span>
+            </div>
+          </form>
         </aside>
       </div>
     </section>
@@ -833,7 +892,60 @@
     }
 
     // =========================================================================
-    // 2. SEED VENUES (Including corrected Restaurante Roosters location)
+    // 2. KLAUS BRIEFING STATE (Can be updated by Admin form, localStorage,
+    //    or directly via window.setKlausBriefing(...) after a briefing)
+    // =========================================================================
+    const KLAUS_STORAGE_KEY = "apc_klaus_briefing_v1";
+    let klausBriefing = {
+      season: "December · Winter Coast & Citrus Radar",
+      tip: "Check out the terrace for sunset and a 2 Euro caneca from the bifana place on the right when coming up from the escalator.",
+      ptLesson: "PT Micro-Lesson: “Uma bifana e uma caneca, por favor.” (OO-muh bee-FAH-nuh ee OO-muh kuh-NEH-kuh, poor fuh-VOR) — “A bifana and a mug/glass, please.”",
+      updatedAt: "Daily Briefing"
+    };
+
+    function renderKlausBriefing() {
+      document.getElementById("klausSeasonBadge").textContent = klausBriefing.season;
+      document.getElementById("klausTipText").innerHTML = `<strong>Klaus’s Tip:</strong> ${escapeHtml(klausBriefing.tip)}`;
+      document.getElementById("klausPtLesson").innerHTML = klausBriefing.ptLesson;
+      document.getElementById("klausUpdatedLabel").textContent = `Updated: ${klausBriefing.updatedAt}`;
+
+      document.getElementById("klausSeasonInput").value = klausBriefing.season;
+      document.getElementById("klausTipInput").value = klausBriefing.tip;
+      document.getElementById("klausPtInput").value = klausBriefing.ptLesson;
+    }
+
+    function loadSavedKlausBriefing() {
+      try {
+        const raw = localStorage.getItem(KLAUS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          klausBriefing = { ...klausBriefing, ...parsed };
+        }
+      } catch (e) {
+        console.warn("Could not read saved Klaus briefing:", e);
+      }
+      renderKlausBriefing();
+    }
+
+    // Helper for agent/script updates after a briefing
+    window.setKlausBriefing = function ({ season, tip, ptLesson, updatedAt } = {}) {
+      if (season) klausBriefing.season = season;
+      if (tip) klausBriefing.tip = tip;
+      if (ptLesson) {
+        klausBriefing.ptLesson = ptLesson.includes("PT Micro-Lesson:")
+          ? ptLesson
+          : `<strong>PT Micro-Lesson:</strong> ${escapeHtml(ptLesson)}`;
+      }
+      klausBriefing.updatedAt = updatedAt || new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+      try {
+        localStorage.setItem(KLAUS_STORAGE_KEY, JSON.stringify(klausBriefing));
+      } catch (e) {}
+      renderKlausBriefing();
+      return klausBriefing;
+    };
+
+    // =========================================================================
+    // 3. SEED VENUES (Including corrected Restaurante Roosters location)
     // =========================================================================
     const INITIAL_VENUES = [
       {
@@ -1027,7 +1139,7 @@
     ];
 
     // =========================================================================
-    // 3. STATE, BILINGUAL TOGGLE (EN/PT), FILTERS & RENDERING
+    // 4. STATE, BILINGUAL TOGGLE (EN/PT), FILTERS & RENDERING
     // =========================================================================
     let currentLang = "EN";
     let activeCategory = "ALL";
@@ -1186,7 +1298,7 @@
     }
 
     // =========================================================================
-    // 4. LEAFLET MAP INITIALIZATION
+    // 5. LEAFLET MAP INITIALIZATION
     // =========================================================================
     let mapInstance = null;
     const venueMarkers = [];
@@ -1232,7 +1344,7 @@
     };
 
     // =========================================================================
-    // 5. OPTIONAL SUPABASE FETCH & SUBMISSION HANDLER
+    // 6. OPTIONAL SUPABASE FETCH & SUBMISSION HANDLER
     // =========================================================================
     async function loadFromSupabaseIfConfigured() {
       if (!supabaseClient) return;
@@ -1337,8 +1449,49 @@
     });
 
     // =========================================================================
-    // 6. EVENT LISTENERS & HELPERS
+    // 7. EVENT LISTENERS & HELPERS
     // =========================================================================
+    document.getElementById("toggleKlausAdminBtn").addEventListener("click", () => {
+      document.getElementById("klausAdminForm").classList.toggle("open");
+    });
+
+    document.getElementById("klausAdminForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const season = document.getElementById("klausSeasonInput").value.trim();
+      const tip = document.getElementById("klausTipInput").value.trim();
+      const ptLesson = document.getElementById("klausPtInput").value.trim();
+      const statusEl = document.getElementById("klausAdminStatus");
+
+      window.setKlausBriefing({
+        season,
+        tip,
+        ptLesson,
+        updatedAt: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+      });
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("daily_tips").insert([{ season, tip, pt_lesson: ptLesson }]);
+          statusEl.textContent = "Saved & synced!";
+        } catch (err) {
+          statusEl.textContent = "Saved locally!";
+        }
+      } else {
+        statusEl.textContent = "Saved locally!";
+      }
+    });
+
+    document.getElementById("exportKlausJsonBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("klausAdminStatus");
+      const payload = JSON.stringify(klausBriefing, null, 2);
+      try {
+        await navigator.clipboard.writeText(payload);
+        statusEl.textContent = "Briefing JSON copied!";
+      } catch (err) {
+        statusEl.textContent = "Ready to paste in chat.";
+      }
+    });
+
     document.getElementById("langToggleBtn").addEventListener("click", () => {
       currentLang = currentLang === "EN" ? "PT" : "EN";
       applyTranslations();
@@ -1382,6 +1535,7 @@
     }
 
     // Boot
+    loadSavedKlausBriefing();
     renderEvents();
     renderVenues();
     renderCommunity();
