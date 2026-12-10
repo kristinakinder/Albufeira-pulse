@@ -3737,7 +3737,7 @@
     // Klaus speech bubble
     const klausBubble = document.getElementById("klausSpeechBubble");
     const klausSpeechText = document.getElementById("klausSpeechText");
-    const klausTips = [
+    <comment-tag id="1">const klausTips = [
       "Cold beer & hot tips in Albufeira! Tap me anytime.",
       "Check Christmas & New Year's highlights or filter by map day!",
       "Tap any event card to see the full poster, venue map & Google Maps link."
@@ -3754,7 +3754,7 @@
         void brandMascotImg.offsetWidth;
         brandMascotImg.classList.add("waving");
       }
-    }
+    }</comment-tag id="1" text="Add an admin-only Klaus advice editor (such as an add/edit tips modal or prompt guarded by isAuthorizedAdmin()) and render an Edit Klaus button inside #klausSpeechBubble only when isAuthorizedAdmin() is true. Keeping tip management admin-only protects mascot guidance from unmoderated changes while letting admins add fresh local tips." type="suggestion">
 
     if (brandMascotImg) {
       brandMascotImg.addEventListener("click", () => {
