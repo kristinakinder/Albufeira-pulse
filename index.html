@@ -1,17 +1,604 @@
-<!-- ... existing code ... -->
-          <div class="form-group full">
-            <label for="memberPasswordInput">Password *</label>
-            <input id="memberPasswordInput" type="password" required minlength="8" placeholder="At least 8 chars + special char (e.g., !@#$)" />
-          </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Albufeira Pulse — Events, Venues, Map, Forum & Classifieds</title>
+  <meta name="description" content="Discover local events, restaurants, happy hours, live sports, community forum threads, and classifieds across Albufeira." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #121931;
+      --bg-card: #17203d;
+      --bg-card-2: #1e294d;
+      --text: #f3f6fc;
+      --text-muted: #9aa7c7;
+      --accent: #ff4d8d;
+      --accent-2: #38bdf8;
+      --accent-3: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --border: rgba(255, 255, 255, 0.1);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+    }
 
-          <div class="form-group full" id="memberZoneGroup" style="display:none;">
-<!-- ... existing code ... -->
-          <div class="form-group full" id="memberStatsTypeGroup" style="display:none;">
-            <label>Account Type (for statistics only)</label>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top right, rgba(255, 77, 141, 0.12), transparent 40%),
+                  radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--accent-2);
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: none;
+      margin: 0 auto;
+      padding: 20px 24px 104px;
+    }
+
+    /* Top Bar / Hero */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: linear-gradient(135deg, rgba(23, 32, 61, 0.95), rgba(18, 25, 49, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--accent);
+      box-shadow: 0 8px 24px rgba(255, 77, 141, 0.35), 0 0 0 4px rgba(56, 189, 248, 0.16);
+      background: #10162b;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .chip-btn.primary {
+      background: linear-gradient(135deg, var(--accent), #e11d48);
+      border: none;
+      color: #fff;
+    }
+
+    .status-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill.ok {
+      color: var(--accent-3);
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    /* Section Nav Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .nav-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(255, 77, 141, 0.2));
+      border-color: var(--accent-2);
+      color: #fff;
+    }
+
+    /* Filter Pills */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.16s ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--text);
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Search & Filter Bar */
+    .search-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-box label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .input-control {
+      width: 100%;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .input-control:focus {
+      border-color: var(--accent-2);
+    }
+
+    /* Conditions Strip */
+    .conditions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .cond-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .cond-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-2);
+      margin-bottom: 4px;
+    }
+
+    .cond-main {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .cond-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Cards & Grids */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: var(--bg-elev);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-2);
+    }
+
+    .badge.pink {
+      background: rgba(255, 77, 141, 0.18);
+      color: #ff8ab5;
+    }
+
+    .badge.green {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--accent-3);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .card-meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #dce3f5;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .btn-sm {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .btn-sm:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-sm.danger {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    /* Map */
+    #venuesMap {
+      width: 100%;
+      height: 440px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 18px;
+      z-index: 1;
+    }
+
+    /* Floating Add Button */
+    .fab-add {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(135deg, var(--accent), #e11d48);
+      color: #fff;
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 12px 28px rgba(255, 77, 141, 0.45);
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease;
+    }
+
+    .fab-add:hover {
+      transform: scale(1.06);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent-2);
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #e11d48);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .notice-banner {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #bae6fd;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+
+    .toast-box {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: var(--bg-card-2);
+      border: 1px solid var(--accent-2);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 2000;
+      display: none;
+    }
+
+    .toast-box.show {
+      display: block;
+    }
+
+    /* Mobile Wrapping for Categories & Section Tabs */
     @media (max-width: 640px) {
       .hero {
         flex-direction: column;
         align-items: flex-start;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
       }
 
       /* Wrap category filter pills and main section tabs onto rows below rather than horizontal scrolling */
@@ -33,164 +620,1634 @@
         border-radius: 16px;
       }
     }
-      document.getElementById("eventModalTitle").textContent = "Add Event";
-      document.getElementById("submitEventBtn").textContent = "Publish Event";
-      document.getElementById("editEventId").value = "";
-      eventForm.reset();
-      document.getElementById("eventDate").value = getLocalTodayIso();
-      if (prefillVenueName) {
-        document.getElementById("eventVenue").value = prefillVenueName;
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="brand-group">
+        <img
+          src="Klaus-logo.svg"
+          alt="Albufeira Pulse Logo"
+          class="brand-logo"
+          onerror="this.src='https://placehold.co/192x192/1e294d/ff4d8d?text=AP';"
+        />
+        <div>
+          <h1 class="brand-title" id="heroTitle">Albufeira Pulse</h1>
+          <p class="brand-sub" id="heroSubtitle">Local events, venues, map, neighbour forum &amp; classifieds in Albufeira</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button type="button" class="chip-btn active" id="langEnBtn">EN</button>
+        <button type="button" class="chip-btn" id="langPtBtn">PT</button>
+        <span class="status-pill" id="memberStatusBadge">Guest</span>
+        <button type="button" class="chip-btn primary" id="openMemberAuthBtn">Log In / Sign Up</button>
+        <span class="status-pill" id="adminStatusBadge">Admin: Locked</span>
+        <button type="button" class="chip-btn" id="openAdminBtn">Admin</button>
+      </div>
+    </header>
+
+    <!-- Section Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="Primary Sections">
+      <button type="button" class="nav-btn active" data-view="events" id="tabEvents">Events</button>
+      <button type="button" class="nav-btn" data-view="venues" id="tabVenues">Venues &amp; Map</button>
+      <button type="button" class="nav-btn" data-view="classifieds" id="tabClassifieds">Classifieds</button>
+      <button type="button" class="nav-btn" data-view="forum" id="tabForum">Forum</button>
+      <button type="button" class="nav-btn" data-view="about" id="tabAbout">About</button>
+    </nav>
+
+    <!-- Conditions Strip -->
+    <section class="conditions-grid" aria-label="Albufeira Conditions">
+      <div class="cond-card">
+        <div class="cond-label">Albufeira Weather · Thu Dec 10</div>
+        <div class="cond-main">17°C sunny · Crisp night ~9°C</div>
+        <div class="cond-sub">Light coastal breeze · Clear Algarve skies</div>
+      </div>
+      <div class="cond-card">
+        <div class="cond-label">Sunrise &amp; Sunset · Albufeira</div>
+        <div class="cond-main">Sunrise ~7:35 am · Sunset ~5:15 pm</div>
+        <div class="cond-sub">Golden hour along the marina &amp; cliffs</div>
+      </div>
+      <div class="cond-card">
+        <div class="cond-label">Live Community Sync</div>
+        <div class="cond-main" id="syncStatusText">Connected to Albufeira Pulse</div>
+        <div class="cond-sub">Past events are automatically cleared</div>
+      </div>
+    </section>
+
+    <!-- EVENTS VIEW -->
+    <section class="view-section active" id="view-events">
+      <div class="filter-pills" id="eventCategoryPills">
+        <button type="button" class="pill-btn active" data-cat="ALL">All Categories</button>
+        <button type="button" class="pill-btn" data-cat="FOOD_DRINKS">Food and Drinks</button>
+        <button type="button" class="pill-btn" data-cat="HAPPY_HOUR">Happy Hour</button>
+        <button type="button" class="pill-btn" data-cat="LIVE_SPORTS_TV">Live Sports TV</button>
+        <button type="button" class="pill-btn" data-cat="MUSIC_NIGHTLIFE">Music &amp; Nightlife</button>
+        <button type="button" class="pill-btn" data-cat="ARTS_CULTURE">Arts &amp; Culture</button>
+        <button type="button" class="pill-btn" data-cat="FAMILY_FESTIVALS">Family &amp; Festivals</button>
+      </div>
+
+      <div class="search-panel">
+        <div class="field-box">
+          <label for="searchVenueInput">Search by Venue</label>
+          <input id="searchVenueInput" list="venueSearchSuggestions" class="input-control" placeholder="e.g., Panela Velha" />
+          <datalist id="venueSearchSuggestions"></datalist>
+        </div>
+        <div class="field-box">
+          <label for="searchDateInput">Filter by Date</label>
+          <input id="searchDateInput" type="date" class="input-control" />
+        </div>
+        <div class="field-box">
+          <label for="searchCategorySelect">Filter by Category</label>
+          <select id="searchCategorySelect" class="input-control">
+            <option value="ALL">All Categories</option>
+            <option value="FOOD_DRINKS">Food and Drinks</option>
+            <option value="HAPPY_HOUR">Happy Hour</option>
+            <option value="LIVE_SPORTS_TV">Live Sports TV</option>
+            <option value="MUSIC_NIGHTLIFE">Music &amp; Nightlife</option>
+            <option value="ARTS_CULTURE">Arts &amp; Culture</option>
+            <option value="FAMILY_FESTIVALS">Family &amp; Festivals</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label for="searchZoneSelect">Filter by Location / Zone</label>
+          <select id="searchZoneSelect" class="input-control">
+            <option value="ALL">All Locations</option>
+            <option value="Old Town">Old Town</option>
+            <option value="The Strip">The Strip</option>
+            <option value="Santa Eulália">Santa Eulália</option>
+            <option value="Albufeira">Albufeira</option>
+            <option value="Olhos de Água">Olhos de Água</option>
+            <option value="Marina">Marina</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <button type="button" class="btn-secondary" id="clearEventFiltersBtn">Clear Filters</button>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="eventsList"></div>
+    </section>
+
+    <!-- VENUES & MAP VIEW -->
+    <section class="view-section" id="view-venues">
+      <div class="filter-pills" id="venueZonePills">
+        <button type="button" class="pill-btn active" data-zone="ALL">All Zones</button>
+        <button type="button" class="pill-btn" data-zone="Old Town">Old Town</button>
+        <button type="button" class="pill-btn" data-zone="The Strip">The Strip</button>
+        <button type="button" class="pill-btn" data-zone="Santa Eulália">Santa Eulália</button>
+        <button type="button" class="pill-btn" data-zone="Albufeira">Albufeira</button>
+        <button type="button" class="pill-btn" data-zone="Olhos de Água">Olhos de Água</button>
+      </div>
+
+      <div id="venuesMap"></div>
+      <div class="cards-grid" id="venuesList"></div>
+    </section>
+
+    <!-- CLASSIFIEDS VIEW -->
+    <section class="view-section" id="view-classifieds">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-top">
+          <h2 class="card-title">Community Classifieds</h2>
+          <button type="button" class="btn-primary" id="openNewClassifiedBtn">+ Post Classified</button>
+        </div>
+        <p class="card-meta">Buy, sell, swap, or share local gear, furniture, instruments, and services in Albufeira.</p>
+      </div>
+      <div class="cards-grid" id="classifiedsList"></div>
+    </section>
+
+    <!-- FORUM VIEW -->
+    <section class="view-section" id="view-forum">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-top">
+          <h2 class="card-title">Neighbour Forum</h2>
+          <button type="button" class="btn-primary" id="openNewForumBtn">+ Start Thread</button>
+        </div>
+        <p class="card-meta">Ask recommendations, share local updates, and chat with residents, venue owners, and travellers.</p>
+      </div>
+      <div class="cards-grid" id="forumList"></div>
+    </section>
+
+    <!-- ABOUT VIEW -->
+    <section class="view-section" id="view-about">
+      <div class="card">
+        <h2 class="card-title">About Albufeira Pulse</h2>
+        <p class="card-desc">
+          Albufeira Pulse helps residents, venue owners, and visitors discover daily specials, live sports, events, local spots, community forum discussions, and classifieds across Albufeira.
+        </p>
+        <p class="card-meta">
+          Tip: Log in or unlock Admin to add venues or post events using the floating <strong>+</strong> button.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Quick-Add Button -->
+  <button type="button" class="fab-add" id="fabAddBtn" title="Add Event or Venue" aria-label="Add Event or Venue">+</button>
+
+  <!-- Toast Notification -->
+  <div class="toast-box" id="toastBox" role="status" aria-live="polite"></div>
+
+  <!-- Quick Add Chooser Modal (+ Button) -->
+  <div class="modal-backdrop" id="quickAddModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">What would you like to add?</h2>
+        <button type="button" class="close-btn" data-close="quickAddModal">✕</button>
+      </div>
+      <p class="card-meta">Choose whether to post a new event or add a venue first.</p>
+      <div class="modal-footer" style="justify-content: stretch; flex-direction: column;">
+        <button type="button" class="btn-primary" id="chooseAddEventBtn">+ Add Event</button>
+        <button type="button" class="btn-secondary" id="chooseAddVenueBtn">+ Add Venue</button>
+        <button type="button" class="btn-secondary" id="chooseAddClassifiedBtn">+ Post Classified</button>
+        <button type="button" class="btn-secondary" id="chooseAddForumBtn">+ Start Forum Thread</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Classified Modal -->
+  <div class="modal-backdrop" id="classifiedModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Post Classified</h2>
+        <button type="button" class="close-btn" data-close="classifiedModal">✕</button>
+      </div>
+      <form id="classifiedForm">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="classifiedTitle">Item or Listing Title *</label>
+            <input id="classifiedTitle" type="text" required placeholder="e.g., Bike for sale, apartment share, surfboard..." />
+          </div>
+          <div class="form-group">
+            <label for="classifiedPrice">Price</label>
+            <input id="classifiedPrice" type="text" placeholder="e.g., €45 or Free" />
+          </div>
+          <div class="form-group">
+            <label for="classifiedZone">Zone</label>
+            <select id="classifiedZone">
+              <option value="Albufeira">Albufeira</option>
+              <option value="Old Town">Old Town</option>
+              <option value="The Strip">The Strip</option>
+              <option value="Santa Eulália">Santa Eulália</option>
+              <option value="Olhos de Água">Olhos de Água</option>
+              <option value="Marina">Marina</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="classifiedDesc">Description *</label>
+            <textarea id="classifiedDesc" rows="3" required placeholder="Condition, pickup area, contact details..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="classifiedModal">Cancel</button>
+          <button type="submit" class="btn-primary">Publish Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Forum Thread Modal -->
+  <div class="modal-backdrop" id="forumModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Start Forum Thread</h2>
+        <button type="button" class="close-btn" data-close="forumModal">✕</button>
+      </div>
+      <form id="forumForm">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="forumTitle">Topic / Question *</label>
+            <input id="forumTitle" type="text" required placeholder="e.g., Best sunset spots or live music tonight?" />
+          </div>
+          <div class="form-group full">
+            <label for="forumZone">Zone</label>
+            <select id="forumZone">
+              <option value="Albufeira">Albufeira</option>
+              <option value="Old Town">Old Town</option>
+              <option value="The Strip">The Strip</option>
+              <option value="Santa Eulália">Santa Eulália</option>
+              <option value="Olhos de Água">Olhos de Água</option>
+              <option value="Marina">Marina</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="forumDesc">Message *</label>
+            <textarea id="forumDesc" rows="3" required placeholder="Write your question or update for the community..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="forumModal">Cancel</button>
+          <button type="submit" class="btn-primary">Post Thread</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Event Modal -->
+  <div class="modal-backdrop" id="eventModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="eventModalTitle">Add Event</h2>
+        <button type="button" class="close-btn" data-close="eventModal">✕</button>
+      </div>
+      <form id="eventForm">
+        <input type="hidden" id="editEventId" />
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="eventTitle">Event Title *</label>
+            <input id="eventTitle" type="text" required placeholder="e.g., Dishes of the Day — Panela Velha" />
+          </div>
+
+          <div class="form-group">
+            <label for="eventZone">Town / Zone *</label>
+            <select id="eventZone" required>
+              <option value="Albufeira">Albufeira</option>
+              <option value="Old Town">Old Town</option>
+              <option value="The Strip">The Strip</option>
+              <option value="Santa Eulália">Santa Eulália</option>
+              <option value="Olhos de Água">Olhos de Água</option>
+              <option value="Marina">Marina</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="eventVenue">Venue *</label>
+            <select id="eventVenue" required></select>
+            <button type="button" class="btn-sm" id="addVenueFirstFromEventBtn" style="margin-top:4px; align-self:flex-start;">
+              + Venue not listed? Add Venue First
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label for="eventDate">Date *</label>
+            <input id="eventDate" type="date" required />
+          </div>
+
+          <div class="form-group">
+            <label for="eventTime">Time</label>
+            <input id="eventTime" type="time" value="18:00" />
+          </div>
+
+          <div class="form-group full">
+            <label for="eventCategory">Category *</label>
+            <select id="eventCategory" required>
+              <option value="FOOD_DRINKS">Food and Drinks</option>
+              <option value="HAPPY_HOUR">Happy Hour</option>
+              <option value="LIVE_SPORTS_TV">Live Sports TV</option>
+              <option value="MUSIC_NIGHTLIFE">Music &amp; Nightlife</option>
+              <option value="ARTS_CULTURE">Arts &amp; Culture</option>
+              <option value="FAMILY_FESTIVALS">Family &amp; Festivals</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="eventDesc">Description *</label>
+            <textarea id="eventDesc" rows="3" required placeholder="Share event details, specials, match info, or times..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="eventModal">Cancel</button>
+          <button type="submit" class="btn-primary" id="submitEventBtn">Publish Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Venue Modal -->
+  <div class="modal-backdrop" id="venueModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Add Venue</h2>
+        <button type="button" class="close-btn" data-close="venueModal">✕</button>
+      </div>
+      <form id="venueForm">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="venueName">Venue Name *</label>
+            <input id="venueName" type="text" required placeholder="e.g., Panela Velha" />
+          </div>
+
+          <div class="form-group">
+            <label for="venueZone">Zone *</label>
+            <select id="venueZone" required>
+              <option value="Albufeira">Albufeira</option>
+              <option value="Old Town">Old Town</option>
+              <option value="The Strip">The Strip</option>
+              <option value="Santa Eulália">Santa Eulália</option>
+              <option value="Olhos de Água">Olhos de Água</option>
+              <option value="Marina">Marina</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="venueCategory">Category *</label>
+            <select id="venueCategory" required>
+              <option value="Restaurant">Restaurant</option>
+              <option value="Bar & Pub">Bar &amp; Pub</option>
+              <option value="Live Music & Club">Live Music &amp; Club</option>
+              <option value="Beach & Marina">Beach &amp; Marina</option>
+              <option value="Culture & Attractions">Culture &amp; Attractions</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="venueAddress">Address (Albufeira)</label>
+            <input id="venueAddress" type="text" placeholder="Street address or landmark in Albufeira" />
+          </div>
+
+          <div class="form-group">
+            <label for="venueLat">Latitude</label>
+            <input id="venueLat" type="number" step="any" value="37.0885" />
+          </div>
+
+          <div class="form-group">
+            <label for="venueLng">Longitude</label>
+            <input id="venueLng" type="number" step="any" value="-8.2503" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="venueModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save Venue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Member Account / Login Modal -->
+  <div class="modal-backdrop" id="memberModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="memberModalTitle">Member Log In</h2>
+        <button type="button" class="close-btn" data-close="memberModal">✕</button>
+      </div>
+
+      <div class="filter-pills" style="margin-bottom:14px;">
+        <button type="button" class="pill-btn active" id="memberModeLoginBtn">Log In</button>
+        <button type="button" class="pill-btn" id="memberModeSignupBtn">Create Account</button>
+      </div>
+
+      <div class="notice-banner" id="memberAuthHint">
+        Sign in to post events, add venues, or participate in the community.
+      </div>
+
+      <form id="memberAuthForm">
+        <div class="form-grid">
+          <div class="form-group full" id="memberNameGroup" style="display:none;">
+            <label for="memberDisplayNameInput">Display Name *</label>
+            <input id="memberDisplayNameInput" type="text" placeholder="e.g., Clara in Old Town" />
+          </div>
+
+          <div class="form-group full">
+            <label for="memberEmailInput">Email *</label>
+            <input id="memberEmailInput" type="email" required placeholder="you@example.com" />
+          </div>
+
+          <div class="form-group full">
+            <label for="memberPasswordInput">Password *</label>
+            <input id="memberPasswordInput" type="password" required minlength="8" placeholder="At least 8 chars + special char (e.g., !@#$)" />
+          </div>
+
+          <div class="form-group full" id="memberZoneGroup" style="display:none;">
+            <label for="memberZoneInput">Favourite Albufeira Area</label>
+            <select id="memberZoneInput">
+              <option value="Albufeira">Albufeira</option>
+              <option value="Old Town">Old Town</option>
+              <option value="The Strip">The Strip</option>
+              <option value="Santa Eulália">Santa Eulália</option>
+              <option value="Olhos de Água">Olhos de Água</option>
+              <option value="Marina">Marina</option>
+            </select>
+          </div>
+
+          <div class="form-group full" id="memberStatsTypeGroup" style="display:none;">
+            <label for="memberStatsTypeInput">Account Type (for statistics only)</label>
+            <select id="memberStatsTypeInput">
+              <option value="Owner">Owner (Venue / Business)</option>
+              <option value="Regular">Regular / Resident</option>
+              <option value="Traveller">Traveller / Visitor</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group full" id="memberStatsNoteGroup" style="display:none;">
+            <label for="memberStatsNoteInput">Optional Note (for statistics only)</label>
+            <input id="memberStatsNoteInput" type="text" placeholder="e.g., Local chef, seasonal visitor, sports fan..." />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="memberModal">Cancel</button>
+          <button type="submit" class="btn-primary" id="submitMemberAuthBtn">Log In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Passcode Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Admin Access</h2>
+        <button type="button" class="close-btn" data-close="adminModal">✕</button>
+      </div>
+      <form id="adminForm">
+        <div class="form-group">
+          <label for="adminPasscodeInput">Admin Passcode</label>
+          <input id="adminPasscodeInput" type="password" required placeholder="Enter admin passcode" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="lockAdminBtn">Lock Admin</button>
+          <button type="submit" class="btn-primary">Unlock Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // -----------------------------------------------------------------------
+      // Configuration & Constants
+      // -----------------------------------------------------------------------
+      const SUPABASE_URL = "https://ljncrabbelxjnpvmvdau.supabase.co";
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxqbmNyYWJiZWx4am5wdm12ZGF1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU0NTc2NjcsImV4cCI6MjA4MTAzMzY2N30.b5dV1q2v6mQ6cD7g0iV7s7c3iV6q9lZ8x1p2o3i4u5y";
+      const ADMIN_PASSCODE = "albufeira-admin";
+      const ALLOWED_ADMINS = ["kristinakinder", "admin", "albufeira-admin"];
+
+      const CATEGORY_LABELS = {
+        FOOD_DRINKS: "Food and Drinks",
+        HAPPY_HOUR: "Happy Hour",
+        LIVE_SPORTS_TV: "Live Sports TV",
+        MUSIC_NIGHTLIFE: "Music & Nightlife",
+        ARTS_CULTURE: "Arts & Culture",
+        FAMILY_FESTIVALS: "Family & Festivals"
+      };
+
+      const STORAGE_KEYS = {
+        MEMBER: "ap_current_member_v1",
+        ACCOUNTS: "ap_member_accounts_v1",
+        ADMIN: "ap_admin_unlocked_v1",
+        VENUES: "ap_venues_v1",
+        EVENTS: "ap_events_v1",
+        CLASSIFIEDS: "ap_classifieds_v1",
+        FORUM: "ap_forum_v1"
+      };
+
+      let supabaseClient = null;
+      try {
+        if (window.supabase && typeof window.supabase.createClient === "function") {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+      } catch (err) {
+        console.warn("Supabase client fallback active:", err);
       }
-      repeatWrap.style.display = "none";
-      eventImageHidden.value = "";
-      eventImagePreviewWrap.style.display = "none";
-      eventModal.classList.add("open");
-    };
-<!-- ... existing code ... -->
-    // Venue Modal & Form
-    const venueModal = document.getElementById("venueModal");
-    const venueForm = document.getElementById("venueForm");
 
-    function openVenueModal() {
-      if (!canUserCreateContent()) {
-        openMemberModal("login");
-        return;
-      }
-      venueForm.reset();
-      venueModal.classList.add("open");
-    }
-<!-- ... existing code ... -->
-    function isAuthorizedAdmin() {
-      return ALLOWED_ADMINS.includes((currentAdmin || "").trim().toLowerCase());
-    }
-
-    function canUserCreateContent() {
-      return Boolean(isAuthorizedAdmin() || (currentMember && currentMember.email));
-    }
-
-    function isStrongPassword(pw) {
-      const str = String(pw || "");
-      return str.length >= 8 && /[^A-Za-z0-9]/.test(str);
-    }
-
-    function getCurrentMemberIdentifier() {
-<!-- ... existing code ... -->
-    function setMemberAuthMode(mode) {
-      memberAuthMode = mode === "signup" ? "signup" : "login";
-      const isSignup = memberAuthMode === "signup";
-      memberModeLoginBtn.classList.toggle("active", !isSignup);
-      memberModeSignupBtn.classList.toggle("active", isSignup);
-      memberNameGroup.style.display = isSignup ? "flex" : "none";
-      memberZoneGroup.style.display = isSignup ? "flex" : "none";
-      if (memberStatsTypeGroup) memberStatsTypeGroup.style.display = isSignup ? "flex" : "none";
-      if (memberStatsNoteGroup) memberStatsNoteGroup.style.display = isSignup ? "flex" : "none";
-      document.getElementById("memberDisplayNameInput").required = isSignup;
-      document.getElementById("memberModalTitle").textContent = isSignup ? "Create Member Account" : "Member Log In";
-      submitMemberAuthBtn.textContent = isSignup ? "Create Account" : "Log In";
-      memberAuthHint.textContent = isSignup
-        ? "Create a free community profile to post in the forum and share local classifieds."
-        : "Sign in to post threads in the forum and list items in classifieds under your name.";
-    }
-<!-- ... existing code ... -->
-    memberAuthForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("memberEmailInput").value.trim().toLowerCase();
-      const password = document.getElementById("memberPasswordInput").value;
-      const displayName = document.getElementById("memberDisplayNameInput").value.trim();
-      const zone = document.getElementById("memberZoneInput").value;
-      const statsTypeInput = document.getElementById("memberStatsTypeInput");
-      const statsNoteInput = document.getElementById("memberStatsNoteInput");
-      const statsType = statsTypeInput ? statsTypeInput.value : "Owner";
-      const statsNote = statsNoteInput ? statsNoteInput.value.trim() : "";
-
-      if (!email || !isStrongPassword(password)) {
-        alert("Please enter a valid email and a password of at least 8 characters including a special character (e.g., !, @, #, $).");
-        return;
+      // -----------------------------------------------------------------------
+      // Utility Helpers
+      // -----------------------------------------------------------------------
+      function showToast(msg) {
+        const box = document.getElementById("toastBox");
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          box.classList.remove("show");
+        }, 3200);
       }
 
-      if (supabaseClient && supabaseClient.auth) {
-        try {
-          if (memberAuthMode === "signup") {
-            const { data, error } = await supabaseClient.auth.signUp({
-              email,
-              password,
-              options: {
-                data: {
-                  display_name: displayName || email.split("@")[0],
-                  zone,
-                  stats_type: statsType,
-                  stats_note: statsNote
-                }
-              }
-            });
-            if (!error && data && data.user) {
-              setCurrentMember({
-                email: data.user.email || email,
-                name: displayName || (data.user.user_metadata && data.user.user_metadata.display_name) || email.split("@")[0],
-                zone,
-                statsType,
-                statsNote
-              });
-              closeMemberModal();
-              return;
-            }
-          } else {
-            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-            if (!error && data && data.user) {
-              setCurrentMember({
-                email: data.user.email || email,
-                name: (data.user.user_metadata && data.user.user_metadata.display_name) || email.split("@")[0],
-                zone: (data.user.user_metadata && data.user.user_metadata.zone) || "Albufeira",
-                statsType: (data.user.user_metadata && data.user.user_metadata.stats_type) || "",
-                statsNote: (data.user.user_metadata && data.user.user_metadata.stats_note) || ""
-              });
-              closeMemberModal();
-              return;
-            }
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getLocalTodayIso() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function isStrongPassword(pw) {
+        const str = String(pw || "");
+        return str.length >= 8 && /[^A-Za-z0-9]/.test(str);
+      }
+
+      // -----------------------------------------------------------------------
+      // Default Sample Data
+      // -----------------------------------------------------------------------
+      const DEFAULT_VENUES = [
+        {
+          id: "venue-panela-velha",
+          name: "Panela Velha",
+          zone: "Albufeira",
+          category: "Restaurant",
+          address: "R. Fernão de Magalhães 21 Loja E/D, 8200-129 Albufeira",
+          lat: 37.0905,
+          lng: -8.2512
+        },
+        {
+          id: "venue-old-town-square",
+          name: "Praça República Terrace",
+          zone: "Old Town",
+          category: "Bar & Pub",
+          address: "Praça da República, 8200-136 Albufeira",
+          lat: 37.0888,
+          lng: -8.2519
+        },
+        {
+          id: "venue-strip-lounge",
+          name: "Oura Sports & Grill",
+          zone: "The Strip",
+          category: "Live Music & Club",
+          address: "Av. Dr. Francisco Sá Carneiro, 8200-385 Albufeira",
+          lat: 37.0936,
+          lng: -8.2254
+        }
+      ];
+
+      function buildDefaultEvents() {
+        const today = getLocalTodayIso();
+        return [
+          {
+            id: "evt-panela-velha-special",
+            title: "Dishes of the Day — Panela Velha",
+            venue: "Panela Velha",
+            zone: "Albufeira",
+            date: today,
+            time: "12:00",
+            category: "FOOD_DRINKS",
+            description: "Cod cataplana, Onion Ribs, Mix of the day, Bitoque in Portuguese, Grilled Chicken Steaks, and daily chef suggestions.",
+            author: "Albufeira Pulse"
+          },
+          {
+            id: "evt-oura-live-sports",
+            title: "Evening Match Screening & Happy Hour",
+            venue: "Oura Sports & Grill",
+            zone: "The Strip",
+            date: today,
+            time: "19:30",
+            category: "LIVE_SPORTS_TV",
+            description: "Catch live evening football & sports on big screens with 2-for-1 house drinks during happy hour.",
+            author: "Albufeira Pulse"
           }
+        ];
+      }
+
+      const SAMPLE_CLASSIFIEDS = [
+        {
+          id: "cls-1",
+          title: "Folding Beach Chairs & Sunshade (Pair)",
+          zone: "Old Town",
+          price: "€25",
+          author: "Clara M.",
+          description: "Lightly used aluminium beach chairs with carry strap near Praia dos Pescadores."
+        },
+        {
+          id: "cls-2",
+          title: "Acoustic Guitar — Great Condition",
+          zone: "Santa Eulália",
+          price: "€75",
+          author: "Tiago R.",
+          description: "Warm tone, fresh strings, includes padded gig bag."
+        }
+      ];
+
+      const SAMPLE_FORUM = [
+        {
+          id: "frm-1",
+          title: "Best spots for traditional Portuguese petiscos in winter?",
+          zone: "Albufeira",
+          author: "Sofia L.",
+          description: "Looking for cosy local places open year-round with friendly service and hearty plates."
+        },
+        {
+          id: "frm-2",
+          title: "Morning coastal walk between Marina and Old Town",
+          zone: "Marina",
+          author: "Henrik N.",
+          description: "Clear skies lately—ideal time for cliffside walks before lunch."
+        }
+      ];
+
+      // -----------------------------------------------------------------------
+      // State
+      // -----------------------------------------------------------------------
+      let currentMember = null;
+      let currentAdmin = "";
+      let memberAuthMode = "login";
+      let venuesData = [];
+      let eventsData = [];
+      let classifiedsData = [];
+      let forumData = [];
+      let activeEventCategory = "ALL";
+      let activeVenueZone = "ALL";
+      let leafletMap = null;
+      let mapMarkersLayer = null;
+
+      function loadJsonStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function saveJsonStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
         } catch (_) {}
       }
 
-      const accounts = loadMemberAccounts();
-      if (memberAuthMode === "signup") {
-        const existing = accounts.find((u) => u.email === email);
-        if (existing) {
-          alert("An account with this email already exists on this browser. Switching to Log In.");
-          setMemberAuthMode("login");
-          return;
-        }
-        const newAccount = {
-          email,
-          password,
-          name: displayName || email.split("@")[0],
-          zone: zone || "Albufeira",
-          statsType,
-          statsNote
-        };
-        accounts.push(newAccount);
-        saveMemberAccounts(accounts);
-        setCurrentMember({
-          email: newAccount.email,
-          name: newAccount.name,
-          zone: newAccount.zone,
-          statsType: newAccount.statsType,
-          statsNote: newAccount.statsNote
-        });
-        closeMemberModal();
-      } else {
-        const matched = accounts.find((u) => u.email === email && u.password === password);
-        if (matched) {
-          setCurrentMember({
-            email: matched.email,
-            name: matched.name,
-            zone: matched.zone,
-            statsType: matched.statsType || "",
-            statsNote: matched.statsNote || ""
-          });
-          closeMemberModal();
+      function loadMemberAccounts() {
+        const list = loadJsonStorage(STORAGE_KEYS.ACCOUNTS, []);
+        return Array.isArray(list) ? list : [];
+      }
+
+      function saveMemberAccounts(list) {
+        saveJsonStorage(STORAGE_KEYS.ACCOUNTS, list);
+      }
+
+      function isAuthorizedAdmin() {
+        return ALLOWED_ADMINS.includes((currentAdmin || "").trim().toLowerCase());
+      }
+
+      function canUserCreateContent() {
+        return Boolean(isAuthorizedAdmin() || (currentMember && currentMember.email));
+      }
+
+      function setCurrentMember(memberObj) {
+        currentMember = memberObj && memberObj.email ? memberObj : null;
+        if (currentMember) {
+          saveJsonStorage(STORAGE_KEYS.MEMBER, currentMember);
         } else {
-          alert("No matching member account found. Try Create Account if you are new here.");
+          try {
+            localStorage.removeItem(STORAGE_KEYS.MEMBER);
+          } catch (_) {}
+        }
+        updateAuthBadges();
+      }
+
+      function setAdminUnlocked(unlocked) {
+        currentAdmin = unlocked ? ADMIN_PASSCODE : "";
+        saveJsonStorage(STORAGE_KEYS.ADMIN, Boolean(unlocked));
+        updateAuthBadges();
+      }
+
+      function updateAuthBadges() {
+        const memberBadge = document.getElementById("memberStatusBadge");
+        const memberBtn = document.getElementById("openMemberAuthBtn");
+        const adminBadge = document.getElementById("adminStatusBadge");
+
+        if (memberBadge && memberBtn) {
+          if (currentMember && currentMember.email) {
+            const label = currentMember.name || currentMember.email;
+            memberBadge.textContent = label;
+            memberBadge.classList.add("ok");
+            memberBtn.textContent = "Switch / Log Out";
+          } else {
+            memberBadge.textContent = "Guest";
+            memberBadge.classList.remove("ok");
+            memberBtn.textContent = "Log In / Sign Up";
+          }
+        }
+
+        if (adminBadge) {
+          if (isAuthorizedAdmin()) {
+            adminBadge.textContent = "Admin: Unlocked";
+            adminBadge.classList.add("ok");
+          } else {
+            adminBadge.textContent = "Admin: Locked";
+            adminBadge.classList.remove("ok");
+          }
         }
       }
-    });
-<!-- ... existing code ... -->
+
+      // -----------------------------------------------------------------------
+      // Past Events Cleanup & Supabase Sync
+      // -----------------------------------------------------------------------
+      function filterOutPastEvents(list) {
+        const today = getLocalTodayIso();
+        return (Array.isArray(list) ? list : []).filter((ev) => {
+          if (!ev || !ev.date) return true;
+          return String(ev.date) >= today;
+        });
+      }
+
+      async function purgePastEventsFromSupabase() {
+        const today = getLocalTodayIso();
+        eventsData = filterOutPastEvents(eventsData);
+        saveJsonStorage(STORAGE_KEYS.EVENTS, eventsData);
+
+        if (!supabaseClient) return;
+        try {
+          await supabaseClient.from("events").delete().lt("date", today);
+        } catch (err) {
+          console.warn("Past event Supabase cleanup skipped:", err);
+        }
+      }
+
+      async function syncEventToSupabase(ev) {
+        if (!supabaseClient || !ev) return;
+        try {
+          await supabaseClient.from("events").upsert({
+            id: ev.id,
+            title: ev.title,
+            venue: ev.venue,
+            zone: ev.zone,
+            date: ev.date,
+            time: ev.time || "",
+            category: ev.category,
+            description: ev.description || "",
+            author: ev.author || ""
+          });
+        } catch (err) {
+          console.warn("Supabase event sync notice:", err);
+        }
+      }
+
+      async function deleteEventFromSupabase(eventId) {
+        if (!supabaseClient || !eventId) return;
+        try {
+          await supabaseClient.from("events").delete().eq("id", eventId);
+        } catch (err) {
+          console.warn("Supabase event delete notice:", err);
+        }
+      }
+
+      async function syncVenueToSupabase(venue) {
+        if (!supabaseClient || !venue) return;
+        try {
+          await supabaseClient.from("venues").upsert({
+            id: venue.id,
+            name: venue.name,
+            zone: venue.zone,
+            category: venue.category,
+            address: venue.address || "",
+            lat: Number(venue.lat) || 37.0885,
+            lng: Number(venue.lng) || -8.2503
+          });
+        } catch (err) {
+          console.warn("Supabase venue sync notice:", err);
+        }
+      }
+
+      async function loadDataFromSupabase() {
+        const syncEl = document.getElementById("syncStatusText");
+        if (!supabaseClient) {
+          if (syncEl) syncEl.textContent = "Local browser mode";
+          return;
+        }
+        try {
+          const [{ data: vRows, error: vErr }, { data: eRows, error: eErr }] = await Promise.all([
+            supabaseClient.from("venues").select("*"),
+            supabaseClient.from("events").select("*")
+          ]);
+
+          if (!vErr && Array.isArray(vRows) && vRows.length > 0) {
+            const mergedVenues = [...DEFAULT_VENUES];
+            vRows.forEach((row) => {
+              if (!row || !row.name) return;
+              const idx = mergedVenues.findIndex(
+                (item) => item.id === row.id || item.name.toLowerCase() === String(row.name).toLowerCase()
+              );
+              const cleanVenue = {
+                id: row.id || `venue-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                name: row.name,
+                zone: row.zone || "Albufeira",
+                category: row.category || "Restaurant",
+                address: row.address || "",
+                lat: Number(row.lat) || 37.0885,
+                lng: Number(row.lng) || -8.2503
+              };
+              if (idx >= 0) mergedVenues[idx] = cleanVenue;
+              else mergedVenues.push(cleanVenue);
+            });
+            venuesData = mergedVenues;
+            saveJsonStorage(STORAGE_KEYS.VENUES, venuesData);
+          }
+
+          if (!eErr && Array.isArray(eRows) && eRows.length > 0) {
+            const cleanRemoteEvents = filterOutPastEvents(
+              eRows
+                .filter((row) => row && row.title)
+                .map((row) => ({
+                  id: row.id || `evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                  title: row.title,
+                  venue: row.venue || "",
+                  zone: row.zone || "Albufeira",
+                  date: row.date || getLocalTodayIso(),
+                  time: row.time || "",
+                  category: row.category || "FOOD_DRINKS",
+                  description: row.description || "",
+                  author: row.author || ""
+                }))
+            );
+            if (cleanRemoteEvents.length > 0) {
+              eventsData = cleanRemoteEvents;
+              saveJsonStorage(STORAGE_KEYS.EVENTS, eventsData);
+            }
+          }
+
+          if (syncEl) syncEl.textContent = "Synced with Supabase";
+        } catch (err) {
+          console.warn("Supabase initial load fallback:", err);
+          if (syncEl) syncEl.textContent = "Local cache active";
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Rendering: Venues, Map, Venue Selectors & Events
+      // -----------------------------------------------------------------------
+      function populateVenueDropdowns(preferredName) {
+        const select = document.getElementById("eventVenue");
+        const datalist = document.getElementById("venueSearchSuggestions");
+        if (select) {
+          const currentVal = preferredName || select.value;
+          select.innerHTML = `<option value="">Select a venue...</option>` + venuesData
+            .map((v) => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${escapeHtml(v.zone)})</option>`)
+            .join("");
+          if (currentVal) {
+            select.value = currentVal;
+          }
+        }
+        if (datalist) {
+          datalist.innerHTML = venuesData
+            .map((v) => `<option value="${escapeHtml(v.name)}"></option>`)
+            .join("");
+        }
+      }
+
+      function initOrUpdateMap(filteredVenues) {
+        const mapEl = document.getElementById("venuesMap");
+        if (!mapEl || !window.L) return;
+
+        if (!leafletMap) {
+          leafletMap = window.L.map("venuesMap").setView([37.0885, -8.2503], 13);
+          window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors"
+          }).addTo(leafletMap);
+          mapMarkersLayer = window.L.layerGroup().addTo(leafletMap);
+        }
+
+        mapMarkersLayer.clearLayers();
+        filteredVenues.forEach((v) => {
+          const lat = Number(v.lat);
+          const lng = Number(v.lng);
+          if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+          const marker = window.L.marker([lat, lng]).bindPopup(
+            `<strong>${escapeHtml(v.name)}</strong><br/>${escapeHtml(v.category)} · ${escapeHtml(v.zone)}${
+              v.address ? `<br/><small>${escapeHtml(v.address)}</small>` : ""
+            }`
+          );
+          marker.addTo(mapMarkersLayer);
+        });
+
+        setTimeout(() => {
+          if (leafletMap) leafletMap.invalidateSize();
+        }, 120);
+      }
+
+      function renderVenues() {
+        const listEl = document.getElementById("venuesList");
+        if (!listEl) return;
+
+        const filtered = venuesData.filter((v) => {
+          if (activeVenueZone === "ALL") return true;
+          return String(v.zone || "").toLowerCase() === activeVenueZone.toLowerCase();
+        });
+
+        initOrUpdateMap(filtered);
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="card"><p class="card-meta">No venues found for this zone yet.</p></div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map(
+            (v) => `
+          <article class="card">
+            <div class="card-top">
+              <span class="badge">${escapeHtml(v.category || "Venue")}</span>
+              <span class="badge green">${escapeHtml(v.zone || "Albufeira")}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(v.name)}</h3>
+            ${v.address ? `<p class="card-meta">${escapeHtml(v.address)}</p>` : ""}
+            <div class="card-actions">
+              <button type="button" class="btn-sm" data-add-event-for-venue="${escapeHtml(v.name)}">+ Add Event Here</button>
+            </div>
+          </article>
+        `
+          )
+          .join("");
+      }
+
+      function getFilteredEvents() {
+        const venueQuery = (document.getElementById("searchVenueInput")?.value || "").trim().toLowerCase();
+        const dateFilter = document.getElementById("searchDateInput")?.value || "";
+        const selectCat = document.getElementById("searchCategorySelect")?.value || "ALL";
+        const zoneFilter = document.getElementById("searchZoneSelect")?.value || "ALL";
+
+        const effectiveCat = selectCat !== "ALL" ? selectCat : activeEventCategory;
+
+        return filterOutPastEvents(eventsData).filter((ev) => {
+          if (effectiveCat !== "ALL" && ev.category !== effectiveCat) return false;
+          if (venueQuery && !String(ev.venue || "").toLowerCase().includes(venueQuery)) return false;
+          if (dateFilter && String(ev.date || "") !== dateFilter) return false;
+          if (zoneFilter !== "ALL" && String(ev.zone || "").toLowerCase() !== zoneFilter.toLowerCase()) return false;
+          return true;
+        });
+      }
+
+      function renderEvents() {
+        const listEl = document.getElementById("eventsList");
+        if (!listEl) return;
+
+        const filtered = getFilteredEvents();
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="card"><p class="card-meta">No upcoming events match your current filters.</p></div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((ev) => {
+            const catLabel = CATEGORY_LABELS[ev.category] || ev.category || "Event";
+            return `
+              <article class="card">
+                <div class="card-top">
+                  <span class="badge pink">${escapeHtml(catLabel)}</span>
+                  <span class="badge">${escapeHtml(ev.zone || "Albufeira")}</span>
+                </div>
+                <h3 class="card-title">${escapeHtml(ev.title)}</h3>
+                <p class="card-meta">
+                  <strong>Venue:</strong> ${escapeHtml(ev.venue || "Albufeira")} ·
+                  <strong>Date:</strong> ${escapeHtml(ev.date || "")}${ev.time ? ` · <strong>Time:</strong> ${escapeHtml(ev.time)}` : ""}
+                </p>
+                <p class="card-desc">${escapeHtml(ev.description || "")}</p>
+                ${
+                  isAuthorizedAdmin()
+                    ? `<div class="card-actions">
+                        <button type="button" class="btn-sm danger" data-delete-event="${escapeHtml(ev.id)}">Delete</button>
+                      </div>`
+                    : ""
+                }
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function renderClassifieds() {
+        const listEl = document.getElementById("classifiedsList");
+        if (!listEl) return;
+        listEl.innerHTML = classifiedsData.map(
+          (item) => `
+          <article class="card">
+            <div class="card-top">
+              <span class="badge green">${escapeHtml(item.price || "Contact")}</span>
+              <span class="badge">${escapeHtml(item.zone || "Albufeira")}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(item.title)}</h3>
+            <p class="card-desc">${escapeHtml(item.description)}</p>
+            <p class="card-meta">Posted by ${escapeHtml(item.author || "Member")}</p>
+          </article>
+        `
+        ).join("");
+      }
+
+      function renderForum() {
+        const listEl = document.getElementById("forumList");
+        if (!listEl) return;
+        listEl.innerHTML = forumData.map(
+          (post) => `
+          <article class="card">
+            <div class="card-top">
+              <span class="badge pink">Discussion</span>
+              <span class="badge">${escapeHtml(post.zone || "Albufeira")}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(post.title)}</h3>
+            <p class="card-desc">${escapeHtml(post.description)}</p>
+            <p class="card-meta">Started by ${escapeHtml(post.author || "Neighbour")}</p>
+          </article>
+        `
+        ).join("");
+      }
+
+      // -----------------------------------------------------------------------
+      // Navigation & Modals
+      // -----------------------------------------------------------------------
+      function switchView(viewName) {
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        document.querySelectorAll(".view-section").forEach((sec) => {
+          sec.classList.toggle("active", sec.id === `view-${viewName}`);
+        });
+        if (viewName === "venues") {
+          renderVenues();
+        }
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+
+      function openMemberModal(mode) {
+        memberAuthMode = mode === "signup" ? "signup" : "login";
+        const isSignup = memberAuthMode === "signup";
+        document.getElementById("memberModeLoginBtn").classList.toggle("active", !isSignup);
+        document.getElementById("memberModeSignupBtn").classList.toggle("active", isSignup);
+        document.getElementById("memberNameGroup").style.display = isSignup ? "flex" : "none";
+        document.getElementById("memberZoneGroup").style.display = isSignup ? "flex" : "none";
+        document.getElementById("memberStatsTypeGroup").style.display = isSignup ? "flex" : "none";
+        document.getElementById("memberStatsNoteGroup").style.display = isSignup ? "flex" : "none";
+        document.getElementById("memberDisplayNameInput").required = isSignup;
+        document.getElementById("memberModalTitle").textContent = isSignup ? "Create Member Account" : "Member Log In";
+        document.getElementById("submitMemberAuthBtn").textContent = isSignup ? "Create Account" : "Log In";
+        openModal("memberModal");
+      }
+
+      function openEventModal(prefillVenueName) {
+        if (!canUserCreateContent()) {
+          showToast("Please log in first to add an event.");
+          openMemberModal("login");
+          return;
+        }
+        populateVenueDropdowns(prefillVenueName || "");
+        document.getElementById("eventForm").reset();
+        document.getElementById("editEventId").value = "";
+        document.getElementById("eventDate").value = getLocalTodayIso();
+        document.getElementById("eventTime").value = "18:00";
+        if (prefillVenueName) {
+          document.getElementById("eventVenue").value = prefillVenueName;
+        }
+        openModal("eventModal");
+      }
+
+      function openVenueModal() {
+        if (!canUserCreateContent()) {
+          showToast("Please log in first to add a venue.");
+          openMemberModal("login");
+          return;
+        }
+        document.getElementById("venueForm").reset();
+        document.getElementById("venueLat").value = "37.0885";
+        document.getElementById("venueLng").value = "-8.2503";
+        openModal("venueModal");
+      }
+
+      // -----------------------------------------------------------------------
+      // Event Listeners
+      // -----------------------------------------------------------------------
+      function attachEventListeners() {
+        // Close buttons & backdrop click
+        document.querySelectorAll("[data-close]").forEach((btn) => {
+          btn.addEventListener("click", () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+          backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) backdrop.classList.remove("open");
+          });
+        });
+
+        // Main tabs
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchView(btn.dataset.view));
+        });
+
+        // Language toggle (EN / PT label feedback)
+        document.getElementById("langEnBtn")?.addEventListener("click", function () {
+          this.classList.add("active");
+          document.getElementById("langPtBtn")?.classList.remove("active");
+          document.getElementById("heroSubtitle").textContent =
+            "Local events, venues, map, neighbour forum & classifieds in Albufeira";
+        });
+        document.getElementById("langPtBtn")?.addEventListener("click", function () {
+          this.classList.add("active");
+          document.getElementById("langEnBtn")?.classList.remove("active");
+          document.getElementById("heroSubtitle").textContent =
+            "Eventos locais, espaços, mapa, fórum da comunidade e classificados em Albufeira";
+        });
+
+        // Floating + button (requires login)
+        document.getElementById("fabAddBtn")?.addEventListener("click", () => {
+          if (!canUserCreateContent()) {
+            showToast("Please log in or unlock Admin to add content.");
+            openMemberModal("login");
+            return;
+          }
+          openModal("quickAddModal");
+        });
+
+        document.getElementById("chooseAddEventBtn")?.addEventListener("click", () => {
+          closeModal("quickAddModal");
+          openEventModal("");
+        });
+
+        document.getElementById("chooseAddVenueBtn")?.addEventListener("click", () => {
+          closeModal("quickAddModal");
+          openVenueModal();
+        });
+
+        document.getElementById("chooseAddClassifiedBtn")?.addEventListener("click", () => {
+          closeModal("quickAddModal");
+          openModal("classifiedModal");
+        });
+
+        document.getElementById("chooseAddForumBtn")?.addEventListener("click", () => {
+          closeModal("quickAddModal");
+          openModal("forumModal");
+        });
+
+        document.getElementById("openNewClassifiedBtn")?.addEventListener("click", () => {
+          if (!canUserCreateContent()) {
+            showToast("Please log in first to post a classified.");
+            openMemberModal("login");
+            return;
+          }
+          openModal("classifiedModal");
+        });
+
+        document.getElementById("openNewForumBtn")?.addEventListener("click", () => {
+          if (!canUserCreateContent()) {
+            showToast("Please log in first to start a forum thread.");
+            openMemberModal("login");
+            return;
+          }
+          openModal("forumModal");
+        });
+
+        document.getElementById("classifiedForm")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!canUserCreateContent()) {
+            showToast("Please log in first.");
+            openMemberModal("login");
+            return;
+          }
+          const title = document.getElementById("classifiedTitle").value.trim();
+          const price = document.getElementById("classifiedPrice").value.trim() || "Contact";
+          const zone = document.getElementById("classifiedZone").value;
+          const description = document.getElementById("classifiedDesc").value.trim();
+          if (!title || !description) return;
+          classifiedsData.unshift({
+            id: `cls-${Date.now()}`,
+            title,
+            price,
+            zone,
+            description,
+            author: (currentMember && (currentMember.name || currentMember.email)) || "Admin"
+          });
+          saveJsonStorage(STORAGE_KEYS.CLASSIFIEDS, classifiedsData);
+          document.getElementById("classifiedForm").reset();
+          closeModal("classifiedModal");
+          switchView("classifieds");
+          renderClassifieds();
+          showToast("Classified listing published!");
+        });
+
+        document.getElementById("forumForm")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!canUserCreateContent()) {
+            showToast("Please log in first.");
+            openMemberModal("login");
+            return;
+          }
+          const title = document.getElementById("forumTitle").value.trim();
+          const zone = document.getElementById("forumZone").value;
+          const description = document.getElementById("forumDesc").value.trim();
+          if (!title || !description) return;
+          forumData.unshift({
+            id: `frm-${Date.now()}`,
+            title,
+            zone,
+            description,
+            author: (currentMember && (currentMember.name || currentMember.email)) || "Admin"
+          });
+          saveJsonStorage(STORAGE_KEYS.FORUM, forumData);
+          document.getElementById("forumForm").reset();
+          closeModal("forumModal");
+          switchView("forum");
+          renderForum();
+          showToast("Forum thread posted!");
+        });
+
+        // Add venue first from inside Add Event modal
+        document.getElementById("addVenueFirstFromEventBtn")?.addEventListener("click", () => {
+          closeModal("eventModal");
+          openVenueModal();
+        });
+
+        // Event category pills
+        document.querySelectorAll("#eventCategoryPills .pill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeEventCategory = btn.dataset.cat || "ALL";
+            document.querySelectorAll("#eventCategoryPills .pill-btn").forEach((b) => {
+              b.classList.toggle("active", b === btn);
+            });
+            const selectEl = document.getElementById("searchCategorySelect");
+            if (selectEl) selectEl.value = activeEventCategory;
+            renderEvents();
+          });
+        });
+
+        // Search & filter controls
+        document.getElementById("searchVenueInput")?.addEventListener("input", renderEvents);
+        document.getElementById("searchDateInput")?.addEventListener("change", renderEvents);
+        document.getElementById("searchCategorySelect")?.addEventListener("change", (e) => {
+          activeEventCategory = e.target.value || "ALL";
+          document.querySelectorAll("#eventCategoryPills .pill-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.cat === activeEventCategory);
+          });
+          renderEvents();
+        });
+        document.getElementById("searchZoneSelect")?.addEventListener("change", renderEvents);
+        document.getElementById("clearEventFiltersBtn")?.addEventListener("click", () => {
+          activeEventCategory = "ALL";
+          document.getElementById("searchVenueInput").value = "";
+          document.getElementById("searchDateInput").value = "";
+          document.getElementById("searchCategorySelect").value = "ALL";
+          document.getElementById("searchZoneSelect").value = "ALL";
+          document.querySelectorAll("#eventCategoryPills .pill-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.cat === "ALL");
+          });
+          renderEvents();
+        });
+
+        // Venue zone pills
+        document.querySelectorAll("#venueZonePills .pill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeVenueZone = btn.dataset.zone || "ALL";
+            document.querySelectorAll("#venueZonePills .pill-btn").forEach((b) => {
+              b.classList.toggle("active", b === btn);
+            });
+            renderVenues();
+          });
+        });
+
+        // Event card actions (Add Event Here on venue / Delete on event)
+        document.addEventListener("click", async (e) => {
+          const addForVenueBtn = e.target.closest("[data-add-event-for-venue]");
+          if (addForVenueBtn) {
+            openEventModal(addForVenueBtn.dataset.addEventForVenue);
+            return;
+          }
+
+          const deleteEvtBtn = e.target.closest("[data-delete-event]");
+          if (deleteEvtBtn && isAuthorizedAdmin()) {
+            const targetId = deleteEvtBtn.dataset.deleteEvent;
+            eventsData = eventsData.filter((item) => item.id !== targetId);
+            saveJsonStorage(STORAGE_KEYS.EVENTS, eventsData);
+            await deleteEventFromSupabase(targetId);
+            renderEvents();
+            showToast("Event removed.");
+          }
+        });
+
+        // Submit Add Event Form
+        document.getElementById("eventForm")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!canUserCreateContent()) {
+            showToast("Please log in first.");
+            openMemberModal("login");
+            return;
+          }
+
+          const title = document.getElementById("eventTitle").value.trim();
+          const zone = document.getElementById("eventZone").value;
+          const venue = document.getElementById("eventVenue").value;
+          const date = document.getElementById("eventDate").value;
+          const time = document.getElementById("eventTime").value;
+          const category = document.getElementById("eventCategory").value;
+          const description = document.getElementById("eventDesc").value.trim();
+
+          if (!title || !venue || !date) {
+            showToast("Please complete title, venue, and date.");
+            return;
+          }
+
+          if (date < getLocalTodayIso()) {
+            showToast("Past dates are automatically cleaned up. Choose today or a future date.");
+            return;
+          }
+
+          const newEvent = {
+            id: `evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            title,
+            zone,
+            venue,
+            date,
+            time,
+            category,
+            description,
+            author: (currentMember && (currentMember.name || currentMember.email)) || "Admin"
+          };
+
+          eventsData.push(newEvent);
+          eventsData = filterOutPastEvents(eventsData);
+          saveJsonStorage(STORAGE_KEYS.EVENTS, eventsData);
+          await syncEventToSupabase(newEvent);
+
+          closeModal("eventModal");
+          switchView("events");
+          renderEvents();
+          showToast("Event published!");
+        });
+
+        // Submit Add Venue Form
+        document.getElementById("venueForm")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!canUserCreateContent()) {
+            showToast("Please log in first.");
+            openMemberModal("login");
+            return;
+          }
+
+          const name = document.getElementById("venueName").value.trim();
+          const zone = document.getElementById("venueZone").value;
+          const category = document.getElementById("venueCategory").value;
+          const address = document.getElementById("venueAddress").value.trim();
+          const lat = parseFloat(document.getElementById("venueLat").value) || 37.0885;
+          const lng = parseFloat(document.getElementById("venueLng").value) || -8.2503;
+
+          if (!name) {
+            showToast("Please enter a venue name.");
+            return;
+          }
+
+          const newVenue = {
+            id: `venue-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name,
+            zone,
+            category,
+            address,
+            lat,
+            lng
+          };
+
+          const existingIdx = venuesData.findIndex(
+            (v) => v.name.toLowerCase() === name.toLowerCase()
+          );
+          if (existingIdx >= 0) {
+            venuesData[existingIdx] = newVenue;
+          } else {
+            venuesData.push(newVenue);
+          }
+
+          saveJsonStorage(STORAGE_KEYS.VENUES, venuesData);
+          populateVenueDropdowns(name);
+          await syncVenueToSupabase(newVenue);
+
+          closeModal("venueModal");
+          renderVenues();
+          showToast(`${name} added to venues!`);
+        });
+
+        // Member modal controls
+        document.getElementById("openMemberAuthBtn")?.addEventListener("click", () => {
+          if (currentMember && currentMember.email) {
+            setCurrentMember(null);
+            showToast("Logged out of member account.");
+            return;
+          }
+          openMemberModal("login");
+        });
+
+        document.getElementById("memberModeLoginBtn")?.addEventListener("click", () => openMemberModal("login"));
+        document.getElementById("memberModeSignupBtn")?.addEventListener("click", () => openMemberModal("signup"));
+
+        document.getElementById("memberAuthForm")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const email = document.getElementById("memberEmailInput").value.trim().toLowerCase();
+          const password = document.getElementById("memberPasswordInput").value;
+          const displayName = document.getElementById("memberDisplayNameInput").value.trim();
+          const zone = document.getElementById("memberZoneInput").value;
+          const statsType = document.getElementById("memberStatsTypeInput").value;
+          const statsNote = document.getElementById("memberStatsNoteInput").value.trim();
+
+          if (!email || !isStrongPassword(password)) {
+            showToast("Password must be at least 8 characters and include a special character.");
+            return;
+          }
+
+          if (supabaseClient && supabaseClient.auth) {
+            try {
+              if (memberAuthMode === "signup") {
+                const { data, error } = await supabaseClient.auth.signUp({
+                  email,
+                  password,
+                  options: {
+                    data: {
+                      display_name: displayName || email.split("@")[0],
+                      zone,
+                      stats_type: statsType,
+                      stats_note: statsNote
+                    }
+                  }
+                });
+                if (!error && data && data.user) {
+                  setCurrentMember({
+                    email: data.user.email || email,
+                    name: displayName || email.split("@")[0],
+                    zone,
+                    statsType,
+                    statsNote
+                  });
+                  closeModal("memberModal");
+                  showToast("Account created! You can now add events and venues.");
+                  return;
+                }
+              } else {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (!error && data && data.user) {
+                  setCurrentMember({
+                    email: data.user.email || email,
+                    name: (data.user.user_metadata && data.user.user_metadata.display_name) || email.split("@")[0],
+                    zone: (data.user.user_metadata && data.user.user_metadata.zone) || "Albufeira",
+                    statsType: (data.user.user_metadata && data.user.user_metadata.stats_type) || "",
+                    statsNote: (data.user.user_metadata && data.user.user_metadata.stats_note) || ""
+                  });
+                  closeModal("memberModal");
+                  showToast("Logged in!");
+                  return;
+                }
+              }
+            } catch (_) {}
+          }
+
+          const accounts = loadMemberAccounts();
+          if (memberAuthMode === "signup") {
+            if (accounts.some((acc) => acc.email === email)) {
+              showToast("Account already exists on this browser. Switching to Log In.");
+              openMemberModal("login");
+              return;
+            }
+            const newAcc = {
+              email,
+              password,
+              name: displayName || email.split("@")[0],
+              zone,
+              statsType,
+              statsNote
+            };
+            accounts.push(newAcc);
+            saveMemberAccounts(accounts);
+            setCurrentMember({
+              email: newAcc.email,
+              name: newAcc.name,
+              zone: newAcc.zone,
+              statsType: newAcc.statsType,
+              statsNote: newAcc.statsNote
+            });
+            closeModal("memberModal");
+            showToast("Account created!");
+          } else {
+            const matched = accounts.find((acc) => acc.email === email && acc.password === password);
+            if (!matched) {
+              showToast("No matching account found or password does not match.");
+              return;
+            }
+            setCurrentMember({
+              email: matched.email,
+              name: matched.name,
+              zone: matched.zone,
+              statsType: matched.statsType || "",
+              statsNote: matched.statsNote || ""
+            });
+            closeModal("memberModal");
+            showToast("Logged in!");
+          }
+        });
+
+        // Admin modal controls
+        document.getElementById("openAdminBtn")?.addEventListener("click", () => {
+          document.getElementById("adminPasscodeInput").value = "";
+          openModal("adminModal");
+        });
+
+        document.getElementById("lockAdminBtn")?.addEventListener("click", () => {
+          setAdminUnlocked(false);
+          closeModal("adminModal");
+          renderEvents();
+          showToast("Admin locked.");
+        });
+
+        document.getElementById("adminForm")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const code = document.getElementById("adminPasscodeInput").value.trim();
+          if (code === ADMIN_PASSCODE) {
+            setAdminUnlocked(true);
+            closeModal("adminModal");
+            renderEvents();
+            showToast("Admin unlocked.");
+          } else {
+            showToast("Incorrect admin passcode.");
+          }
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // Initialization
+      // -----------------------------------------------------------------------
+      async function initApp() {
+        const savedMember = loadJsonStorage(STORAGE_KEYS.MEMBER, null);
+        if (savedMember && savedMember.email) {
+          currentMember = savedMember;
+        }
+        setAdminUnlocked(Boolean(loadJsonStorage(STORAGE_KEYS.ADMIN, false)));
+
+        const savedVenues = loadJsonStorage(STORAGE_KEYS.VENUES, null);
+        venuesData = Array.isArray(savedVenues) && savedVenues.length > 0 ? savedVenues : [...DEFAULT_VENUES];
+
+        const savedEvents = loadJsonStorage(STORAGE_KEYS.EVENTS, null);
+        eventsData = filterOutPastEvents(
+          Array.isArray(savedEvents) && savedEvents.length > 0 ? savedEvents : buildDefaultEvents()
+        );
+        if (eventsData.length === 0) {
+          eventsData = buildDefaultEvents();
+        }
+
+        const savedClassifieds = loadJsonStorage(STORAGE_KEYS.CLASSIFIEDS, null);
+        classifiedsData = Array.isArray(savedClassifieds) && savedClassifieds.length > 0 ? savedClassifieds : [...SAMPLE_CLASSIFIEDS];
+
+        const savedForum = loadJsonStorage(STORAGE_KEYS.FORUM, null);
+        forumData = Array.isArray(savedForum) && savedForum.length > 0 ? savedForum : [...SAMPLE_FORUM];
+
+        populateVenueDropdowns("");
+        renderEvents();
+        renderVenues();
+
+        setInterval(async () => {
+          await purgePastEventsFromSupabase();
+          renderEvents();
+        }, 15 * 60 * 1000);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
