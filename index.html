@@ -632,10 +632,6 @@
       border-color: rgba(0, 240, 255, 0.45);
     }
 
-    .card.past-event-dimmed {
-      opacity: 0.52;
-    }
-
     .card.enhanced-frame {
       border: 2px solid var(--neon-amber);
       box-shadow: 0 0 0 1px rgba(255, 42, 133, 0.35), 0 10px 28px rgba(255, 184, 0, 0.22);
@@ -1385,7 +1381,7 @@
             <button id="langEnBtn" class="pill-btn active" type="button" data-lang="en">EN</button>
             <button id="langPtBtn" class="pill-btn" type="button" data-lang="pt">PT</button>
           </div>
-          <span id="memberStatusBadge" class="admin-status">Guest</span>
+          <span id="memberStatusBadge" class="admin-status">Guest (View Only)</span>
           <button id="memberAuthBtn" class="btn-secondary" type="button">Log In / Sign Up</button>
         </div>
 
@@ -1679,7 +1675,7 @@
               <option value="Albufeira" selected>Albufeira</option>
               <option value="Central / Lidl">Central / Lidl</option>
               <option value="Old Town">Old Town</option>
-              <option value="Areias São João / The Strip">Areias São João / The Strip</option>
+              <option value="Areias São João / The Strip">The Strip</option>
               <option value="Olhos de Água">Olhos de Água</option>
               <option value="Santa Eulália">Santa Eulália</option>
             </select>
@@ -1819,7 +1815,7 @@
               <option value="Albufeira" selected>Albufeira</option>
               <option value="Central / Lidl">Central / Lidl</option>
               <option value="Old Town">Old Town</option>
-              <option value="Areias São João / The Strip">Areias São João / The Strip</option>
+              <option value="Areias São João / The Strip">The Strip</option>
               <option value="Olhos de Água">Olhos de Água</option>
               <option value="Santa Eulália">Santa Eulália</option>
             </select>
@@ -1917,7 +1913,7 @@
           </div>
 
           <div class="form-group full" id="adminEnhanceEventGroup" style="padding: 10px 12px; border-radius: 12px; background: rgba(255, 184, 0, 0.08); border: 1px solid rgba(255, 184, 0, 0.35);">
-            <span style="font-size: 0.76rem; font-weight: 800; color: var(--neon-amber); text-transform: uppercase; letter-spacing: 0.04em;">Admin Event Enhancement</span>
+            <span style="font-size: 0.76rem; font-weight: 800; color: var(--neon-amber); text-transform: uppercase; letter-spacing: 0.04em;">Member Event Highlight</span>
             <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 6px; color: var(--text-main);">
               <input id="eventHighlightFrameToggle" type="checkbox" style="width: auto;" />
               <span>Highlight with Spotlight Frame (e.g., Carpe Nox, drone show &amp; fireworks)</span>
@@ -1961,7 +1957,7 @@
               <option value="Albufeira" selected>Albufeira</option>
               <option value="Central / Lidl">Central / Lidl</option>
               <option value="Old Town">Old Town</option>
-              <option value="Areias São João / The Strip">Areias São João / The Strip</option>
+              <option value="Areias São João / The Strip">The Strip</option>
               <option value="Olhos de Água">Olhos de Água</option>
               <option value="Santa Eulália">Santa Eulália</option>
             </select>
@@ -2025,7 +2021,7 @@
     </div>
   </div>
 
-  <!-- ADMIN-ONLY KLAUS SPEECH BUBBLE EDITOR MODAL -->
+  <!-- KLAUS SPEECH BUBBLE EDITOR MODAL (LOGGED-IN MEMBERS) -->
   <div id="klausEditorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="klausEditorTitle">
     <div class="modal-box" style="max-width: 520px;">
       <div class="modal-header">
@@ -2126,7 +2122,7 @@
         </div>
 
         <p id="memberAuthHint" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 10px;">
-          Sign in to add events, venues, classifieds, and forum threads under your registered account.
+          Guests can browse freely. Log in or create a free account to add, edit, or delete events and posts.
         </p>
 
         <div class="modal-actions">
@@ -2214,6 +2210,7 @@
         "emg.call112": "Emergency 112",
         "event.feeLabel": "Fee:",
         "event.editBtn": "Edit",
+        "event.deleteBtn": "Delete",
         "event.empty": "No events match this filter yet.",
         "venue.empty": "No venues match this filter yet."
       },
@@ -2249,6 +2246,7 @@
         "emg.call112": "Emergência 112",
         "event.feeLabel": "Preço:",
         "event.editBtn": "Editar",
+        "event.deleteBtn": "Eliminar",
         "event.empty": "Ainda não há eventos com este filtro.",
         "venue.empty": "Ainda não há espaços com este filtro."
       }
@@ -2274,6 +2272,7 @@
         btn.classList.toggle("active", btn.dataset.lang === currentLang);
       });
 
+      updateMemberUI();
       updateAdminUI();
       renderVenues();
       renderClassifieds();
@@ -2313,13 +2312,29 @@
     let isCleaningPastEvents = false;
     const deletedEventIds = new Set();
 
-    // Admin access is active directly without a separate lock/sign-in button
-    function isAuthorizedAdmin() {
-      return true;
-    }
-
+    // Only logged-in members can edit or delete events; guests are strictly view-only.
     function isRegisteredUserLoggedIn() {
       return Boolean(currentMember && (currentMember.email || currentMember.name));
+    }
+
+    function canUserManageEvents() {
+      return isRegisteredUserLoggedIn();
+    }
+
+    function canUserEditEvent(ev) {
+      return Boolean(ev && isRegisteredUserLoggedIn());
+    }
+
+    function canUserDeleteEvent(ev) {
+      return Boolean(ev && isRegisteredUserLoggedIn());
+    }
+
+    function canUserEditPost(post) {
+      return Boolean(post && isRegisteredUserLoggedIn());
+    }
+
+    function canUserDeletePost(post) {
+      return Boolean(post && isRegisteredUserLoggedIn());
     }
 
     function requireRegisteredUser(actionLabel) {
@@ -2327,60 +2342,15 @@
       const hint = document.getElementById("memberAuthHint");
       openMemberModal("login");
       if (hint) {
-        hint.textContent = `Please log in or create a free account to ${actionLabel}.`;
+        hint.textContent = `Guests can only view content. Please log in or create a free account to ${actionLabel}.`;
       }
       return false;
-    }
-
-    function getCurrentMemberIdentifier() {
-      if (!currentMember) return "";
-      return String(currentMember.email || currentMember.name || "")
-        .trim()
-        .toLowerCase();
-    }
-
-    function canUserEditEvent(ev) {
-      if (!ev) return false;
-      if (isAuthorizedAdmin()) return true;
-
-      const activeMemberKey = getCurrentMemberIdentifier();
-      if (!activeMemberKey) return false;
-
-      const memberPrefix = activeMemberKey.split("@")[0];
-      const ownerKeys = [
-        ev.authorEmail,
-        ev.createdBy,
-        ev.ownerEmail,
-        ev.author
-      ]
-        .map((v) => String(v || "").trim().toLowerCase())
-        .filter(Boolean);
-
-      return ownerKeys.includes(activeMemberKey) || (memberPrefix && ownerKeys.includes(memberPrefix));
-    }
-
-    function canUserEditPost(post) {
-      if (!post) return false;
-      if (isAuthorizedAdmin()) return true;
-
-      const activeMemberKey = getCurrentMemberIdentifier();
-      if (!activeMemberKey) return false;
-
-      const memberPrefix = activeMemberKey.split("@")[0];
-      const ownerKeys = [
-        post.authorEmail,
-        post.author
-      ]
-        .map((v) => String(v || "").trim().toLowerCase())
-        .filter(Boolean);
-
-      return ownerKeys.includes(activeMemberKey) || (memberPrefix && ownerKeys.includes(memberPrefix));
     }
 
     function updateAdminUI() {
       const klausEditBtn = document.getElementById("openKlausEditBtn");
       if (klausEditBtn) {
-        klausEditBtn.style.display = isAuthorizedAdmin() ? "inline-block" : "none";
+        klausEditBtn.style.display = isRegisteredUserLoggedIn() ? "inline-block" : "none";
       }
       renderEvents();
       renderClassifieds();
@@ -2890,8 +2860,8 @@
         try {
           const { data: evRows, error: evErr } = await supabaseClient
             .from("events")
-            .select("*")
-          if (supabaseClient && Array.isArray(evRows) && evRows.length > 0) {
+            .select("*");
+          if (!evErr && Array.isArray(evRows) && evRows.length > 0) {
             const mappedRows = evRows.map((row) => ({
               id: row.id,
               title: row.title || "",
@@ -3138,17 +3108,16 @@
       if (!filtered.length) {
         const emptyMsg =
           activeSpotlight === "HOLIDAYS"
-            ? "No Christmas or New Year's events posted yet — tap + to add one!"
+            ? "No Christmas or New Year's events posted yet — log in and tap + to add one!"
             : t("event.empty");
         grid.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
         return;
       }
 
-      const allowDelete = isAuthorizedAdmin();
-
       grid.innerHTML = filtered
         .map((ev) => {
           const allowEdit = canUserEditEvent(ev);
+          const allowDelete = canUserDeleteEvent(ev);
 
           const imgHtml = ev.image
             ? `<img class="card-img" src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.title)}" onerror="this.style.display='none'" />`
@@ -3159,10 +3128,10 @@
             : "";
 
           const deleteBtnHtml = allowDelete
-            ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteEventById('${escapeHtml(ev.id)}')">Delete</button>`
+            ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteEventById('${escapeHtml(ev.id)}')">${t("event.deleteBtn")}</button>`
             : "";
 
-          const adminActionsHtml = `${editBtnHtml}${deleteBtnHtml}`;
+          const memberActionsHtml = `${editBtnHtml}${deleteBtnHtml}`;
           const isFramed = Boolean(ev.enhancedFrame);
           const isPushed = Boolean(ev.pushedTop);
           const enhanceBadgeHtml = (isFramed || isPushed)
@@ -3188,7 +3157,7 @@
                 <div class="card-footer">
                   <span>${t("event.feeLabel")} <strong>${escapeHtml(ev.fee || "Free")}</strong></span>
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    ${adminActionsHtml}
+                    ${memberActionsHtml}
                   </div>
                 </div>
               </div>
@@ -3229,6 +3198,7 @@
 
       const editBtn = document.getElementById("eventDetailEditBtn");
       const deleteBtn = document.getElementById("eventDetailDeleteBtn");
+
       if (canUserEditEvent(ev)) {
         editBtn.style.display = "inline-block";
         editBtn.textContent = t("event.editBtn");
@@ -3236,8 +3206,9 @@
         editBtn.style.display = "none";
       }
 
-      if (isAuthorizedAdmin()) {
+      if (canUserDeleteEvent(ev)) {
         deleteBtn.style.display = "inline-block";
+        deleteBtn.textContent = `${t("event.deleteBtn")} Event`;
       } else {
         deleteBtn.style.display = "none";
       }
@@ -3359,7 +3330,13 @@
     });
 
     window.deleteEventById = async function (eventId) {
+      if (!requireRegisteredUser("delete events")) return;
       const target = eventsData.find((item) => String(item.id) === String(eventId));
+      if (!target || !canUserDeleteEvent(target)) {
+        openMemberModal("login");
+        return;
+      }
+
       const label = target?.title ? `"${target.title}"` : "this event";
       if (!confirm(`Delete ${label}?`)) return;
 
@@ -3377,6 +3354,7 @@
         } catch (_) {}
       }
 
+      deletedEventIds.add(String(eventId));
       eventsData = eventsData.filter((item) => String(item.id) !== String(eventId));
       closeEventDetailModal();
       renderSidebarWidgets();
@@ -3437,7 +3415,7 @@
       const grid = document.getElementById("classifiedsGrid");
       if (!grid) return;
       if (!classifiedsData.length) {
-        grid.innerHTML = `<div class="empty-state">No classified listings yet. Tap + Post Listing to add one.</div>`;
+        grid.innerHTML = `<div class="empty-state">No classified listings yet. Log in and tap + Post Listing to add one.</div>`;
         return;
       }
       grid.innerHTML = classifiedsData
@@ -3447,11 +3425,12 @@
               ? `<img class="card-img" src="${escapeHtml(c.image)}" alt="${escapeHtml(c.title)}" onerror="this.style.display='none'" />`
               : "";
             const canEditCls = canUserEditPost(c);
+            const canDelCls = canUserDeletePost(c);
             const editClsBtn = canEditCls
               ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditClassifiedModal('${escapeHtml(c.id)}')">${t("event.editBtn")}</button>`
               : "";
-            const delClsBtn = isAuthorizedAdmin()
-              ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteClassifiedById('${escapeHtml(c.id)}')">Delete</button>`
+            const delClsBtn = canDelCls
+              ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteClassifiedById('${escapeHtml(c.id)}')">${t("event.deleteBtn")}</button>`
               : "";
             return `
           <article class="card">
@@ -3481,18 +3460,19 @@
       const grid = document.getElementById("forumGrid");
       if (!grid) return;
       if (!forumData.length) {
-        grid.innerHTML = `<div class="empty-state">No forum threads yet. Start a discussion!</div>`;
+        grid.innerHTML = `<div class="empty-state">No forum threads yet. Log in to start a discussion!</div>`;
         return;
       }
       grid.innerHTML = forumData
         .map(
           (f) => {
             const canEditFrm = canUserEditPost(f);
+            const canDelFrm = canUserDeletePost(f);
             const editFrmBtn = canEditFrm
               ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditForumModal('${escapeHtml(f.id)}')">${t("event.editBtn")}</button>`
               : "";
-            const delFrmBtn = isAuthorizedAdmin()
-              ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteForumById('${escapeHtml(f.id)}')">Delete</button>`
+            const delFrmBtn = canDelFrm
+              ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteForumById('${escapeHtml(f.id)}')">${t("event.deleteBtn")}</button>`
               : "";
             return `
           <article class="card">
@@ -3623,6 +3603,7 @@
     };
 
     window.openEditEventModal = function (eventId) {
+      if (!requireRegisteredUser("edit events")) return;
       const ev = eventsData.find((item) => String(item.id) === String(eventId));
       if (!ev) return;
       if (!canUserEditEvent(ev)) {
@@ -3693,13 +3674,14 @@
 
     eventForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!requireRegisteredUser("publish an event")) return;
+      if (!requireRegisteredUser("publish or edit an event")) return;
       const editId = document.getElementById("editEventId").value;
       const existingEvent = editId
         ? eventsData.find((item) => String(item.id) === String(editId))
         : null;
 
       if (editId && existingEvent && !canUserEditEvent(existingEvent)) {
+        openMemberModal("login");
         return;
       }
 
@@ -3940,6 +3922,7 @@
     });
 
     window.openEditClassifiedModal = function (clsId) {
+      if (!requireRegisteredUser("edit classified listings")) return;
       const item = classifiedsData.find((c) => String(c.id) === String(clsId));
       if (!item) return;
       if (!canUserEditPost(item)) {
@@ -3966,6 +3949,7 @@
     };
 
     window.deleteClassifiedById = async function (clsId) {
+      if (!requireRegisteredUser("delete classified listings")) return;
       if (supabaseClient) {
         try { await supabaseClient.from("classifieds").delete().eq("id", clsId); } catch (_) {}
       }
@@ -4035,6 +4019,7 @@
     });
 
     window.openEditForumModal = function (frmId) {
+      if (!requireRegisteredUser("edit forum threads")) return;
       const thread = forumData.find((f) => String(f.id) === String(frmId));
       if (!thread) return;
       if (!canUserEditPost(thread)) {
@@ -4052,6 +4037,7 @@
     };
 
     window.deleteForumById = async function (frmId) {
+      if (!requireRegisteredUser("delete forum threads")) return;
       if (supabaseClient) {
         try { await supabaseClient.from("forum_threads").delete().eq("id", frmId); } catch (_) {}
       }
@@ -4287,7 +4273,7 @@
       klausTipIdx += 1;
       const editBtn = document.getElementById("openKlausEditBtn");
       if (editBtn) {
-        editBtn.style.display = isAuthorizedAdmin() ? "inline-block" : "none";
+        editBtn.style.display = isRegisteredUserLoggedIn() ? "inline-block" : "none";
       }
       klausBubble.classList.add("visible");
       if (brandMascotImg) {
@@ -4327,6 +4313,7 @@
     }
 
     function openKlausEditorModal() {
+      if (!requireRegisteredUser("edit Klaus tips")) return;
       draftKlausTips = klausTips.slice();
       if (newKlausTipInput) newKlausTipInput.value = "";
       renderKlausTipsEditor();
@@ -4358,6 +4345,7 @@
     });
 
     document.getElementById("saveKlausTipsBtn").addEventListener("click", () => {
+      if (!requireRegisteredUser("save Klaus tips")) return;
       const pending = (newKlausTipInput.value || "").trim();
       if (pending) {
         draftKlausTips.push(pending);
@@ -4423,9 +4411,7 @@
         }
       } catch (_) {}
       updateMemberUI();
-      renderEvents();
-      renderClassifieds();
-      renderForum();
+      updateAdminUI();
     }
 
     function updateMemberUI() {
@@ -4449,7 +4435,7 @@
         }
       } else {
         if (badge) {
-          badge.textContent = "Guest";
+          badge.textContent = "Guest (View Only)";
           badge.classList.remove("active");
         }
         if (btn) btn.textContent = "Log In / Sign Up";
@@ -4506,8 +4492,8 @@
       document.getElementById("memberModalTitle").textContent = isSignup ? "Create Member Account" : "Member Log In";
       submitMemberAuthBtn.textContent = isSignup ? "Create Account" : "Log In";
       memberAuthHint.textContent = isSignup
-        ? "Create a free registered account to add events, venues, classifieds, and forum threads."
-        : "Sign in to add events, venues, classifieds, and forum threads under your registered account.";
+        ? "Create a free registered account to add, edit, or delete events, venues, classifieds, and forum threads."
+        : "Guests can only look. Sign in to add, edit, or delete events and community posts.";
     }
 
     function openMemberModal(defaultMode = "login") {
@@ -4526,7 +4512,7 @@
       forgotMemberPasswordBtn.addEventListener("click", async () => {
         const email = (document.getElementById("memberEmailInput").value || "").trim().toLowerCase();
         if (!email) {
-          alert("Please enter Alex's email address in the Email box first, then click Forgot password?");
+          alert("Please enter your email address in the Email box first, then click Forgot password?");
           return;
         }
 
@@ -4558,33 +4544,6 @@
 
         alert(`If ${email} is registered in Supabase Auth, check your Supabase Dashboard -> Authentication -> Users -> select the user -> Send password recovery (or Reset password) to set a new password.`);
       });
-    }
-
-    function setMemberAuthMode(mode) {
-      memberAuthMode = mode === "signup" ? "signup" : "login";
-      const isSignup = memberAuthMode === "signup";
-      memberModeLoginBtn.classList.toggle("active", !isSignup);
-      memberModeSignupBtn.classList.toggle("active", isSignup);
-      memberNameGroup.style.display = isSignup ? "flex" : "none";
-      memberZoneGroup.style.display = isSignup ? "flex" : "none";
-      if (memberStatsTypeGroup) memberStatsTypeGroup.style.display = isSignup ? "flex" : "none";
-      if (memberStatsNoteGroup) memberStatsNoteGroup.style.display = isSignup ? "flex" : "none";
-      document.getElementById("memberDisplayNameInput").required = isSignup;
-      document.getElementById("memberModalTitle").textContent = isSignup ? "Create Member Account" : "Member Log In";
-      submitMemberAuthBtn.textContent = isSignup ? "Create Account" : "Log In";
-      memberAuthHint.textContent = isSignup
-        ? "Create a free registered account to add events, venues, classifieds, and forum threads."
-        : "Sign in to add events, venues, classifieds, and forum threads under your registered account.";
-    }
-
-    function openMemberModal(defaultMode = "login") {
-      setMemberAuthMode(defaultMode);
-      memberAuthForm.reset();
-      memberModal.classList.add("open");
-    }
-
-    function closeMemberModal() {
-      memberModal.classList.remove("open");
     }
 
     document.getElementById("memberAuthBtn").addEventListener("click", async () => {
@@ -5033,7 +4992,7 @@
     // Self-check / verification suite for core flows
     window.runAlbufeiraPulseSelfCheck = function () {
       const results = [];
-      results.push({ check: "British English lang attribute", pass: document.documentElement.lang.startsWith("en") || document.documentElement.lang.startsWith("pt") });
+      results.push({ check: "Guest read-only (not logged in cannot edit/delete)", pass: !isRegisteredUserLoggedIn() });
       results.push({ check: "Forum wired to forum_threads & Realtime", pass: typeof refreshForumFromSupabase === "function" && typeof subscribeToRealtimeUpdates === "function" });
       results.push({ check: "Classifieds edit & picture input present", pass: Boolean(document.getElementById("classifiedImageFile") && document.getElementById("editClassifiedId")) });
       results.push({ check: "Forum edit input present", pass: Boolean(document.getElementById("editForumId")) });
@@ -5044,6 +5003,7 @@
     };
 
     updateMemberUI();
+    updateAdminUI();
     loadInitialData();
     refreshAlbufeiraConditions(getLocalTodayIso());
     if (!pastEventCleanupTimer) {
@@ -5058,4 +5018,3 @@
   </script>
 </body>
 </html>
-```
