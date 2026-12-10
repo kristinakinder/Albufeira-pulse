@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Albufeira Pulse — Local Guide, Events & Emergency Directory</title>
+  <title>Albufeira Pulse — Local Guide, Events &amp; Emergency Directory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -113,15 +113,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 76px;
-      height: 76px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       flex-shrink: 0;
     }
 
     .brand-mascot {
-      width: 76px;
-      height: 76px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       object-fit: cover;
       flex-shrink: 0;
@@ -154,7 +154,7 @@
 
     .klaus-speech-bubble {
       position: fixed;
-      top: 90px;
+      top: 86px;
       left: 16px;
       z-index: 2300;
       max-width: min(310px, calc(100vw - 32px));
@@ -226,7 +226,7 @@
     }
 
     .brand-title {
-      font-size: 1.32rem;
+      font-size: 1.36rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text-main);
@@ -307,14 +307,14 @@
       }
       .mascot-stage,
       .brand-mascot {
-        width: 64px;
-        height: 64px;
+        width: 58px;
+        height: 58px;
       }
       .brand-title {
-        font-size: 1.12rem;
+        font-size: 1.15rem;
       }
       .klaus-speech-bubble {
-        top: 118px;
+        top: 114px;
         left: 12px;
       }
       .header-right {
@@ -410,20 +410,6 @@
       cursor: pointer;
       text-decoration: underline;
       text-underline-offset: 2px;
-    }
-
-    .qr-center-mascot {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #090b16;
-      padding: 1px;
-      pointer-events: none;
     }
 
     main {
@@ -738,20 +724,19 @@
     }
 
     #homeMap {
-      height: 245px;
-      min-height: 250px;
+      height: 255px;
+      min-height: 255px;
       margin-bottom: 18px;
     }
 
     #albufeiraMap {
       height: 340px;
-      min-height: 280px;
+      min-height: 300px;
       margin-bottom: 20px;
     }
 
     #venueDetailMap {
       height: 240px;
-      min-height: 220px;
       margin: 12px 0;
     }
 
@@ -966,50 +951,6 @@
       padding: 0 18px;
     }
 
-    .impressum-box {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 20px 22px;
-      color: var(--text-muted);
-      font-size: 0.84rem;
-      line-height: 1.6;
-    }
-
-    .impressum-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .impressum-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .impressum-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin-top: 10px;
-    }
-
-    .impressum-sub {
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--neon-cyan);
-      margin-bottom: 4px;
-    }
-
     .empty-state {
       text-align: center;
       padding: 36px 20px;
@@ -1061,7 +1002,7 @@
       }
     }
 
-    /* GoKunming-inspired Events Workspace + Right Vertical Sidebar (Mobile-First) */
+    /* Events Workspace + Right Vertical Sidebar (Mobile-First) */
     .events-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 310px;
@@ -1284,7 +1225,7 @@
       gap: 10px;
     }
   </style>
-  <meta name="description" content="Albufeira Pulse — independent community guide, live events calendar, venue map, classifieds, forum, useful links, and emergency contacts for Albufeira in the Algarve, Portugal." />
+  <meta name="description" content="Albufeira Pulse — independent community guide, live events calendar, venue map, classifieds, forum, useful links, and emergency directory for Albufeira in the Algarve, Portugal." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://kristinakinder.github.io/Albufeira-pulse/" />
   <meta property="og:type" content="website" />
@@ -1328,7 +1269,6 @@
               title="Albufeira Pulse Home"
             />
           </div>
-
           <span class="brand-title">Albufeira Pulse</span>
         </div>
       </div>
@@ -1349,7 +1289,7 @@
 
         <nav class="nav-tabs" aria-label="Primary Sections">
           <button class="nav-btn active" data-tab="events" data-i18n="nav.events">Events</button>
-          <button class="nav-btn" data-tab="venues" data-i18n="nav.venues">Venues & Map</button>
+          <button class="nav-btn" data-tab="venues" data-i18n="nav.venues">Venues &amp; Map</button>
           <button class="nav-btn" data-tab="classifieds" data-i18n="nav.classifieds">Classifieds</button>
           <button class="nav-btn" data-tab="forum" data-i18n="nav.forum">Forum</button>
           <button class="nav-btn" data-tab="links" data-i18n="nav.links">Useful Links</button>
@@ -1374,10 +1314,10 @@
         <div class="filter-pills scrollable-pills" id="eventCategoryFilters">
           <button class="pill-btn active" data-category="ALL" data-i18n="cat.all">All</button>
           <button class="pill-btn" data-category="MARKETS" data-i18n="cat.markets">Markets</button>
-          <button class="pill-btn" data-category="MUSIC & NIGHTLIFE" data-i18n="cat.music">Music & Nightlife</button>
-          <button class="pill-btn" data-category="ARTS & CULTURE" data-i18n="cat.arts">Arts & Culture</button>
-          <button class="pill-btn" data-category="FAMILY & FESTIVALS" data-i18n="cat.family">Family & Festivals</button>
-          <button class="pill-btn" data-category="SPORTS & OUTDOORS" data-i18n="cat.sports">Sports & Outdoors</button>
+          <button class="pill-btn" data-category="MUSIC & NIGHTLIFE" data-i18n="cat.music">Music &amp; Nightlife</button>
+          <button class="pill-btn" data-category="ARTS & CULTURE" data-i18n="cat.arts">Arts &amp; Culture</button>
+          <button class="pill-btn" data-category="FAMILY & FESTIVALS" data-i18n="cat.family">Family &amp; Festivals</button>
+          <button class="pill-btn" data-category="SPORTS & OUTDOORS" data-i18n="cat.sports">Sports &amp; Outdoors</button>
         </div>
       </div>
 
@@ -1419,33 +1359,33 @@
         </div>
       </div>
 
+      <div id="homeMap" aria-label="Albufeira Events Map"></div>
+
       <div class="mobile-cal-drawer-bar">
-        <span id="mobileCalSummaryLabel" style="font-size: 0.82rem; font-weight: 700; color: var(--neon-cyan);">📅 Events Calendar</span>
-        <button id="toggleMobileCalendarBtn" class="btn-secondary" type="button" aria-expanded="false">Show Calendar</button>
+        <span id="mobileCalSummaryLabel" style="font-size:0.8rem; font-weight:700; color:var(--neon-cyan);">📅 Calendar</span>
+        <button id="toggleMobileCalendarBtn" class="btn-secondary" type="button" aria-expanded="true">Hide Calendar</button>
+      </div>
+
+      <div id="calSelectedDateBanner" class="cal-selected-banner" style="display:none;">
+        <span id="calSelectedDateText" style="font-weight:700; color:var(--neon-cyan);"></span>
+        <button id="clearSelectedCalendarDateBtn" class="btn-secondary" type="button">Show All Dates</button>
       </div>
 
       <div class="events-layout">
         <div class="events-main-col">
-          <div id="homeMap" aria-label="Albufeira Events Map"></div>
-
-          <div id="calSelectedDateBanner" class="cal-selected-banner" style="display: none;">
-            <span id="calSelectedDateText" style="font-weight: 700; color: var(--text-main);"></span>
-            <button id="clearSelectedCalendarDateBtn" class="btn-secondary" type="button">All Dates</button>
-          </div>
-
           <div id="eventsGrid" class="grid-cards"></div>
         </div>
 
-        <aside id="eventsRightSidebar" class="events-sidebar mobile-collapsed" aria-label="Events Calendar & Highlights">
+        <aside id="eventsRightSidebar" class="events-sidebar" aria-label="Events Calendar & Highlights">
           <div class="sidebar-card">
             <div class="sidebar-card-title">
               <span>Events Calendar</span>
-              <button id="calJumpTodayBtn" class="btn-secondary" type="button">Today</button>
+              <button id="calJumpTodayBtn" class="cal-nav-btn" type="button">Today</button>
             </div>
             <div class="cal-month-nav">
-              <button id="calPrevMonthBtn" class="cal-nav-btn" type="button" aria-label="Previous Month">‹</button>
+              <button id="calPrevMonthBtn" class="cal-nav-btn" type="button" aria-label="Previous month">‹</button>
               <span id="calMonthTitle" class="cal-month-label"></span>
-              <button id="calNextMonthBtn" class="cal-nav-btn" type="button" aria-label="Next Month">›</button>
+              <button id="calNextMonthBtn" class="cal-nav-btn" type="button" aria-label="Next month">›</button>
             </div>
             <div class="cal-dow-grid">
               <div class="cal-dow-cell">Mon</div>
@@ -1456,7 +1396,7 @@
               <div class="cal-dow-cell">Sat</div>
               <div class="cal-dow-cell">Sun</div>
             </div>
-            <div id="sidebarCalendarGrid" class="cal-days-grid" style="margin-top: 4px;"></div>
+            <div id="sidebarCalendarGrid" class="cal-days-grid" style="margin-top:4px;"></div>
           </div>
 
           <div class="sidebar-card">
@@ -1468,8 +1408,8 @@
 
           <div class="sidebar-card">
             <div class="sidebar-card-title">
-              <span>Forum Buzz</span>
-              <button id="sidebarGoForumBtn" class="btn-secondary" type="button">Open</button>
+              <span>Neighbourhood Forum</span>
+              <button id="sidebarGoForumBtn" class="cal-nav-btn" type="button">Open</button>
             </div>
             <div id="sidebarForumList" class="sidebar-mini-list"></div>
           </div>
@@ -1482,12 +1422,12 @@
       <div class="toolbar">
         <div class="filter-pills scrollable-pills" id="venueZoneFilters">
           <button class="pill-btn active" data-zone="ALL" data-i18n="zone.all">All Zones</button>
-          <button class="pill-btn" data-zone="Albufeira">Albufeira</button>
           <button class="pill-btn" data-zone="Old Town">Old Town</button>
           <button class="pill-btn" data-zone="Areias São João / The Strip">The Strip</button>
           <button class="pill-btn" data-zone="Santa Eulália">Santa Eulália</button>
           <button class="pill-btn" data-zone="Olhos de Água">Olhos de Água</button>
           <button class="pill-btn" data-zone="Central / Lidl">Central / Lidl</button>
+          <button class="pill-btn" data-zone="Albufeira">Albufeira</button>
         </div>
       </div>
 
@@ -1501,7 +1441,7 @@
         <span id="venuesMapStatus" class="map-day-summary"></span>
       </div>
 
-      <div id="albufeiraMap" aria-label="Albufeira Venues Interactive Map"></div>
+      <div id="albufeiraMap" aria-label="Albufeira Venues Map"></div>
       <div id="venuesGrid" class="grid-cards"></div>
     </section>
 
@@ -1545,31 +1485,28 @@
     <section id="section-emergency" class="section-view">
       <div class="emergency-banner">
         <div>
+          <span class="vice-sticker sticker-pink" style="margin-bottom: 6px;">Portugal &amp; Albufeira</span>
           <h2 style="font-size: 1.3rem;" data-i18n="emg.title">Albufeira &amp; Portugal Emergency Directory</h2>
-          <p style="font-size: 0.86rem; color: var(--text-muted);">Tap any phone number below to call directly.</p>
         </div>
-        <a class="btn-primary" href="tel:112" data-i18n="emg.call112">Emergency 112</a>
+        <a class="btn-primary" href="tel:112" style="text-decoration:none;" data-i18n="emg.call112">Emergency 112</a>
       </div>
       <div id="emergencyGrid" class="emergency-grid"></div>
     </section>
 
     <!-- IMPRESSUM & LEGAL SECTION -->
     <section id="section-impressum" class="section-view">
-      <div class="impressum-box">
-        <div class="impressum-header">
-          <span class="impressum-title">Impressum &amp; Legal Notice — Albufeira Pulse</span>
-          <button class="btn-secondary" type="button" onclick="switchToTab('events')">← Back to Events</button>
-        </div>
-        <div class="impressum-grid">
-          <div>
-            <div class="impressum-sub">Project &amp; Contact</div>
-            <p>Albufeira Pulse is an independent community event guide, local directory, and neighbourhood board for Albufeira in the Algarve, Portugal.</p>
-            <p style="margin-top: 6px;">Contact: <a href="mailto:support@albufeira-pulse.com" style="color: var(--neon-cyan);">support@albufeira-pulse.com</a></p>
+      <div class="card">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="vice-sticker sticker-cyan">Legal &amp; Notice</span>
           </div>
-          <div>
-            <div class="impressum-sub">Listings, Maps &amp; Data</div>
-            <p>Event times, fees, and venue availability are community-maintained and subject to change by organisers. Map tiles &copy; OpenStreetMap contributors; weather &amp; marine figures via Open-Meteo.</p>
-          </div>
+          <h2 class="card-title" style="font-size: 1.35rem;">Impressum &amp; Legal Information</h2>
+          <p class="card-desc">
+            Albufeira Pulse is an independent community events calendar, venue map, and local directory for Albufeira in the Algarve, Portugal. Event details, times, and availability may change without notice—please confirm directly with organisers or venues before travelling.
+          </p>
+          <p class="card-desc">
+            Contact: <a href="mailto:support@albufeira-pulse.com" style="color:var(--neon-cyan);">support@albufeira-pulse.com</a>
+          </p>
         </div>
       </div>
     </section>
@@ -1655,7 +1592,7 @@
       </div>
 
       <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px;">
-        <button id="eventDetailVenueBtn" class="venue-link-btn" type="button" title="Open Venue Card & Map">
+        <button id="eventDetailVenueBtn" class="venue-link-btn" type="button" title="Open Venue Card &amp; Map">
           <span id="eventDetailVenueText"></span>
           <span style="font-size:0.76rem; opacity:0.85;">• View Venue &amp; Map →</span>
         </button>
@@ -1820,10 +1757,10 @@
             <label for="eventCategory">Category *</label>
             <select id="eventCategory" name="category" required>
               <option value="MARKETS" selected>MARKETS</option>
-              <option value="MUSIC & NIGHTLIFE">MUSIC & NIGHTLIFE</option>
-              <option value="ARTS & CULTURE">ARTS & CULTURE</option>
-              <option value="FAMILY & FESTIVALS">FAMILY & FESTIVALS</option>
-              <option value="SPORTS & OUTDOORS">SPORTS & OUTDOORS</option>
+              <option value="MUSIC & NIGHTLIFE">MUSIC &amp; NIGHTLIFE</option>
+              <option value="ARTS & CULTURE">ARTS &amp; CULTURE</option>
+              <option value="FAMILY & FESTIVALS">FAMILY &amp; FESTIVALS</option>
+              <option value="SPORTS & OUTDOORS">SPORTS &amp; OUTDOORS</option>
             </select>
           </div>
 
@@ -1998,7 +1935,7 @@
           <input id="adminPasscodeInput" type="password" required placeholder="Enter admin passcode" />
         </div>
         <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px;">
-          Only authenticated admins can edit or delete events.
+          Only authenticated admins can edit or delete any event; members can edit events they posted.
         </p>
         <div class="modal-actions">
           <button id="cancelAdminBtn" class="btn-secondary" type="button">Cancel</button>
@@ -2164,9 +2101,36 @@
         : null;
 
     let currentAdmin = sessionStorage.getItem("albufeira_admin_user") || "";
+    let currentMember = null;
 
     function isAuthorizedAdmin() {
       return ALLOWED_ADMINS.includes((currentAdmin || "").trim().toLowerCase());
+    }
+
+    function getCurrentMemberIdentifier() {
+      if (!currentMember) return "";
+      return String(currentMember.email || currentMember.name || "")
+        .trim()
+        .toLowerCase();
+    }
+
+    function canUserEditEvent(ev) {
+      if (!ev) return false;
+      if (isAuthorizedAdmin()) return true;
+
+      const activeMemberKey = getCurrentMemberIdentifier();
+      if (!activeMemberKey) return false;
+
+      const ownerKeys = [
+        ev.authorEmail,
+        ev.createdBy,
+        ev.ownerEmail,
+        ev.author
+      ]
+        .map((v) => String(v || "").trim().toLowerCase())
+        .filter(Boolean);
+
+      return ownerKeys.includes(activeMemberKey);
     }
 
     function updateAdminUI() {
@@ -2295,7 +2259,8 @@
         fee: "Free",
         image: "",
         desc: "Albufeira Mercadinho Natal at Espaço Multiusos de Albufeira (21 & 22 November, 14:00–19:00), featuring artesanato (crafts), animação (entertainment), concertos (concerts), dança (dance), and much more.",
-        author: "Admin"
+        author: "Admin",
+        authorEmail: ""
       }
     ];
 
@@ -2325,6 +2290,7 @@
     let activeCalendarDate = "";
     let calViewYear = new Date().getFullYear();
     let calViewMonth = new Date().getMonth();
+
     let leafletMap = null;
     let mapMarkersLayer = null;
     let homeLeafletMap = null;
@@ -2513,10 +2479,13 @@
               fee: row.fee || "Free",
               image: row.image || "",
               desc: row.desc || "",
-              author: "Admin"
+              author: row.author || row.created_by || row.user_email || "",
+              authorEmail: row.authorEmail || row.user_email || row.created_by || ""
             }));
           }
+        } catch (_) {}
 
+        try {
           const { data: dirRows, error: dirErr } = await supabaseClient
             .from("directory")
             .select("*");
@@ -2602,9 +2571,7 @@
         }).addTo(homeLeafletMap);
         homeMarkersLayer = L.layerGroup().addTo(homeLeafletMap);
       }
-      setTimeout(() => {
-        if (homeLeafletMap) homeLeafletMap.invalidateSize();
-      }, 120);
+      homeLeafletMap.invalidateSize();
       homeMarkersLayer.clearLayers();
       const homePlaces = getMapVenuesForFilter("ALL", activeMapDate);
       homePlaces.forEach((v, idx) => addTurquoisePinkCircleMarker(homeMarkersLayer, v, idx));
@@ -2620,9 +2587,7 @@
         }).addTo(leafletMap);
         mapMarkersLayer = L.layerGroup().addTo(leafletMap);
       }
-      setTimeout(() => {
-        if (leafletMap) leafletMap.invalidateSize();
-      }, 120);
+      leafletMap.invalidateSize();
       mapMarkersLayer.clearLayers();
       const activePlaces = getMapVenuesForFilter(activeZone, activeMapDate);
       activePlaces.forEach((v, idx) => addTurquoisePinkCircleMarker(mapMarkersLayer, v, idx));
@@ -2697,24 +2662,30 @@
         return;
       }
 
-      const canEdit = isAuthorizedAdmin();
+      const allowDelete = isAuthorizedAdmin();
 
       grid.innerHTML = filtered
         .map((ev) => {
           const evDateKey = normalizeDateKey(ev.date);
           const isPast = evDateKey && evDateKey < todayIso;
+          const allowEdit = canUserEditEvent(ev);
 
           const imgHtml = ev.image
             ? `<img class="card-img" src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.title)}" onerror="this.style.display='none'" />`
             : "";
 
-          const adminActionsHtml = canEdit
-            ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditEventModal('${escapeHtml(ev.id)}')">${t("event.editBtn")}</button>
-               <button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteEventById('${escapeHtml(ev.id)}')">Delete</button>`
+          const editBtnHtml = allowEdit
+            ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditEventModal('${escapeHtml(ev.id)}')">${t("event.editBtn")}</button>`
             : "";
 
+          const deleteBtnHtml = allowDelete
+            ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteEventById('${escapeHtml(ev.id)}')">Delete</button>`
+            : "";
+
+          const adminActionsHtml = `${editBtnHtml}${deleteBtnHtml}`;
+
           return `
-            <article class="card event-card-clickable ${isPast ? "past-event-dimmed" : ""}" onclick="openEventDetailModal('${escapeHtml(ev.id)}')" title="Click to view full event & poster">
+            <article class="card event-card-clickable ${isPast ? "past-event-dimmed" : ""}" onclick="openEventDetailModal('${escapeHtml(ev.id)}')" title="Click to view full event &amp; poster">
               ${imgHtml}
               <div class="card-body">
                 <div class="card-meta">
@@ -2770,12 +2741,16 @@
 
       const editBtn = document.getElementById("eventDetailEditBtn");
       const deleteBtn = document.getElementById("eventDetailDeleteBtn");
-      if (isAuthorizedAdmin()) {
+      if (canUserEditEvent(ev)) {
         editBtn.style.display = "inline-block";
         editBtn.textContent = t("event.editBtn");
-        deleteBtn.style.display = "inline-block";
       } else {
         editBtn.style.display = "none";
+      }
+
+      if (isAuthorizedAdmin()) {
+        deleteBtn.style.display = "inline-block";
+      } else {
         deleteBtn.style.display = "none";
       }
 
@@ -2897,9 +2872,14 @@
 
     window.deleteEventById = async function (eventId) {
       if (!isAuthorizedAdmin()) {
+        alert("Only admins can delete events. Please sign in first.");
         openAdminModal();
         return;
       }
+
+      const target = eventsData.find((item) => String(item.id) === String(eventId));
+      const label = target?.title ? `"${target.title}"` : "this event";
+      if (!confirm(`Delete ${label}?`)) return;
 
       if (supabaseClient) {
         try {
@@ -2907,15 +2887,19 @@
             .from("events")
             .delete()
             .eq("id", eventId);
-          if (error) return;
+
+          if (error) {
+            alert("Could not delete event from Supabase: " + error.message);
+            return;
+          }
         } catch (_) {}
       }
 
       eventsData = eventsData.filter((item) => String(item.id) !== String(eventId));
       closeEventDetailModal();
+      renderSidebarWidgets();
       renderEvents();
       renderVenues();
-      renderSidebarWidgets();
       initHomeMap();
       initOrUpdateMap();
     };
@@ -2942,7 +2926,7 @@
                 .join(" ");
               const gmapsUrl = buildGoogleMapsUrl(v);
               return `
-                <article class="card venue-card-clickable" onclick="openVenueCardByIndex(${idx})" title="Click to view venue card, map & events">
+                <article class="card venue-card-clickable" onclick="openVenueCardByIndex(${idx})" title="Click to view venue card, map &amp; events">
                   <div class="card-body">
                     <div class="card-meta">
                       <span>${escapeHtml(v.zone || "Albufeira")}</span>
@@ -3079,6 +3063,7 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       if (file.size > 3 * 1024 * 1024) {
+        alert("Please select a JPG image under 3 MB.");
         eventImageFile.value = "";
         return;
       }
@@ -3115,6 +3100,10 @@
     window.openEditEventModal = function (eventId) {
       const ev = eventsData.find((item) => String(item.id) === String(eventId));
       if (!ev) return;
+      if (!canUserEditEvent(ev)) {
+        openMemberModal("login");
+        return;
+      }
       document.getElementById("eventModalTitle").textContent = "Edit Event";
       document.getElementById("submitEventBtn").textContent = "Save Changes";
       document.getElementById("editEventId").value = ev.id;
@@ -3151,6 +3140,14 @@
     eventForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const editId = document.getElementById("editEventId").value;
+      const existingEvent = editId
+        ? eventsData.find((item) => String(item.id) === String(editId))
+        : null;
+
+      if (editId && existingEvent && !canUserEditEvent(existingEvent)) {
+        return;
+      }
+
       const venueName = document.getElementById("eventVenue").value.trim();
       const zone = document.getElementById("eventZone").value;
       const matchedVenue = venuesData.find(
@@ -3158,6 +3155,13 @@
       );
       const lat = matchedVenue ? Number(matchedVenue.lat) : 37.0955;
       const lng = matchedVenue ? Number(matchedVenue.lng) : -8.2505;
+
+      const creatorLabel = existingEvent?.author
+        ? existingEvent.author
+        : (currentMember?.email || currentMember?.name || (isAuthorizedAdmin() ? currentAdmin : "Guest"));
+      const creatorEmail = existingEvent?.authorEmail
+        ? existingEvent.authorEmail
+        : (currentMember?.email || "");
 
       const payload = {
         title: document.getElementById("eventTitle").value.trim(),
@@ -3172,7 +3176,8 @@
         desc: document.getElementById("eventDesc").value.trim(),
         lat,
         lng,
-        author: "Admin"
+        author: creatorLabel,
+        authorEmail: creatorEmail
       };
 
       if (editId) {
@@ -3198,9 +3203,9 @@
 
       closeEventModal();
       syncMapDateInputs();
+      renderSidebarWidgets();
       renderEvents();
       renderVenues();
-      renderSidebarWidgets();
     });
 
     // Venue Modal & Form
@@ -3262,7 +3267,7 @@
     // Classifieds Modal & Form
     const classifiedModal = document.getElementById("classifiedModal");
     const classifiedForm = document.getElementById("classifiedForm");
-    document.getElementById("openAddClassifiedBtn")?.addEventListener("click", () => {
+    document.getElementById("openAddClassifiedBtn").addEventListener("click", () => {
       classifiedForm.reset();
       classifiedModal.classList.add("open");
     });
@@ -3282,12 +3287,13 @@
       });
       classifiedModal.classList.remove("open");
       renderClassifieds();
+      renderSidebarWidgets();
     });
 
     // Forum Modal & Form
     const forumModal = document.getElementById("forumModal");
     const forumForm = document.getElementById("forumForm");
-    document.getElementById("openAddThreadBtn")?.addEventListener("click", () => {
+    document.getElementById("openAddThreadBtn").addEventListener("click", () => {
       forumForm.reset();
       forumModal.classList.add("open");
     });
@@ -3343,6 +3349,8 @@
         sessionStorage.setItem("albufeira_admin_user", currentAdmin);
         adminModal.classList.remove("open");
         updateAdminUI();
+      } else {
+        alert("Incorrect admin passcode.");
       }
     });
 
@@ -3383,11 +3391,6 @@
         syncMapDateInputs();
         renderVenues();
       });
-    });
-
-    window.addEventListener("resize", () => {
-      if (homeLeafletMap) homeLeafletMap.invalidateSize();
-      if (leafletMap) leafletMap.invalidateSize();
     });
 
     function setMapDate(dateStr) {
@@ -3459,7 +3462,7 @@
       } catch (_) {}
     }
 
-    let currentMember = (() => {
+    currentMember = (() => {
       try {
         const raw = sessionStorage.getItem(ACTIVE_MEMBER_KEY) || localStorage.getItem(ACTIVE_MEMBER_KEY);
         return raw ? JSON.parse(raw) : null;
@@ -3480,6 +3483,7 @@
         }
       } catch (_) {}
       updateMemberUI();
+      renderEvents();
     }
 
     function updateMemberUI() {
@@ -3571,7 +3575,10 @@
       const displayName = document.getElementById("memberDisplayNameInput").value.trim();
       const zone = document.getElementById("memberZoneInput").value;
 
-      if (!email || password.length < 6) return;
+      if (!email || password.length < 6) {
+        alert("Please enter a valid email and a password of at least 6 characters.");
+        return;
+      }
 
       if (supabaseClient && supabaseClient.auth) {
         try {
@@ -3609,6 +3616,7 @@
       if (memberAuthMode === "signup") {
         const existing = accounts.find((u) => u.email === email);
         if (existing) {
+          alert("An account with this email already exists on this browser. Switching to Log In.");
           setMemberAuthMode("login");
           return;
         }
@@ -3627,8 +3635,216 @@
         if (matched) {
           setCurrentMember({ email: matched.email, name: matched.name, zone: matched.zone });
           closeMemberModal();
+        } else {
+          alert("No matching member account found. Try Create Account if you are new here.");
         }
       }
+    });
+
+    // Calendar & Sidebar Widgets
+    function formatMonthYearLabel(year, monthIdx) {
+      const dt = new Date(year, monthIdx, 1);
+      const locale = currentLang === "pt" ? "pt-PT" : "en-GB";
+      return dt.toLocaleDateString(locale, { month: "long", year: "numeric" });
+    }
+
+    function formatReadableDate(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const locale = currentLang === "pt" ? "pt-PT" : "en-GB";
+      return dt.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function getEventDatesSet() {
+      const set = new Set();
+      eventsData.forEach((ev) => {
+        const dk = normalizeDateKey(ev.date);
+        if (dk) set.add(dk);
+      });
+      return set;
+    }
+
+    function renderSidebarCalendar() {
+      const grid = document.getElementById("sidebarCalendarGrid");
+      const titleEl = document.getElementById("calMonthTitle");
+      if (!grid || !titleEl) return;
+
+      titleEl.textContent = formatMonthYearLabel(calViewYear, calViewMonth);
+      const eventDates = getEventDatesSet();
+      const todayIso = getLocalTodayIso();
+
+      const firstDayOfMonth = new Date(calViewYear, calViewMonth, 1);
+      const startDow = (firstDayOfMonth.getDay() + 6) % 7;
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
+
+      const cells = [];
+
+      for (let i = startDow - 1; i >= 0; i--) {
+        const dayNum = prevMonthDays - i;
+        cells.push(`<button type="button" class="cal-day-btn muted" disabled>${dayNum}</button>`);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mm = String(calViewMonth + 1).padStart(2, "0");
+        const dd = String(d).padStart(2, "0");
+        const iso = `${calViewYear}-${mm}-${dd}`;
+        const hasEvent = eventDates.has(iso);
+        const isToday = iso === todayIso;
+        const isSelected = activeCalendarDate === iso;
+
+        const classes = ["cal-day-btn"];
+        if (isToday) classes.push("today");
+        if (isSelected) classes.push("selected");
+
+        cells.push(
+          `<button type="button" class="${classes.join(" ")}" data-cal-date="${iso}" title="${iso}">
+            <span>${d}</span>
+            ${hasEvent ? '<span class="cal-event-dot"></span>' : ""}
+          </button>`
+        );
+      }
+
+      const remainder = cells.length % 7;
+      if (remainder !== 0) {
+        const needed = 7 - remainder;
+        for (let n = 1; n <= needed; n++) {
+          cells.push(`<button type="button" class="cal-day-btn muted" disabled>${n}</button>`);
+        }
+      }
+
+      grid.innerHTML = cells.join("");
+
+      grid.querySelectorAll(".cal-day-btn[data-cal-date]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const clickedIso = btn.getAttribute("data-cal-date") || "";
+          setCalendarFilterDate(activeCalendarDate === clickedIso ? "" : clickedIso);
+        });
+      });
+
+      updateSelectedDateBanner();
+    }
+
+    function updateSelectedDateBanner() {
+      const banner = document.getElementById("calSelectedDateBanner");
+      const textEl = document.getElementById("calSelectedDateText");
+      const mobileSummary = document.getElementById("mobileCalSummaryLabel");
+      if (!banner || !textEl) return;
+
+      if (activeCalendarDate) {
+        textEl.textContent = `Showing events for ${formatReadableDate(activeCalendarDate)}`;
+        banner.style.display = "flex";
+        if (mobileSummary) mobileSummary.textContent = `📅 ${formatReadableDate(activeCalendarDate)}`;
+      } else {
+        banner.style.display = "none";
+        if (mobileSummary) mobileSummary.textContent = `📅 ${formatMonthYearLabel(calViewYear, calViewMonth)}`;
+      }
+    }
+
+    function setCalendarFilterDate(isoDate) {
+      activeCalendarDate = isoDate || "";
+      if (activeCalendarDate) {
+        const parts = activeCalendarDate.split("-");
+        if (parts.length === 3) {
+          calViewYear = Number(parts[0]);
+          calViewMonth = Number(parts[1]) - 1;
+        }
+        activeMapDate = activeCalendarDate;
+      } else {
+        activeMapDate = "ALL";
+      }
+      syncMapDateInputs();
+      renderSidebarCalendar();
+      renderEvents();
+      initHomeMap();
+      refreshAlbufeiraConditions(isoDate || getLocalTodayIso());
+    }
+
+    function renderSidebarWidgets() {
+      renderSidebarCalendar();
+
+      const upcomingEl = document.getElementById("sidebarUpcomingList");
+      if (upcomingEl) {
+        const todayIso = getLocalTodayIso();
+        const sorted = eventsData
+          .slice()
+          .sort((a, b) => normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date)));
+        const upcoming = sorted.filter((ev) => !normalizeDateKey(ev.date) || normalizeDateKey(ev.date) >= todayIso);
+        const picks = (upcoming.length ? upcoming : sorted).slice(0, 4);
+
+        upcomingEl.innerHTML = picks.length
+          ? picks
+              .map(
+                (ev) => `
+              <div class="sidebar-mini-item" onclick="openEventDetailModal('${escapeHtml(ev.id)}')">
+                <div class="sidebar-mini-meta">${escapeHtml(ev.date || "Soon")} • ${escapeHtml(ev.time || "")}</div>
+                <div class="sidebar-mini-title">${escapeHtml(ev.title)}</div>
+                <div class="sidebar-mini-sub">${escapeHtml(ev.venueName || "Albufeira")}</div>
+              </div>
+            `
+              )
+              .join("")
+          : `<div class="sidebar-mini-sub">No upcoming events yet.</div>`;
+      }
+
+      const forumEl = document.getElementById("sidebarForumList");
+      if (forumEl) {
+        forumEl.innerHTML = forumData
+          .slice(0, 3)
+          .map(
+            (f) => `
+            <div class="sidebar-mini-item" onclick="switchToTab('forum')">
+              <div class="sidebar-mini-meta">${escapeHtml(f.author || "Neighbour")}</div>
+              <div class="sidebar-mini-title">${escapeHtml(f.title)}</div>
+            </div>
+          `
+          )
+          .join("");
+      }
+    }
+
+    document.getElementById("calPrevMonthBtn").addEventListener("click", () => {
+      calViewMonth -= 1;
+      if (calViewMonth < 0) {
+        calViewMonth = 11;
+        calViewYear -= 1;
+      }
+      renderSidebarCalendar();
+    });
+
+    document.getElementById("calNextMonthBtn").addEventListener("click", () => {
+      calViewMonth += 1;
+      if (calViewMonth > 11) {
+        calViewMonth = 0;
+        calViewYear += 1;
+      }
+      renderSidebarCalendar();
+    });
+
+    document.getElementById("calJumpTodayBtn").addEventListener("click", () => {
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      setCalendarFilterDate(getLocalTodayIso());
+    });
+
+    document.getElementById("clearSelectedCalendarDateBtn").addEventListener("click", () => {
+      setCalendarFilterDate("");
+    });
+
+    document.getElementById("sidebarGoForumBtn").addEventListener("click", () => {
+      switchToTab("forum");
+    });
+
+    document.getElementById("toggleMobileCalendarBtn").addEventListener("click", (e) => {
+      const sidebar = document.getElementById("eventsRightSidebar");
+      const btn = e.currentTarget;
+      if (!sidebar) return;
+      const isCollapsed = sidebar.classList.toggle("mobile-collapsed");
+      btn.textContent = isCollapsed ? "Show Calendar" : "Hide Calendar";
+      btn.setAttribute("aria-expanded", String(!isCollapsed));
     });
 
     // Auto-updating live Albufeira weather, sunrise/sunset, sea temperature & swell
@@ -3743,218 +3959,19 @@
       }
     }
 
-    function formatMonthYearLabel(year, monthIdx) {
-      const dt = new Date(year, monthIdx, 1);
-      const locale = currentLang === "pt" ? "pt-PT" : "en-GB";
-      return dt.toLocaleDateString(locale, { month: "long", year: "numeric" });
-    }
-
-    function formatReadableDate(isoDate) {
-      if (!isoDate) return "";
-      const parts = isoDate.split("-");
-      if (parts.length !== 3) return isoDate;
-      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      const locale = currentLang === "pt" ? "pt-PT" : "en-GB";
-      return dt.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-    }
-
-    function getEventDatesSet() {
-      const set = new Set();
-      eventsData.forEach((ev) => {
-        const dk = normalizeDateKey(ev.date);
-        if (dk) set.add(dk);
-      });
-      return set;
-    }
-
-    function updateSelectedDateBanner() {
-      const banner = document.getElementById("calSelectedDateBanner");
-      const textEl = document.getElementById("calSelectedDateText");
-      const mobileSummary = document.getElementById("mobileCalSummaryLabel");
-      if (!banner || !textEl) return;
-
-      if (activeCalendarDate) {
-        textEl.textContent = `Showing events for ${formatReadableDate(activeCalendarDate)}`;
-        banner.style.display = "flex";
-        if (mobileSummary) mobileSummary.textContent = `📅 ${formatReadableDate(activeCalendarDate)}`;
-      } else {
-        banner.style.display = "none";
-        if (mobileSummary) mobileSummary.textContent = `📅 ${formatMonthYearLabel(calViewYear, calViewMonth)}`;
-      }
-    }
-
-    function setCalendarFilterDate(isoDate) {
-      activeCalendarDate = isoDate || "";
-      if (activeCalendarDate) {
-        const parts = activeCalendarDate.split("-");
-        if (parts.length === 3) {
-          calViewYear = Number(parts[0]);
-          calViewMonth = Number(parts[1]) - 1;
-        }
-        activeMapDate = activeCalendarDate;
-      } else {
-        activeMapDate = "ALL";
-      }
-      syncMapDateInputs();
-      renderSidebarCalendar();
-      renderEvents();
-      initHomeMap();
-      refreshAlbufeiraConditions(isoDate || getLocalTodayIso());
-    }
-
-    function renderSidebarCalendar() {
-      const grid = document.getElementById("sidebarCalendarGrid");
-      const titleEl = document.getElementById("calMonthTitle");
-      if (!grid || !titleEl) return;
-
-      titleEl.textContent = formatMonthYearLabel(calViewYear, calViewMonth);
-      const eventDates = getEventDatesSet();
-      const todayIso = getLocalTodayIso();
-
-      const firstDayOfMonth = new Date(calViewYear, calViewMonth, 1);
-      const startDow = (firstDayOfMonth.getDay() + 6) % 7;
-      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-      const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
-
-      const cells = [];
-
-      for (let i = startDow - 1; i >= 0; i--) {
-        const dayNum = prevMonthDays - i;
-        cells.push(`<button type="button" class="cal-day-btn muted" disabled>${dayNum}</button>`);
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const mm = String(calViewMonth + 1).padStart(2, "0");
-        const dd = String(d).padStart(2, "0");
-        const iso = `${calViewYear}-${mm}-${dd}`;
-        const hasEvent = eventDates.has(iso);
-        const isToday = iso === todayIso;
-        const isSelected = activeCalendarDate === iso;
-
-        const classes = ["cal-day-btn"];
-        if (isToday) classes.push("today");
-        if (isSelected) classes.push("selected");
-
-        cells.push(
-          `<button type="button" class="${classes.join(" ")}" data-cal-date="${iso}" title="${iso}">
-            <span>${d}</span>
-            ${hasEvent ? '<span class="cal-event-dot"></span>' : ""}
-          </button>`
-        );
-      }
-
-      const remainder = cells.length % 7;
-      if (remainder !== 0) {
-        const needed = 7 - remainder;
-        for (let n = 1; n <= needed; n++) {
-          cells.push(`<button type="button" class="cal-day-btn muted" disabled>${n}</button>`);
-        }
-      }
-
-      grid.innerHTML = cells.join("");
-
-      grid.querySelectorAll(".cal-day-btn[data-cal-date]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const clickedIso = btn.getAttribute("data-cal-date") || "";
-          setCalendarFilterDate(activeCalendarDate === clickedIso ? "" : clickedIso);
-        });
-      });
-
-      updateSelectedDateBanner();
-    }
-
-    function renderSidebarWidgets() {
-      renderSidebarCalendar();
-
-      const upcomingEl = document.getElementById("sidebarUpcomingList");
-      if (upcomingEl) {
-        const todayIso = getLocalTodayIso();
-        const sorted = eventsData
-          .slice()
-          .sort((a, b) => normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date)));
-        const upcoming = sorted.filter((ev) => !normalizeDateKey(ev.date) || normalizeDateKey(ev.date) >= todayIso);
-        const picks = (upcoming.length ? upcoming : sorted).slice(0, 4);
-
-        upcomingEl.innerHTML = picks.length
-          ? picks
-              .map(
-                (ev) => `
-              <div class="sidebar-mini-item" onclick="openEventDetailModal('${escapeHtml(ev.id)}')">
-                <div class="sidebar-mini-meta">${escapeHtml(ev.date || "Soon")} • ${escapeHtml(ev.time || "")}</div>
-                <div class="sidebar-mini-title">${escapeHtml(ev.title)}</div>
-                <div class="sidebar-mini-sub">${escapeHtml(ev.venueName || "Albufeira")}</div>
-              </div>
-            `
-              )
-              .join("")
-          : `<div class="sidebar-mini-sub">No upcoming events yet.</div>`;
-      }
-
-      const forumEl = document.getElementById("sidebarForumList");
-      if (forumEl) {
-        forumEl.innerHTML = forumData
-          .slice(0, 3)
-          .map(
-            (f) => `
-            <div class="sidebar-mini-item" onclick="switchToTab('forum')">
-              <div class="sidebar-mini-meta">${escapeHtml(f.author || "Neighbour")}</div>
-              <div class="sidebar-mini-title">${escapeHtml(f.title)}</div>
-            </div>
-          `
-          )
-          .join("");
-      }
-    }
-
-    document.getElementById("calPrevMonthBtn")?.addEventListener("click", () => {
-      calViewMonth -= 1;
-      if (calViewMonth < 0) {
-        calViewMonth = 11;
-        calViewYear -= 1;
-      }
-      renderSidebarCalendar();
-    });
-
-    document.getElementById("calNextMonthBtn")?.addEventListener("click", () => {
-      calViewMonth += 1;
-      if (calViewMonth > 11) {
-        calViewMonth = 0;
-        calViewYear += 1;
-      }
-      renderSidebarCalendar();
-    });
-
-    document.getElementById("calJumpTodayBtn")?.addEventListener("click", () => {
-      const now = new Date();
-      calViewYear = now.getFullYear();
-      calViewMonth = now.getMonth();
-      setCalendarFilterDate(getLocalTodayIso());
-    });
-
-    document.getElementById("clearSelectedCalendarDateBtn")?.addEventListener("click", () => {
-      setCalendarFilterDate("");
-    });
-
-    document.getElementById("sidebarGoForumBtn")?.addEventListener("click", () => {
-      switchToTab("forum");
-    });
-
-    document.getElementById("toggleMobileCalendarBtn")?.addEventListener("click", (e) => {
-      const sidebar = document.getElementById("eventsRightSidebar");
-      const btn = e.currentTarget;
-      if (!sidebar) return;
-      const isCollapsed = sidebar.classList.toggle("mobile-collapsed");
-      btn.textContent = isCollapsed ? "Show Calendar" : "Hide Calendar";
-      btn.setAttribute("aria-expanded", String(!isCollapsed));
+    window.addEventListener("resize", () => {
+      if (homeLeafletMap) homeLeafletMap.invalidateSize();
+      if (leafletMap) leafletMap.invalidateSize();
+      if (venueDetailLeafletMap) venueDetailLeafletMap.invalidateSize();
     });
 
     updateMemberUI();
+    loadInitialData();
     refreshAlbufeiraConditions(getLocalTodayIso());
     setInterval(() => {
       const selectedDay = activeMapDate && activeMapDate !== "ALL" ? activeMapDate : getLocalTodayIso();
       refreshAlbufeiraConditions(selectedDay);
     }, 30 * 60 * 1000);
-    loadInitialData();
   </script>
 </body>
 </html>
