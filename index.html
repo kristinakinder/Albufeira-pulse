@@ -1232,6 +1232,58 @@
       border: 1px solid rgba(0, 240, 255, 0.35);
     }
 
+    .event-search-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+    }
+
+    .event-search-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .event-search-field label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--neon-cyan);
+    }
+
+    .event-search-field input,
+    .event-search-field select {
+      padding: 6px 9px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+      min-width: 0;
+    }
+
+    @media (max-width: 900px) {
+      .event-search-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .event-search-reset {
+        grid-column: 1 / -1;
+        justify-self: end;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .event-search-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 960px) {
       .events-layout {
         grid-template-columns: 1fr;
@@ -1352,6 +1404,41 @@
           <button class="pill-btn" data-category="FAMILY & FESTIVALS" data-i18n="cat.family">Family &amp; Festivals</button>
           <button class="pill-btn" data-category="SPORTS & OUTDOORS" data-i18n="cat.sports">Sports &amp; Outdoors</button>
         </div>
+      </div>
+
+      <div class="event-search-bar" id="eventSearchBar" role="search" aria-label="Search events by venue, date, category and location">
+        <div class="event-search-field">
+          <label for="searchVenueInput">Venue</label>
+          <input id="searchVenueInput" list="albufeiraVenueList" type="search" placeholder="Any venue or keyword..." />
+        </div>
+        <div class="event-search-field">
+          <label for="searchDateInput">Date</label>
+          <input id="searchDateInput" type="date" />
+        </div>
+        <div class="event-search-field">
+          <label for="searchCategorySelect">Category</label>
+          <select id="searchCategorySelect">
+            <option value="ALL">All Categories</option>
+            <option value="MARKETS">Markets</option>
+            <option value="MUSIC & NIGHTLIFE">Music &amp; Nightlife</option>
+            <option value="ARTS & CULTURE">Arts &amp; Culture</option>
+            <option value="FAMILY & FESTIVALS">Family &amp; Festivals</option>
+            <option value="SPORTS & OUTDOORS">Sports &amp; Outdoors</option>
+          </select>
+        </div>
+        <div class="event-search-field">
+          <label for="searchLocationSelect">Location / Zone</label>
+          <select id="searchLocationSelect">
+            <option value="ALL">All Locations</option>
+            <option value="Albufeira">Albufeira</option>
+            <option value="Central / Lidl">Central / Lidl</option>
+            <option value="Old Town">Old Town</option>
+            <option value="Areias São João / The Strip">The Strip</option>
+            <option value="Olhos de Água">Olhos de Água</option>
+            <option value="Santa Eulália">Santa Eulália</option>
+          </select>
+        </div>
+        <button id="resetEventSearchBtn" class="btn-secondary event-search-reset" type="button">Clear Filters</button>
       </div>
 
       <div class="pulse-spotlight-bar" id="eventSpotlightBar">
@@ -2176,6 +2263,9 @@
     let currentMember = null;
     let realtimeChannel = null;
     let realtimeFallbackTimer = null;
+    let pastEventCleanupTimer = null;
+    let isCleaningPastEvents = false;
+    const deletedEventIds = new Set();
 
     function isAuthorizedAdmin() {
       return ALLOWED_ADMINS.includes((currentAdmin || "").trim().toLowerCase());
@@ -2390,6 +2480,10 @@
     let activeSpotlight = "SOON";
     let activeMapDate = "ALL";
     let activeCalendarDate = "";
+    let searchVenueQuery = "";
+    let searchDateFilter = "";
+    let searchCategoryFilter = "ALL";
+    let searchLocationFilter = "ALL";
     let calViewYear = new Date().getFullYear();
     let calViewMonth = new Date().getMonth();
 
@@ -2416,6 +2510,83 @@
       const euMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
       if (euMatch) return `${euMatch[3]}-${euMatch[2]}-${euMatch[1]}`;
       return str;
+    }
+
+    function isPastEventRecord(ev, todayIso = getLocalTodayIso()) {
+      if (!ev) return false;
+      const dk = normalizeDateKey(ev.date);
+      return Boolean(dk && dk < todayIso);
+    }
+
+    function filterActiveEvents(list, todayIso = getLocalTodayIso()) {
+      return (Array.isArray(list) ? list : []).filter(
+        (ev) => !deletedEventIds.has(String(ev.id)) && !isPastEventRecord(ev, todayIso)
+      );
+    }
+
+    async function purgePastEventsFromSupabase(pastEvents) {
+      if (!supabaseClient || !Array.isArray(pastEvents) || !pastEvents.length) return;
+      for (const ev of pastEvents) {
+        if (ev.id === undefined || ev.id === null || String(ev.id).trim() === "") continue;
+        try {
+          const { error } = await supabaseClient
+            .from("events")
+            .delete()
+            .eq("id", ev.id);
+          if (error) {
+            console.warn("Could not delete past event from Supabase:", ev.id, error.message);
+          }
+        } catch (err) {
+          console.warn("Error deleting past event from Supabase:", ev.id, err);
+        }
+      }
+    }
+
+    async function automatePastEventsCleanup() {
+      if (isCleaningPastEvents) return;
+      isCleaningPastEvents = true;
+      try {
+        const todayIso = getLocalTodayIso();
+        let pastEvents = eventsData.filter((ev) => isPastEventRecord(ev, todayIso));
+
+        if (supabaseClient) {
+          try {
+            const { data: dbPastRows, error: dbPastErr } = await supabaseClient
+              .from("events")
+              .select("id, date")
+              .lt("date", todayIso);
+
+            if (!dbPastErr && Array.isArray(dbPastRows) && dbPastRows.length > 0) {
+              const seenIds = new Set(pastEvents.map((item) => String(item.id)));
+              dbPastRows.forEach((row) => {
+                if (row && row.id !== undefined && !seenIds.has(String(row.id))) {
+                  seenIds.add(String(row.id));
+                  pastEvents.push(row);
+                }
+              });
+            }
+          } catch (_) {}
+        }
+
+        if (pastEvents.length > 0) {
+          pastEvents.forEach((ev) => deletedEventIds.add(String(ev.id)));
+          const beforeCount = eventsData.length;
+          eventsData = filterActiveEvents(eventsData, todayIso);
+
+          await purgePastEventsFromSupabase(pastEvents);
+
+          if (eventsData.length !== beforeCount) {
+            syncMapDateInputs();
+            renderSidebarWidgets();
+            renderEvents();
+            renderVenues();
+            initHomeMap();
+            initOrUpdateMap();
+          }
+        }
+      } finally {
+        isCleaningPastEvents = false;
+      }
     }
 
     function normalizeNameKey(str) {
@@ -2678,7 +2849,7 @@
             .order("date", { ascending: true });
 
           if (!evErr && Array.isArray(evRows) && evRows.length > 0) {
-            eventsData = evRows.map((row) => ({
+            const mappedRows = evRows.map((row) => ({
               id: row.id,
               title: row.title || "",
               venueName: row.venueName || row.venuename || row.venue || "",
@@ -2693,6 +2864,15 @@
               author: row.author || row.created_by || row.user_email || "",
               authorEmail: row.authorEmail || row.user_email || row.created_by || ""
             }));
+            const todayIso = getLocalTodayIso();
+            const expiredFromDb = mappedRows.filter((ev) => isPastEventRecord(ev, todayIso));
+            eventsData = filterActiveEvents(mappedRows, todayIso);
+            if (expiredFromDb.length > 0) {
+              expiredFromDb.forEach((ev) => deletedEventIds.add(String(ev.id)));
+              await purgePastEventsFromSupabase(expiredFromDb);
+            }
+          } else {
+            eventsData = filterActiveEvents(eventsData, getLocalTodayIso());
           }
         } catch (_) {}
 
@@ -2731,6 +2911,7 @@
       renderForum();
       renderEmergencyContacts();
       initHomeMap();
+      await automatePastEventsCleanup();
     }
 
     function populateVenueDatalist() {
@@ -2849,12 +3030,37 @@
 
       const todayIso = getLocalTodayIso();
 
+      const effectiveCategory =
+        searchCategoryFilter && searchCategoryFilter !== "ALL"
+          ? searchCategoryFilter
+          : activeCategory;
+
       let filtered = eventsData.slice();
-      if (activeCategory !== "ALL") {
-        filtered = filtered.filter((ev) => (ev.category || "").toUpperCase() === activeCategory);
+      if (effectiveCategory !== "ALL") {
+        filtered = filtered.filter((ev) => (ev.category || "").toUpperCase() === effectiveCategory);
       }
-      if (activeCalendarDate) {
-        filtered = filtered.filter((ev) => normalizeDateKey(ev.date) === activeCalendarDate);
+
+      const effectiveDate = searchDateFilter || activeCalendarDate;
+      if (effectiveDate) {
+        filtered = filtered.filter((ev) => normalizeDateKey(ev.date) === effectiveDate);
+      }
+
+      if (searchLocationFilter && searchLocationFilter !== "ALL") {
+        const locKey = normalizeNameKey(searchLocationFilter);
+        filtered = filtered.filter((ev) => {
+          const evZoneKey = normalizeNameKey(ev.zone || ev.town || "");
+          return evZoneKey === locKey || evZoneKey.includes(locKey) || locKey.includes(evZoneKey);
+        });
+      }
+
+      if (searchVenueQuery && searchVenueQuery.trim() !== "") {
+        const qKey = normalizeNameKey(searchVenueQuery);
+        filtered = filtered.filter((ev) => {
+          const venueKey = normalizeNameKey(ev.venueName || ev.venue || "");
+          const titleKey = normalizeNameKey(ev.title || "");
+          const descKey = normalizeNameKey(ev.desc || "");
+          return venueKey.includes(qKey) || titleKey.includes(qKey) || descKey.includes(qKey);
+        });
       }
 
       if (activeSpotlight === "SOON") {
@@ -2885,8 +3091,6 @@
 
       grid.innerHTML = filtered
         .map((ev) => {
-          const evDateKey = normalizeDateKey(ev.date);
-          const isPast = evDateKey && evDateKey < todayIso;
           const allowEdit = canUserEditEvent(ev);
 
           const imgHtml = ev.image
@@ -2904,7 +3108,7 @@
           const adminActionsHtml = `${editBtnHtml}${deleteBtnHtml}`;
 
           return `
-            <article class="card event-card-clickable ${isPast ? "past-event-dimmed" : ""}" onclick="openEventDetailModal('${escapeHtml(ev.id)}')" title="Click to view full event &amp; poster">
+            <article class="card event-card-clickable" onclick="openEventDetailModal('${escapeHtml(ev.id)}')" title="Click to view full event &amp; poster">
               ${imgHtml}
               <div class="card-body">
                 <div class="card-meta">
@@ -3800,9 +4004,86 @@
         document.querySelectorAll("#eventCategoryFilters .pill-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         activeCategory = btn.dataset.category;
+        searchCategoryFilter = activeCategory;
+        const catSelect = document.getElementById("searchCategorySelect");
+        if (catSelect) catSelect.value = activeCategory;
         renderEvents();
       });
     });
+
+    const searchVenueInput = document.getElementById("searchVenueInput");
+    const searchDateInput = document.getElementById("searchDateInput");
+    const searchCategorySelect = document.getElementById("searchCategorySelect");
+    const searchLocationSelect = document.getElementById("searchLocationSelect");
+    const resetEventSearchBtn = document.getElementById("resetEventSearchBtn");
+
+    if (searchVenueInput) {
+      searchVenueInput.addEventListener("input", (e) => {
+        searchVenueQuery = e.target.value || "";
+        renderEvents();
+      });
+    }
+
+    if (searchDateInput) {
+      searchDateInput.addEventListener("change", (e) => {
+        searchDateFilter = normalizeDateKey(e.target.value || "");
+        if (searchDateFilter) {
+          activeCalendarDate = searchDateFilter;
+          activeMapDate = searchDateFilter;
+          const parts = searchDateFilter.split("-");
+          if (parts.length === 3) {
+            calViewYear = Number(parts[0]);
+            calViewMonth = Number(parts[1]) - 1;
+          }
+          syncMapDateInputs();
+          renderSidebarCalendar();
+          initHomeMap();
+          refreshAlbufeiraConditions(searchDateFilter);
+        }
+        renderEvents();
+      });
+    }
+
+    if (searchCategorySelect) {
+      searchCategorySelect.addEventListener("change", (e) => {
+        searchCategoryFilter = e.target.value || "ALL";
+        activeCategory = searchCategoryFilter;
+        document.querySelectorAll("#eventCategoryFilters .pill-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.category === activeCategory);
+        });
+        renderEvents();
+      });
+    }
+
+    if (searchLocationSelect) {
+      searchLocationSelect.addEventListener("change", (e) => {
+        searchLocationFilter = e.target.value || "ALL";
+        renderEvents();
+      });
+    }
+
+    if (resetEventSearchBtn) {
+      resetEventSearchBtn.addEventListener("click", () => {
+        searchVenueQuery = "";
+        searchDateFilter = "";
+        searchCategoryFilter = "ALL";
+        searchLocationFilter = "ALL";
+        activeCategory = "ALL";
+        activeCalendarDate = "";
+        activeMapDate = "ALL";
+        if (searchVenueInput) searchVenueInput.value = "";
+        if (searchDateInput) searchDateInput.value = "";
+        if (searchCategorySelect) searchCategorySelect.value = "ALL";
+        if (searchLocationSelect) searchLocationSelect.value = "ALL";
+        document.querySelectorAll("#eventCategoryFilters .pill-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.category === "ALL");
+        });
+        syncMapDateInputs();
+        renderSidebarCalendar();
+        initHomeMap();
+        renderEvents();
+      });
+    }
 
     document.querySelectorAll("#eventSpotlightBar .spotlight-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
@@ -4522,6 +4803,11 @@
     updateMemberUI();
     loadInitialData();
     refreshAlbufeiraConditions(getLocalTodayIso());
+    if (!pastEventCleanupTimer) {
+      pastEventCleanupTimer = setInterval(() => {
+        automatePastEventsCleanup();
+      }, 15 * 60 * 1000);
+    }
     setInterval(() => {
       const selectedDay = activeMapDate && activeMapDate !== "ALL" ? activeMapDate : getLocalTodayIso();
       refreshAlbufeiraConditions(selectedDay);
