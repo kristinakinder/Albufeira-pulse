@@ -104,7 +104,7 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
 
@@ -113,15 +113,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 72px;
-      height: 72px;
+      width: 144px;
+      height: 144px;
       border-radius: 50%;
       flex-shrink: 0;
     }
 
     .brand-mascot {
-      width: 72px;
-      height: 72px;
+      width: 144px;
+      height: 144px;
       border-radius: 50%;
       object-fit: cover;
       flex-shrink: 0;
@@ -154,15 +154,15 @@
 
     .klaus-speech-bubble {
       position: fixed;
-      top: 86px;
-      left: 16px;
+      top: 158px;
+      left: 20px;
       z-index: 2300;
-      max-width: min(310px, calc(100vw - 32px));
+      max-width: min(330px, calc(100vw - 32px));
       background: linear-gradient(145deg, #1a2140, #11162b);
       color: var(--text-main);
       border: 1.5px solid var(--neon-cyan);
       border-radius: 14px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 0.78rem;
       font-weight: 600;
@@ -184,7 +184,7 @@
       content: "";
       position: absolute;
       top: -7px;
-      left: 22px;
+      left: 46px;
       width: 12px;
       height: 12px;
       background: #1a2140;
@@ -198,7 +198,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 2px;
+      margin-bottom: 4px;
     }
 
     .klaus-bubble-tag {
@@ -208,6 +208,29 @@
       letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--neon-amber);
+    }
+
+    .klaus-bubble-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .klaus-edit-btn {
+      background: rgba(0, 240, 255, 0.16);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .klaus-edit-btn:hover {
+      background: var(--neon-cyan);
+      color: #07111a;
     }
 
     .klaus-bubble-close {
@@ -307,14 +330,14 @@
       }
       .mascot-stage,
       .brand-mascot {
-        width: 58px;
-        height: 58px;
+        width: 116px;
+        height: 116px;
       }
       .brand-title {
         font-size: 1.15rem;
       }
       .klaus-speech-bubble {
-        top: 114px;
+        top: 176px;
         left: 12px;
       }
       .header-right {
@@ -945,6 +968,13 @@
       margin-top: 16px;
     }
 
+    .klaus-tip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
     footer {
       max-width: 1280px;
       margin: 0 auto 84px;
@@ -1019,7 +1049,7 @@
       flex-direction: column;
       gap: 14px;
       position: sticky;
-      top: 96px;
+      top: 164px;
     }
 
     .sidebar-card {
@@ -1222,7 +1252,7 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
   </style>
   <meta name="description" content="Albufeira Pulse — independent community guide, live events calendar, venue map, classifieds, forum, useful links, and emergency directory for Albufeira in the Algarve, Portugal." />
@@ -1302,7 +1332,10 @@
   <div id="klausSpeechBubble" class="klaus-speech-bubble" role="status" aria-live="polite">
     <div class="klaus-bubble-top">
       <span class="klaus-bubble-tag">Klaus • Beach Tip</span>
-      <button id="klausBubbleCloseBtn" class="klaus-bubble-close" type="button" aria-label="Dismiss tip">✕</button>
+      <div class="klaus-bubble-actions">
+        <button id="openKlausEditBtn" class="klaus-edit-btn" type="button" style="display:none;">Edit Klaus</button>
+        <button id="klausBubbleCloseBtn" class="klaus-bubble-close" type="button" aria-label="Dismiss tip">✕</button>
+      </div>
     </div>
     <div id="klausSpeechText">Cold beer &amp; hot tips in Albufeira! Tap me anytime.</div>
   </div>
@@ -1872,6 +1905,32 @@
     </div>
   </div>
 
+  <!-- ADMIN-ONLY KLAUS SPEECH BUBBLE EDITOR MODAL -->
+  <div id="klausEditorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="klausEditorTitle">
+    <div class="modal-box" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 id="klausEditorTitle" style="font-size: 1.2rem;">Klaus's Beach Tips &amp; Advice</h3>
+        <button id="closeKlausEditorBtn" class="btn-secondary" type="button">✕</button>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label for="newKlausTipInput">Add New Klaus Advice</label>
+        <div style="display:flex; gap:8px;">
+          <input id="newKlausTipInput" type="text" placeholder="Type a new tip from Klaus..." />
+          <button id="addKlausTipBtn" class="btn-edit" type="button">+ Add</button>
+        </div>
+      </div>
+
+      <div id="klausTipsEditorList" style="max-height: 260px; overflow-y: auto; margin-bottom: 10px;"></div>
+
+      <div class="modal-actions">
+        <button id="resetKlausTipsBtn" class="btn-secondary" type="button">Reset Defaults</button>
+        <button id="cancelKlausEditorBtn" class="btn-secondary" type="button">Cancel</button>
+        <button id="saveKlausTipsBtn" class="btn-primary" type="button">Save Advice</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MEMBER LOG IN / CREATE ACCOUNT MODAL -->
   <div id="memberModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
     <div class="modal-box" style="max-width: 440px;">
@@ -2116,6 +2175,7 @@
     let currentAdmin = sessionStorage.getItem("albufeira_admin_user") || "";
     let currentMember = null;
     let realtimeChannel = null;
+    let realtimeFallbackTimer = null;
 
     function isAuthorizedAdmin() {
       return ALLOWED_ADMINS.includes((currentAdmin || "").trim().toLowerCase());
@@ -2169,18 +2229,21 @@
     function updateAdminUI() {
       const badge = document.getElementById("adminStatusBadge");
       const btn = document.getElementById("adminToggleBtn");
+      const klausEditBtn = document.getElementById("openKlausEditBtn");
       if (isAuthorizedAdmin()) {
         if (badge) {
           badge.textContent = `${t("admin.activePrefix")} ${currentAdmin}`;
           badge.classList.add("active");
         }
         if (btn) btn.textContent = t("admin.signOut");
+        if (klausEditBtn) klausEditBtn.style.display = "inline-block";
       } else {
         if (badge) {
           badge.textContent = t("admin.locked");
           badge.classList.remove("active");
         }
         if (btn) btn.textContent = t("admin.signIn");
+        if (klausEditBtn) klausEditBtn.style.display = "none";
       }
       renderEvents();
       renderClassifieds();
@@ -2549,7 +2612,18 @@
     }
 
     function subscribeToRealtimeUpdates() {
-      if (!supabaseClient || typeof supabaseClient.channel !== "function" || realtimeChannel) return;
+      if (!supabaseClient || realtimeChannel || realtimeFallbackTimer) return;
+
+      // In sandboxed preview environments (like Canvas), WebSocket connections may throw SecurityError
+      const canUseWebSocket = typeof window !== "undefined" && typeof window.WebSocket === "function";
+      if (!canUseWebSocket || typeof supabaseClient.channel !== "function") {
+        realtimeFallbackTimer = setInterval(() => {
+          refreshForumFromSupabase();
+          refreshClassifiedsFromSupabase();
+        }, 15000);
+        return;
+      }
+
       try {
         realtimeChannel = supabaseClient
           .channel("albufeira-pulse-live-tables")
@@ -2567,8 +2641,32 @@
               refreshClassifiedsFromSupabase();
             }
           )
-          .subscribe();
-      } catch (_) {}
+          .subscribe((status, err) => {
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || err) {
+              try {
+                if (realtimeChannel && typeof supabaseClient.removeChannel === "function") {
+                  supabaseClient.removeChannel(realtimeChannel);
+                }
+              } catch (_) {}
+              realtimeChannel = null;
+              if (!realtimeFallbackTimer) {
+                realtimeFallbackTimer = setInterval(() => {
+                  refreshForumFromSupabase();
+                  refreshClassifiedsFromSupabase();
+                }, 15000);
+              }
+            }
+          });
+      } catch (_) {
+        // Fallback smoothly when WebSockets are blocked by security policy in Canvas
+        realtimeChannel = null;
+        if (!realtimeFallbackTimer) {
+          realtimeFallbackTimer = setInterval(() => {
+            refreshForumFromSupabase();
+            refreshClassifiedsFromSupabase();
+          }, 15000);
+        }
+      }
     }
 
     async function loadInitialData() {
@@ -3337,7 +3435,14 @@
 
       if (editId) {
         if (supabaseClient) {
-          try { await supabaseClient.from("events").update(payload).eq("id", editId); } catch (_) {}
+          const { error: updateErr } = await supabaseClient
+            .from("events")
+            .update(payload)
+            .eq("id", editId);
+          if (updateErr) {
+            alert("Could not save changes to Supabase: " + updateErr.message);
+            return;
+          }
         }
         eventsData = eventsData.map((item) =>
           String(item.id) === String(editId) ? { ...item, ...payload, id: item.id } : item
@@ -3734,27 +3839,136 @@
     document.getElementById("eventMapAllDaysBtn").addEventListener("click", () => setMapDate("ALL"));
     document.getElementById("venueMapAllDaysBtn").addEventListener("click", () => setMapDate("ALL"));
 
-    // Klaus speech bubble
-    const klausBubble = document.getElementById("klausSpeechBubble");
-    const klausSpeechText = document.getElementById("klausSpeechText");
-    <comment-tag id="1">const klausTips = [
+    // Klaus speech bubble & admin-only advice editor
+    const KLAUS_TIPS_STORAGE_KEY = "albufeira_pulse_klaus_tips_v1";
+    const DEFAULT_KLAUS_TIPS = [
       "Cold beer & hot tips in Albufeira! Tap me anytime.",
       "Check Christmas & New Year's highlights or filter by map day!",
       "Tap any event card to see the full poster, venue map & Google Maps link."
     ];
+
+    function loadKlausTips() {
+      try {
+        const raw = localStorage.getItem(KLAUS_TIPS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((s) => String(s || "").trim()).filter(Boolean);
+        }
+      } catch (_) {}
+      return DEFAULT_KLAUS_TIPS.slice();
+    }
+
+    function saveKlausTips(tips) {
+      try {
+        localStorage.setItem(KLAUS_TIPS_STORAGE_KEY, JSON.stringify(tips));
+      } catch (_) {}
+    }
+
+    let klausTips = loadKlausTips();
     let klausTipIdx = 0;
+
+    const klausBubble = document.getElementById("klausSpeechBubble");
+    const klausSpeechText = document.getElementById("klausSpeechText");
+    const klausEditorModal = document.getElementById("klausEditorModal");
+    const klausTipsEditorList = document.getElementById("klausTipsEditorList");
+    const newKlausTipInput = document.getElementById("newKlausTipInput");
+    let draftKlausTips = [];
 
     function showKlausTip() {
       if (!klausBubble || !klausSpeechText) return;
+      if (!klausTips.length) klausTips = DEFAULT_KLAUS_TIPS.slice();
       klausSpeechText.textContent = klausTips[klausTipIdx % klausTips.length];
       klausTipIdx += 1;
+      const editBtn = document.getElementById("openKlausEditBtn");
+      if (editBtn) {
+        editBtn.style.display = isAuthorizedAdmin() ? "inline-block" : "none";
+      }
       klausBubble.classList.add("visible");
       if (brandMascotImg) {
         brandMascotImg.classList.remove("waving");
         void brandMascotImg.offsetWidth;
         brandMascotImg.classList.add("waving");
       }
-    }</comment-tag id="1" text="Add an admin-only Klaus advice editor (such as an add/edit tips modal or prompt guarded by isAuthorizedAdmin()) and render an Edit Klaus button inside #klausSpeechBubble only when isAuthorizedAdmin() is true. Keeping tip management admin-only protects mascot guidance from unmoderated changes while letting admins add fresh local tips." type="suggestion">
+    }
+
+    function renderKlausTipsEditor() {
+      if (!klausTipsEditorList) return;
+      klausTipsEditorList.innerHTML = draftKlausTips
+        .map(
+          (tip, idx) => `
+          <div class="klaus-tip-row">
+            <input type="text" data-klaus-tip-idx="${idx}" value="${escapeHtml(tip)}" />
+            <button type="button" class="btn-secondary" data-remove-klaus-tip="${idx}" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;">✕</button>
+          </div>
+        `
+        )
+        .join("");
+
+      klausTipsEditorList.querySelectorAll("input[data-klaus-tip-idx]").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const i = Number(e.target.getAttribute("data-klaus-tip-idx"));
+          draftKlausTips[i] = e.target.value;
+        });
+      });
+
+      klausTipsEditorList.querySelectorAll("button[data-remove-klaus-tip]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const i = Number(e.currentTarget.getAttribute("data-remove-klaus-tip"));
+          draftKlausTips.splice(i, 1);
+          renderKlausTipsEditor();
+        });
+      });
+    }
+
+    function openKlausEditorModal() {
+      if (!isAuthorizedAdmin()) {
+        openAdminModal();
+        return;
+      }
+      draftKlausTips = klausTips.slice();
+      if (newKlausTipInput) newKlausTipInput.value = "";
+      renderKlausTipsEditor();
+      klausEditorModal.classList.add("open");
+    }
+
+    function closeKlausEditorModal() {
+      klausEditorModal.classList.remove("open");
+    }
+
+    document.getElementById("openKlausEditBtn").addEventListener("click", openKlausEditorModal);
+    document.getElementById("closeKlausEditorBtn").addEventListener("click", closeKlausEditorModal);
+    document.getElementById("cancelKlausEditorBtn").addEventListener("click", closeKlausEditorModal);
+    klausEditorModal.addEventListener("click", (e) => {
+      if (e.target === klausEditorModal) closeKlausEditorModal();
+    });
+
+    document.getElementById("addKlausTipBtn").addEventListener("click", () => {
+      const val = (newKlausTipInput.value || "").trim();
+      if (!val) return;
+      draftKlausTips.push(val);
+      newKlausTipInput.value = "";
+      renderKlausTipsEditor();
+    });
+
+    document.getElementById("resetKlausTipsBtn").addEventListener("click", () => {
+      draftKlausTips = DEFAULT_KLAUS_TIPS.slice();
+      renderKlausTipsEditor();
+    });
+
+    document.getElementById("saveKlausTipsBtn").addEventListener("click", () => {
+      if (!isAuthorizedAdmin()) return;
+      const pending = (newKlausTipInput.value || "").trim();
+      if (pending) {
+        draftKlausTips.push(pending);
+        newKlausTipInput.value = "";
+      }
+      const cleaned = draftKlausTips.map((s) => String(s || "").trim()).filter(Boolean);
+      klausTips = cleaned.length > 0 ? cleaned : DEFAULT_KLAUS_TIPS.slice();
+      saveKlausTips(klausTips);
+      klausTipIdx = 0;
+      closeKlausEditorModal();
+      showKlausTip();
+    });
 
     if (brandMascotImg) {
       brandMascotImg.addEventListener("click", () => {
@@ -4299,7 +4513,7 @@
       results.push({ check: "Forum wired to forum_threads & Realtime", pass: typeof refreshForumFromSupabase === "function" && typeof subscribeToRealtimeUpdates === "function" });
       results.push({ check: "Classifieds edit & picture input present", pass: Boolean(document.getElementById("classifiedImageFile") && document.getElementById("editClassifiedId")) });
       results.push({ check: "Forum edit input present", pass: Boolean(document.getElementById("editForumId")) });
-      results.push({ check: "Owner + Admin event permission helper", pass: typeof canUserEditEvent === "function" && isAuthorizedAdmin() === (isAuthorizedAdmin() ? true : false) });
+      results.push({ check: "Admin-only Klaus speech bubble editor present", pass: Boolean(document.getElementById("openKlausEditBtn") && document.getElementById("klausEditorModal")) });
       results.push({ check: "Events, Venues, Classifieds, Forum & Emergency tabs", pass: document.querySelectorAll(".nav-btn").length >= 6 });
       console.table(results);
       return results;
