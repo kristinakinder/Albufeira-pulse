@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -2079,7 +2078,23 @@
 
           <div class="form-group full">
             <label for="memberPasswordInput">Password *</label>
-            <input id="memberPasswordInput" type="password" required minlength="8" placeholder="At least 8 chars + special char (e.g., !@#$)" />
+            <div style="position:relative; display:flex; align-items:center;">
+              <input id="memberPasswordInput" type="password" required minlength="8" placeholder="At least 8 chars + special char (e.g., !@#$)" style="padding-right:42px;" />
+              <button
+                id="toggleMemberPasswordBtn"
+                type="button"
+                aria-label="Show or hide password"
+                title="Show / hide password"
+                style="position:absolute; right:8px; background:none; border:none; color:var(--neon-cyan); cursor:pointer; font-size:0.95rem; padding:4px 6px; line-height:1;"
+              >👁</button>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+              <button
+                id="forgotMemberPasswordBtn"
+                type="button"
+                style="background:none; border:none; color:var(--neon-amber); font-size:0.76rem; font-weight:700; cursor:pointer; text-decoration:underline; padding:0;"
+              >Forgot password?</button>
+            </div>
           </div>
 
           <div class="form-group full" id="memberZoneGroup" style="display:none;">
@@ -4451,11 +4466,98 @@
     const memberStatsNoteGroup = document.getElementById("memberStatsNoteGroup");
     const submitMemberAuthBtn = document.getElementById("submitMemberAuthBtn");
     const memberAuthHint = document.getElementById("memberAuthHint");
+    const memberPasswordInput = document.getElementById("memberPasswordInput");
+    const toggleMemberPasswordBtn = document.getElementById("toggleMemberPasswordBtn");
+    const forgotMemberPasswordBtn = document.getElementById("forgotMemberPasswordBtn");
     let memberAuthMode = "login";
+
+    function resetPasswordVisibility() {
+      if (!memberPasswordInput || !toggleMemberPasswordBtn) return;
+      memberPasswordInput.type = "password";
+      toggleMemberPasswordBtn.textContent = "👁";
+      toggleMemberPasswordBtn.setAttribute("aria-label", "Show password");
+    }
+
+    if (toggleMemberPasswordBtn && memberPasswordInput) {
+      toggleMemberPasswordBtn.addEventListener("click", () => {
+        const showing = memberPasswordInput.type === "text";
+        memberPasswordInput.type = showing ? "password" : "text";
+        toggleMemberPasswordBtn.textContent = showing ? "👁" : "🙈";
+        toggleMemberPasswordBtn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      });
+    }
 
     function isStrongMemberPassword(pw) {
       const str = String(pw || "");
       return str.length >= 8 && /[^A-Za-z0-9]/.test(str);
+    }
+
+    function setMemberAuthMode(mode) {
+      memberAuthMode = mode === "signup" ? "signup" : "login";
+      const isSignup = memberAuthMode === "signup";
+      memberModeLoginBtn.classList.toggle("active", !isSignup);
+      memberModeSignupBtn.classList.toggle("active", isSignup);
+      memberNameGroup.style.display = isSignup ? "flex" : "none";
+      memberZoneGroup.style.display = isSignup ? "flex" : "none";
+      if (memberStatsTypeGroup) memberStatsTypeGroup.style.display = isSignup ? "flex" : "none";
+      if (memberStatsNoteGroup) memberStatsNoteGroup.style.display = isSignup ? "flex" : "none";
+      if (forgotMemberPasswordBtn) forgotMemberPasswordBtn.style.display = isSignup ? "none" : "inline";
+      document.getElementById("memberDisplayNameInput").required = isSignup;
+      document.getElementById("memberModalTitle").textContent = isSignup ? "Create Member Account" : "Member Log In";
+      submitMemberAuthBtn.textContent = isSignup ? "Create Account" : "Log In";
+      memberAuthHint.textContent = isSignup
+        ? "Create a free registered account to add events, venues, classifieds, and forum threads."
+        : "Sign in to add events, venues, classifieds, and forum threads under your registered account.";
+    }
+
+    function openMemberModal(defaultMode = "login") {
+      setMemberAuthMode(defaultMode);
+      memberAuthForm.reset();
+      resetPasswordVisibility();
+      memberModal.classList.add("open");
+    }
+
+    function closeMemberModal() {
+      resetPasswordVisibility();
+      memberModal.classList.remove("open");
+    }
+
+    if (forgotMemberPasswordBtn) {
+      forgotMemberPasswordBtn.addEventListener("click", async () => {
+        const email = (document.getElementById("memberEmailInput").value || "").trim().toLowerCase();
+        if (!email) {
+          alert("Please enter Alex's email address in the Email box first, then click Forgot password?");
+          return;
+        }
+
+        if (supabaseClient && supabaseClient.auth && typeof supabaseClient.auth.resetPasswordForEmail === "function") {
+          try {
+            const redirectTo = `${window.location.origin}${window.location.pathname}`;
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+            if (!error) {
+              alert(`Password reset link sent to ${email} via Supabase Auth! Check inbox and spam.`);
+              return;
+            }
+          } catch (_) {}
+        }
+
+        const accounts = loadMemberAccounts();
+        const existingIdx = accounts.findIndex((u) => u.email === email);
+        if (existingIdx !== -1) {
+          const newPw = prompt(`Enter a new password for ${email} (8+ chars + special character):`);
+          if (!newPw) return;
+          if (!isStrongMemberPassword(newPw)) {
+            alert("Password must be at least 8 characters and include at least one special character.");
+            return;
+          }
+          accounts[existingIdx].password = newPw;
+          saveMemberAccounts(accounts);
+          alert(`Password updated for ${email}. You can log in now.`);
+          return;
+        }
+
+        alert(`If ${email} is registered in Supabase Auth, check your Supabase Dashboard -> Authentication -> Users -> select the user -> Send password recovery (or Reset password) to set a new password.`);
+      });
     }
 
     function setMemberAuthMode(mode) {
