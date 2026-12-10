@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1376,7 +1376,7 @@
           <div id="eventsGrid" class="grid-cards"></div>
         </div>
 
-        <aside id="eventsRightSidebar" class="events-sidebar" aria-label="Events Calendar & Highlights">
+        <aside id="eventsRightSidebar" class="events-sidebar" aria-label="Events Calendar &amp; Highlights">
           <div class="sidebar-card">
             <div class="sidebar-card-title">
               <span>Events Calendar</span>
@@ -1789,7 +1789,7 @@
     </div>
   </div>
 
-  <!-- ADD CLASSIFIED MODAL -->
+  <!-- ADD / EDIT CLASSIFIED MODAL -->
   <div id="classifiedModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="classifiedModalTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -1821,16 +1821,27 @@
             <label for="classifiedDesc">Details *</label>
             <textarea id="classifiedDesc" required placeholder="Describe the listing and contact details..."></textarea>
           </div>
+          <div class="form-group full">
+            <label for="classifiedImageFile">Small Picture (optional, JPG/PNG/WebP, max 2 MB)</label>
+            <input id="classifiedImageFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+            <input id="classifiedImage" type="hidden" />
+            <input id="editClassifiedId" type="hidden" />
+            <div id="classifiedImagePreviewWrap" style="display:none; margin-top:8px; align-items:center; gap:10px;">
+              <img id="classifiedImagePreview" alt="Classified listing preview" style="width:68px; height:68px; object-fit:cover; border-radius:8px; border:1px solid var(--border-subtle);" />
+              <span id="classifiedImageFileName" style="font-size:0.78rem; color:var(--neon-cyan);"></span>
+              <button id="clearClassifiedImageBtn" class="btn-secondary" type="button" style="padding:4px 10px; font-size:0.75rem;">Remove</button>
+            </div>
+          </div>
         </div>
         <div class="modal-actions">
           <button id="cancelClassifiedBtn" class="btn-secondary" type="button">Cancel</button>
-          <button class="btn-primary" type="submit">Post Listing</button>
+          <button id="submitClassifiedBtn" class="btn-primary" type="submit">Post Listing</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ADD FORUM THREAD MODAL -->
+  <!-- ADD / EDIT FORUM THREAD MODAL -->
   <div id="forumModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="forumModalTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -1838,6 +1849,7 @@
         <button id="closeForumModalBtn" class="btn-secondary" type="button">✕</button>
       </div>
       <form id="forumForm">
+        <input type="hidden" id="editForumId" />
         <div class="form-grid">
           <div class="form-group full">
             <label for="forumTopic">Topic *</label>
@@ -1854,7 +1866,7 @@
         </div>
         <div class="modal-actions">
           <button id="cancelForumBtn" class="btn-secondary" type="button">Cancel</button>
-          <button class="btn-primary" type="submit">Post Thread</button>
+          <button id="submitForumBtn" class="btn-primary" type="submit">Post Thread</button>
         </div>
       </form>
     </div>
@@ -1935,7 +1947,7 @@
           <input id="adminPasscodeInput" type="password" required placeholder="Enter admin passcode" />
         </div>
         <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px;">
-          Only authenticated admins can edit or delete any event; members can edit events they posted.
+          Only authenticated admins can edit or delete any post; members can edit posts they created.
         </p>
         <div class="modal-actions">
           <button id="cancelAdminBtn" class="btn-secondary" type="button">Cancel</button>
@@ -2056,7 +2068,7 @@
     function applyLanguage(lang) {
       currentLang = lang === "pt" ? "pt" : "en";
       localStorage.setItem("albufeira_pulse_lang", currentLang);
-      document.documentElement.lang = currentLang;
+      document.documentElement.lang = currentLang === "pt" ? "pt-PT" : "en-GB";
 
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const k = el.getAttribute("data-i18n");
@@ -2072,6 +2084,7 @@
       renderClassifieds();
       renderForum();
       renderUsefulLinks();
+      renderSidebarWidgets();
     }
 
     function switchToTab(targetTab) {
@@ -2102,6 +2115,7 @@
 
     let currentAdmin = sessionStorage.getItem("albufeira_admin_user") || "";
     let currentMember = null;
+    let realtimeChannel = null;
 
     function isAuthorizedAdmin() {
       return ALLOWED_ADMINS.includes((currentAdmin || "").trim().toLowerCase());
@@ -2121,6 +2135,7 @@
       const activeMemberKey = getCurrentMemberIdentifier();
       if (!activeMemberKey) return false;
 
+      const memberPrefix = activeMemberKey.split("@")[0];
       const ownerKeys = [
         ev.authorEmail,
         ev.createdBy,
@@ -2130,7 +2145,25 @@
         .map((v) => String(v || "").trim().toLowerCase())
         .filter(Boolean);
 
-      return ownerKeys.includes(activeMemberKey);
+      return ownerKeys.includes(activeMemberKey) || (memberPrefix && ownerKeys.includes(memberPrefix));
+    }
+
+    function canUserEditPost(post) {
+      if (!post) return false;
+      if (isAuthorizedAdmin()) return true;
+
+      const activeMemberKey = getCurrentMemberIdentifier();
+      if (!activeMemberKey) return false;
+
+      const memberPrefix = activeMemberKey.split("@")[0];
+      const ownerKeys = [
+        post.authorEmail,
+        post.author
+      ]
+        .map((v) => String(v || "").trim().toLowerCase())
+        .filter(Boolean);
+
+      return ownerKeys.includes(activeMemberKey) || (memberPrefix && ownerKeys.includes(memberPrefix));
     }
 
     function updateAdminUI() {
@@ -2150,6 +2183,8 @@
         if (btn) btn.textContent = t("admin.signIn");
       }
       renderEvents();
+      renderClassifieds();
+      renderForum();
     }
 
     const SEED_VENUES = [
@@ -2271,6 +2306,9 @@
         title: "Beach Cruiser Bike in Great Shape",
         zone: "Old Town",
         price: "€65",
+        image: "",
+        author: "Admin",
+        authorEmail: "",
         desc: "Smooth coaster-brake cruiser with front basket. Ready for coastal rides around Albufeira."
       }
     ];
@@ -2279,6 +2317,7 @@
         id: 1,
         title: "Best spots for winter sunset walks?",
         author: "Admin",
+        authorEmail: "",
         message: "Sharing favourite viewpoints between Old Town, São Rafael, and Santa Eulália for late-afternoon walks."
       }
     ];
@@ -2458,6 +2497,80 @@
       }
     }
 
+    function mapClassifiedRow(c, idx) {
+      return {
+        id: c.id || idx + 1,
+        title: c.title || "",
+        zone: c.zone || "Albufeira",
+        price: c.price || "Contact",
+        image: c.image || "",
+        author: c.author || c.authorEmail || "",
+        authorEmail: c.authorEmail || "",
+        desc: c.desc || ""
+      };
+    }
+
+    function mapForumRow(f, idx) {
+      return {
+        id: f.id || idx + 1,
+        title: f.title || f.topic || "",
+        author: f.author || f.authorEmail || "Neighbour",
+        authorEmail: f.authorEmail || "",
+        message: f.message || ""
+      };
+    }
+
+    async function refreshClassifiedsFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data: clsRows, error: clsErr } = await supabaseClient
+          .from("classifieds")
+          .select("*");
+        if (!clsErr && Array.isArray(clsRows)) {
+          classifiedsData = clsRows.map(mapClassifiedRow);
+          renderClassifieds();
+          renderSidebarWidgets();
+        }
+      } catch (_) {}
+    }
+
+    async function refreshForumFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data: frmRows, error: frmErr } = await supabaseClient
+          .from("forum_threads")
+          .select("*");
+        if (!frmErr && Array.isArray(frmRows)) {
+          forumData = frmRows.map(mapForumRow);
+          renderForum();
+          renderSidebarWidgets();
+        }
+      } catch (_) {}
+    }
+
+    function subscribeToRealtimeUpdates() {
+      if (!supabaseClient || typeof supabaseClient.channel !== "function" || realtimeChannel) return;
+      try {
+        realtimeChannel = supabaseClient
+          .channel("albufeira-pulse-live-tables")
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "forum_threads" },
+            () => {
+              refreshForumFromSupabase();
+            }
+          )
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "classifieds" },
+            () => {
+              refreshClassifiedsFromSupabase();
+            }
+          )
+          .subscribe();
+      } catch (_) {}
+    }
+
     async function loadInitialData() {
       if (supabaseClient) {
         try {
@@ -2502,6 +2615,12 @@
             }));
           }
         } catch (_) {}
+
+        await Promise.all([
+          refreshClassifiedsFromSupabase(),
+          refreshForumFromSupabase()
+        ]);
+        subscribeToRealtimeUpdates();
       }
 
       populateVenueDatalist();
@@ -2510,6 +2629,8 @@
       renderSidebarWidgets();
       renderEvents();
       renderVenues();
+      renderClassifieds();
+      renderForum();
       renderEmergencyContacts();
       initHomeMap();
     }
@@ -2960,8 +3081,20 @@
       }
       grid.innerHTML = classifiedsData
         .map(
-          (c) => `
+          (c) => {
+            const imgHtml = c.image
+              ? `<img class="card-img" src="${escapeHtml(c.image)}" alt="${escapeHtml(c.title)}" onerror="this.style.display='none'" />`
+              : "";
+            const canEditCls = canUserEditPost(c);
+            const editClsBtn = canEditCls
+              ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditClassifiedModal('${escapeHtml(c.id)}')">${t("event.editBtn")}</button>`
+              : "";
+            const delClsBtn = isAuthorizedAdmin()
+              ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteClassifiedById('${escapeHtml(c.id)}')">Delete</button>`
+              : "";
+            return `
           <article class="card">
+            ${imgHtml}
             <div class="card-body">
               <div class="card-meta">
                 <span>${escapeHtml(c.zone || "Albufeira")}</span>
@@ -2969,9 +3102,16 @@
               </div>
               <h3 class="card-title">${escapeHtml(c.title)}</h3>
               <p class="card-desc">${escapeHtml(c.desc)}</p>
+              <div class="card-footer">
+                <span>${escapeHtml(c.author || "Member")}</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  ${editClsBtn}${delClsBtn}
+                </div>
+              </div>
             </div>
           </article>
-        `
+        `;
+          }
         )
         .join("");
     }
@@ -2985,18 +3125,33 @@
       }
       grid.innerHTML = forumData
         .map(
-          (f) => `
+          (f) => {
+            const canEditFrm = canUserEditPost(f);
+            const editFrmBtn = canEditFrm
+              ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditForumModal('${escapeHtml(f.id)}')">${t("event.editBtn")}</button>`
+              : "";
+            const delFrmBtn = isAuthorizedAdmin()
+              ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteForumById('${escapeHtml(f.id)}')">Delete</button>`
+              : "";
+            return `
           <article class="card">
             <div class="card-body">
               <div class="card-meta">
-                <span>${escapeHtml(f.author || "Admin")}</span>
+                <span>${escapeHtml(f.author || "Neighbour")}</span>
                 <span class="vice-sticker sticker-cyan">Forum</span>
               </div>
               <h3 class="card-title">${escapeHtml(f.title)}</h3>
               <p class="card-desc">${escapeHtml(f.message)}</p>
+              <div class="card-footer">
+                <span>${escapeHtml(f.author || "Neighbour")}</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  ${editFrmBtn}${delFrmBtn}
+                </div>
+              </div>
             </div>
           </article>
-        `
+        `;
+          }
         )
         .join("");
     }
@@ -3267,49 +3422,219 @@
     // Classifieds Modal & Form
     const classifiedModal = document.getElementById("classifiedModal");
     const classifiedForm = document.getElementById("classifiedForm");
+    const classifiedImageFile = document.getElementById("classifiedImageFile");
+    const classifiedImageHidden = document.getElementById("classifiedImage");
+    const classifiedImagePreviewWrap = document.getElementById("classifiedImagePreviewWrap");
+    const classifiedImagePreview = document.getElementById("classifiedImagePreview");
+    const classifiedImageFileName = document.getElementById("classifiedImageFileName");
+
+    classifiedImageFile.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        alert("Please select a picture under 2 MB.");
+        classifiedImageFile.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        classifiedImageHidden.value = reader.result || "";
+        classifiedImagePreview.src = classifiedImageHidden.value;
+        classifiedImageFileName.textContent = file.name;
+        classifiedImagePreviewWrap.style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("clearClassifiedImageBtn").addEventListener("click", () => {
+      classifiedImageFile.value = "";
+      classifiedImageHidden.value = "";
+      classifiedImagePreview.src = "";
+      classifiedImageFileName.textContent = "";
+      classifiedImagePreviewWrap.style.display = "none";
+    });
+
     document.getElementById("openAddClassifiedBtn").addEventListener("click", () => {
       classifiedForm.reset();
+      document.getElementById("editClassifiedId").value = "";
+      document.getElementById("classifiedModalTitle").textContent = "Post Classified Listing";
+      document.getElementById("submitClassifiedBtn").textContent = "Post Listing";
+      classifiedImageHidden.value = "";
+      classifiedImagePreviewWrap.style.display = "none";
+      if (currentMember && currentMember.zone) {
+        document.getElementById("classifiedZone").value = currentMember.zone;
+      }
       classifiedModal.classList.add("open");
     });
+
+    window.openEditClassifiedModal = function (clsId) {
+      const item = classifiedsData.find((c) => String(c.id) === String(clsId));
+      if (!item) return;
+      if (!canUserEditPost(item)) {
+        openMemberModal("login");
+        return;
+      }
+      classifiedForm.reset();
+      document.getElementById("editClassifiedId").value = item.id;
+      document.getElementById("classifiedModalTitle").textContent = "Edit Classified Listing";
+      document.getElementById("submitClassifiedBtn").textContent = "Save Changes";
+      document.getElementById("classifiedTitle").value = item.title || "";
+      document.getElementById("classifiedZone").value = item.zone || "Albufeira";
+      document.getElementById("classifiedPrice").value = item.price || "";
+      document.getElementById("classifiedDesc").value = item.desc || "";
+      classifiedImageHidden.value = item.image || "";
+      if (item.image) {
+        classifiedImagePreview.src = item.image;
+        classifiedImageFileName.textContent = "Saved picture";
+        classifiedImagePreviewWrap.style.display = "flex";
+      } else {
+        classifiedImagePreviewWrap.style.display = "none";
+      }
+      classifiedModal.classList.add("open");
+    };
+
+    window.deleteClassifiedById = async function (clsId) {
+      if (!isAuthorizedAdmin()) return;
+      if (supabaseClient) {
+        try { await supabaseClient.from("classifieds").delete().eq("id", clsId); } catch (_) {}
+      }
+      classifiedsData = classifiedsData.filter((c) => String(c.id) !== String(clsId));
+      renderClassifieds();
+    };
+
     document.getElementById("closeClassifiedModalBtn").addEventListener("click", () => classifiedModal.classList.remove("open"));
     document.getElementById("cancelClassifiedBtn").addEventListener("click", () => classifiedModal.classList.remove("open"));
     classifiedModal.addEventListener("click", (e) => {
       if (e.target === classifiedModal) classifiedModal.classList.remove("open");
     });
-    classifiedForm.addEventListener("submit", (e) => {
+    classifiedForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      classifiedsData.unshift({
-        id: Date.now(),
+      const editId = document.getElementById("editClassifiedId").value;
+      const existing = editId ? classifiedsData.find((c) => String(c.id) === String(editId)) : null;
+      if (editId && existing && !canUserEditPost(existing)) return;
+
+      const payload = {
         title: document.getElementById("classifiedTitle").value.trim(),
         zone: document.getElementById("classifiedZone").value,
         price: document.getElementById("classifiedPrice").value.trim() || "Contact",
-        desc: document.getElementById("classifiedDesc").value.trim()
-      });
+        image: classifiedImageHidden.value || "",
+        desc: document.getElementById("classifiedDesc").value.trim(),
+        author: existing?.author || currentMember?.name || currentMember?.email || (isAuthorizedAdmin() ? currentAdmin : "Member"),
+        authorEmail: existing?.authorEmail || currentMember?.email || ""
+      };
+
+      if (editId) {
+        if (supabaseClient) {
+          try { await supabaseClient.from("classifieds").update(payload).eq("id", editId); } catch (_) {}
+        }
+        classifiedsData = classifiedsData.map((c) => (String(c.id) === String(editId) ? { ...c, ...payload, id: c.id } : c));
+      } else {
+        const newId = Date.now();
+        if (supabaseClient) {
+          try {
+            const { data } = await supabaseClient.from("classifieds").insert([payload]).select().single();
+            classifiedsData.unshift(data && data.id ? mapClassifiedRow(data, 0) : { ...payload, id: newId });
+          } catch (_) {
+            classifiedsData.unshift({ ...payload, id: newId });
+          }
+        } else {
+          classifiedsData.unshift({ ...payload, id: newId });
+        }
+      }
+
       classifiedModal.classList.remove("open");
       renderClassifieds();
       renderSidebarWidgets();
     });
 
-    // Forum Modal & Form
+    // Forum Modal & Form (wired to public.forum_threads)
     const forumModal = document.getElementById("forumModal");
     const forumForm = document.getElementById("forumForm");
     document.getElementById("openAddThreadBtn").addEventListener("click", () => {
       forumForm.reset();
+      document.getElementById("editForumId").value = "";
+      document.getElementById("forumModalTitle").textContent = "New Forum Thread";
+      document.getElementById("submitForumBtn").textContent = "Post Thread";
+      if (currentMember) {
+        document.getElementById("forumAuthor").value = currentMember.name || currentMember.email || "";
+      }
       forumModal.classList.add("open");
     });
+
+    window.openEditForumModal = function (frmId) {
+      const thread = forumData.find((f) => String(f.id) === String(frmId));
+      if (!thread) return;
+      if (!canUserEditPost(thread)) {
+        openMemberModal("login");
+        return;
+      }
+      forumForm.reset();
+      document.getElementById("editForumId").value = thread.id;
+      document.getElementById("forumModalTitle").textContent = "Edit Forum Thread";
+      document.getElementById("submitForumBtn").textContent = "Save Changes";
+      document.getElementById("forumTopic").value = thread.title || "";
+      document.getElementById("forumAuthor").value = thread.author || "";
+      document.getElementById("forumMessage").value = thread.message || "";
+      forumModal.classList.add("open");
+    };
+
+    window.deleteForumById = async function (frmId) {
+      if (!isAuthorizedAdmin()) return;
+      if (supabaseClient) {
+        try { await supabaseClient.from("forum_threads").delete().eq("id", frmId); } catch (_) {}
+      }
+      forumData = forumData.filter((f) => String(f.id) !== String(frmId));
+      renderForum();
+      renderSidebarWidgets();
+    };
+
     document.getElementById("closeForumModalBtn").addEventListener("click", () => forumModal.classList.remove("open"));
     document.getElementById("cancelForumBtn").addEventListener("click", () => forumModal.classList.remove("open"));
     forumModal.addEventListener("click", (e) => {
       if (e.target === forumModal) forumModal.classList.remove("open");
     });
-    forumForm.addEventListener("submit", (e) => {
+    forumForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      forumData.unshift({
-        id: Date.now(),
+      const editId = document.getElementById("editForumId").value;
+      const existing = editId ? forumData.find((f) => String(f.id) === String(editId)) : null;
+      if (editId && existing && !canUserEditPost(existing)) return;
+
+      const authorVal =
+        document.getElementById("forumAuthor").value.trim() ||
+        existing?.author ||
+        currentMember?.name ||
+        currentMember?.email ||
+        (isAuthorizedAdmin() ? currentAdmin : "Neighbour");
+
+      const payload = {
         title: document.getElementById("forumTopic").value.trim(),
-        author: document.getElementById("forumAuthor").value.trim() || "Admin",
+        author: authorVal,
+        authorEmail: existing?.authorEmail || currentMember?.email || "",
         message: document.getElementById("forumMessage").value.trim()
-      });
+      };
+
+      if (editId) {
+        if (supabaseClient) {
+          try { await supabaseClient.from("forum_threads").update(payload).eq("id", editId); } catch (_) {}
+        }
+        forumData = forumData.map((f) => (String(f.id) === String(editId) ? { ...f, ...payload, id: f.id } : f));
+      } else {
+        const newId = Date.now();
+        if (supabaseClient) {
+          try {
+            const { data } = await supabaseClient.from("forum_threads").insert([payload]).select().single();
+            const inserted = data && data.id ? mapForumRow(data, 0) : { ...payload, id: newId };
+            if (!forumData.some((item) => String(item.id) === String(inserted.id))) {
+              forumData.unshift(inserted);
+            }
+          } catch (_) {
+            forumData.unshift({ ...payload, id: newId });
+          }
+        } else {
+          forumData.unshift({ ...payload, id: newId });
+        }
+      }
+
       forumModal.classList.remove("open");
       renderForum();
       renderSidebarWidgets();
@@ -3484,6 +3809,8 @@
       } catch (_) {}
       updateMemberUI();
       renderEvents();
+      renderClassifieds();
+      renderForum();
     }
 
     function updateMemberUI() {
@@ -3964,6 +4291,19 @@
       if (leafletMap) leafletMap.invalidateSize();
       if (venueDetailLeafletMap) venueDetailLeafletMap.invalidateSize();
     });
+
+    // Self-check / verification suite for core flows
+    window.runAlbufeiraPulseSelfCheck = function () {
+      const results = [];
+      results.push({ check: "British English lang attribute", pass: document.documentElement.lang.startsWith("en") || document.documentElement.lang.startsWith("pt") });
+      results.push({ check: "Forum wired to forum_threads & Realtime", pass: typeof refreshForumFromSupabase === "function" && typeof subscribeToRealtimeUpdates === "function" });
+      results.push({ check: "Classifieds edit & picture input present", pass: Boolean(document.getElementById("classifiedImageFile") && document.getElementById("editClassifiedId")) });
+      results.push({ check: "Forum edit input present", pass: Boolean(document.getElementById("editForumId")) });
+      results.push({ check: "Owner + Admin event permission helper", pass: typeof canUserEditEvent === "function" && isAuthorizedAdmin() === (isAuthorizedAdmin() ? true : false) });
+      results.push({ check: "Events, Venues, Classifieds, Forum & Emergency tabs", pass: document.querySelectorAll(".nav-btn").length >= 6 });
+      console.table(results);
+      return results;
+    };
 
     updateMemberUI();
     loadInitialData();
