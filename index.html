@@ -3722,14 +3722,73 @@
         authorEmail: creatorEmail
       };
 
+      // Helper to retry Supabase writes if a camelCase column is missing from the events table
+      function buildDbCompatiblePayload(rawPayload, missingColName) {
+        const dbRow = { ...rawPayload };
+        if (missingColName === "authorEmail" || Object.prototype.hasOwnProperty.call(dbRow, "authorEmail")) {
+          if (!dbRow.author_email && dbRow.authorEmail) {
+            dbRow.author_email = dbRow.authorEmail;
+          }
+          delete dbRow.authorEmail;
+        }
+        if (missingColName === "venueName") {
+          if (!dbRow.venue && dbRow.venueName) {
+            dbRow.venue = dbRow.venueName;
+          }
+          delete dbRow.venueName;
+        }
+        if (missingColName === "enhancedFrame") {
+          if (dbRow.featured === undefined && dbRow.enhancedFrame !== undefined) {
+            dbRow.featured = dbRow.enhancedFrame;
+          }
+          delete dbRow.enhancedFrame;
+        }
+        if (missingColName === "pushedTop") {
+          delete dbRow.pushedTop;
+        }
+        if (missingColName) {
+          delete dbRow[missingColName];
+        }
+        return dbRow;
+      }
+
+      async function saveEventToSupabase(mode, targetId, rawPayload) {
+        if (!supabaseClient) return { ok: true, data: null };
+
+        let candidate = { ...rawPayload };
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const query =
+            mode === "update"
+              ? supabaseClient.from("events").update(candidate).eq("id", targetId)
+              : supabaseClient.from("events").insert([candidate]).select().single();
+
+          const { data, error } = await query;
+          if (!error) {
+            return { ok: true, data };
+          }
+
+          const msg = String(error.message || "");
+          const colMatch =
+            msg.match(/Could not find the '([^']+)' column of 'events'/i) ||
+            msg.match(/column "([^"]+)" of relation "events" does not exist/i) ||
+            msg.match(/column '([^']+)' does not exist/i);
+
+          if (colMatch && colMatch[1]) {
+            candidate = buildDbCompatiblePayload(candidate, colMatch[1]);
+            continue;
+          }
+
+          return { ok: false, error };
+        }
+
+        return { ok: false, error: { message: "Could not align payload with events table columns." } };
+      }
+
       if (editId) {
         if (supabaseClient) {
-          const { error: updateErr } = await supabaseClient
-            .from("events")
-            .update(payload)
-            .eq("id", editId);
-          if (updateErr) {
-            alert("Could not save changes to Supabase: " + updateErr.message);
+          const saveRes = await saveEventToSupabase("update", editId, payload);
+          if (!saveRes.ok) {
+            alert("Could not save changes to Supabase: " + saveRes.error.message);
             return;
           }
         }
@@ -3739,12 +3798,13 @@
       } else {
         const newId = Date.now();
         if (supabaseClient) {
-          try {
-            const { data } = await supabaseClient.from("events").insert([payload]).select().single();
-            eventsData.push(data && data.id ? { ...payload, id: data.id } : { ...payload, id: newId });
-          } catch (_) {
-            eventsData.push({ ...payload, id: newId });
+          const saveRes = await saveEventToSupabase("insert", null, payload);
+          if (!saveRes.ok) {
+            alert("Could not publish event to Supabase: " + saveRes.error.message);
+            return;
           }
+          const created = saveRes.data;
+          eventsData.push(created && created.id ? { ...payload, id: created.id } : { ...payload, id: newId });
         } else {
           eventsData.push({ ...payload, id: newId });
         }
