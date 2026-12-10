@@ -637,6 +637,27 @@
       opacity: 0.52;
     }
 
+    .card.enhanced-frame {
+      border: 2px solid var(--neon-amber);
+      box-shadow: 0 0 0 1px rgba(255, 42, 133, 0.35), 0 10px 28px rgba(255, 184, 0, 0.22);
+      background: linear-gradient(160deg, rgba(255, 42, 133, 0.11), rgba(18, 22, 41, 0.96) 35%, rgba(0, 240, 255, 0.08));
+    }
+
+    .enhanced-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #090b16;
+      background: linear-gradient(135deg, var(--neon-amber), #ff9e00);
+    }
+
     .event-card-clickable,
     .venue-card-clickable {
       cursor: pointer;
@@ -1896,15 +1917,16 @@
             </select>
           </div>
 
-          <div class="form-group full">
-            <label for="eventImageFile">Upload Event Flyer / Poster (JPG only, max 3 MB)</label>
-            <input id="eventImageFile" type="file" accept=".jpg,.jpeg,image/jpeg" />
-            <input id="eventImage" name="image" type="hidden" />
-            <div id="eventImagePreviewWrap" style="display:none; margin-top:8px; align-items:center; gap:10px;">
-              <img id="eventImagePreview" alt="Selected JPG preview" style="width:72px; height:72px; object-fit:contain; background:#070913; border-radius:8px; border:1px solid var(--border-subtle);" />
-              <span id="eventImageFileName" style="font-size:0.78rem; color:var(--neon-cyan);"></span>
-              <button id="clearEventImageBtn" class="btn-secondary" type="button" style="padding:4px 10px; font-size:0.75rem;">Remove</button>
-            </div>
+          <div class="form-group full" id="adminEnhanceEventGroup" style="padding: 10px 12px; border-radius: 12px; background: rgba(255, 184, 0, 0.08); border: 1px solid rgba(255, 184, 0, 0.35);">
+            <span style="font-size: 0.76rem; font-weight: 800; color: var(--neon-amber); text-transform: uppercase; letter-spacing: 0.04em;">Admin Event Enhancement</span>
+            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 6px; color: var(--text-main);">
+              <input id="eventHighlightFrameToggle" type="checkbox" style="width: auto;" />
+              <span>Highlight with Spotlight Frame (e.g., Carpe Nox, drone show &amp; fireworks)</span>
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 6px; color: var(--text-main);">
+              <input id="eventPushTopToggle" type="checkbox" style="width: auto;" />
+              <span>Push event to the top of the list</span>
+            </label>
           </div>
 
           <div class="form-group full">
@@ -2854,9 +2876,7 @@
           const { data: evRows, error: evErr } = await supabaseClient
             .from("events")
             .select("*")
-            .order("date", { ascending: true });
-
-          if (!evErr && Array.isArray(evRows) && evRows.length > 0) {
+          if (supabaseClient && Array.isArray(evRows) && evRows.length > 0) {
             const mappedRows = evRows.map((row) => ({
               id: row.id,
               title: row.title || "",
@@ -2869,6 +2889,8 @@
               fee: row.fee || "Free",
               image: row.image || "",
               desc: row.desc || "",
+              enhancedFrame: Boolean(row.enhancedFrame ?? row.enhanced_frame ?? row.featured),
+              pushedTop: Boolean(row.pushedTop ?? row.pushed_top),
               author: row.author || row.created_by || row.user_email || "",
               authorEmail: row.authorEmail || row.user_email || row.created_by || ""
             }));
@@ -3076,14 +3098,26 @@
           const dk = normalizeDateKey(ev.date);
           return !dk || dk >= todayIso;
         });
-        upcoming.sort((a, b) => normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date)));
+        upcoming.sort((a, b) => {
+          const pushDiff = Number(Boolean(b.pushedTop)) - Number(Boolean(a.pushedTop));
+          if (pushDiff !== 0) return pushDiff;
+          return normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date));
+        });
         filtered = upcoming.length > 0 ? upcoming : filtered;
       } else if (activeSpotlight === "HOLIDAYS") {
         const holidays = filtered.filter(isHolidaySeasonEvent);
-        holidays.sort((a, b) => normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date)));
+        holidays.sort((a, b) => {
+          const pushDiff = Number(Boolean(b.pushedTop)) - Number(Boolean(a.pushedTop));
+          if (pushDiff !== 0) return pushDiff;
+          return normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date));
+        });
         filtered = holidays;
       } else {
-        filtered.sort((a, b) => normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date)));
+        filtered.sort((a, b) => {
+          const pushDiff = Number(Boolean(b.pushedTop)) - Number(Boolean(a.pushedTop));
+          if (pushDiff !== 0) return pushDiff;
+          return normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date));
+        });
       }
 
       if (!filtered.length) {
@@ -3114,14 +3148,22 @@
             : "";
 
           const adminActionsHtml = `${editBtnHtml}${deleteBtnHtml}`;
+          const isFramed = Boolean(ev.enhancedFrame);
+          const isPushed = Boolean(ev.pushedTop);
+          const enhanceBadgeHtml = (isFramed || isPushed)
+            ? `<span class="enhanced-ribbon">★ ${isPushed && isFramed ? "Spotlight • Top" : isPushed ? "Pushed Top" : "Spotlight"}</span>`
+            : "";
 
           return `
-            <article class="card event-card-clickable" onclick="openEventDetailModal('${escapeHtml(ev.id)}')" title="Click to view full event &amp; poster">
+            <article class="card event-card-clickable${isFramed ? " enhanced-frame" : ""}" onclick="openEventDetailModal('${escapeHtml(ev.id)}')" title="Click to view full event &amp; poster">
               ${imgHtml}
               <div class="card-body">
                 <div class="card-meta">
                   <span>${escapeHtml(ev.date || "TBA")} • ${escapeHtml(ev.time || "")}</span>
-                  <span class="vice-sticker sticker-pink">${escapeHtml(ev.category || "EVENT")}</span>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    ${enhanceBadgeHtml}
+                    <span class="vice-sticker sticker-pink">${escapeHtml(ev.category || "EVENT")}</span>
+                  </div>
                 </div>
                 <h3 class="card-title">${escapeHtml(ev.title)}</h3>
                 <p style="font-size: 0.84rem; color: var(--neon-amber); font-weight: 600;">
@@ -3508,40 +3550,46 @@
     const eventForm = document.getElementById("eventForm");
     const repeatToggle = document.getElementById("eventRepeatToggle");
     const repeatWrap = document.getElementById("eventRepeatOptionsWrap");
+    const highlightFrameToggle = document.getElementById("eventHighlightFrameToggle");
+    const pushTopToggle = document.getElementById("eventPushTopToggle");
     const eventImageFile = document.getElementById("eventImageFile");
     const eventImageHidden = document.getElementById("eventImage");
     const eventImagePreviewWrap = document.getElementById("eventImagePreviewWrap");
     const eventImagePreview = document.getElementById("eventImagePreview");
     const eventImageFileName = document.getElementById("eventImageFileName");
 
-    repeatToggle.addEventListener("change", () => {
-      repeatWrap.style.display = repeatToggle.checked ? "flex" : "none";
-    });
+    if (repeatToggle && repeatWrap) {
+      repeatToggle.addEventListener("change", () => {
+        repeatWrap.style.display = repeatToggle.checked ? "flex" : "none";
+      });
+    }
 
-    eventImageFile.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (file.size > 3 * 1024 * 1024) {
-        alert("Please select a JPG image under 3 MB.");
-        eventImageFile.value = "";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        eventImageHidden.value = reader.result || "";
-        eventImagePreview.src = eventImageHidden.value;
-        eventImageFileName.textContent = file.name;
-        eventImagePreviewWrap.style.display = "flex";
-      };
-      reader.readAsDataURL(file);
-    });
+    if (eventImageFile) {
+      eventImageFile.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (file.size > 3 * 1024 * 1024) {
+          alert("Please select a JPG image under 3 MB.");
+          eventImageFile.value = "";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (eventImageHidden) eventImageHidden.value = reader.result || "";
+          if (eventImagePreview) eventImagePreview.src = eventImageHidden ? eventImageHidden.value : "";
+          if (eventImageFileName) eventImageFileName.textContent = file.name;
+          if (eventImagePreviewWrap) eventImagePreviewWrap.style.display = "flex";
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
-    document.getElementById("clearEventImageBtn").addEventListener("click", () => {
-      eventImageFile.value = "";
-      eventImageHidden.value = "";
-      eventImagePreview.src = "";
-      eventImageFileName.textContent = "";
-      eventImagePreviewWrap.style.display = "none";
+    document.getElementById("clearEventImageBtn")?.addEventListener("click", () => {
+      if (eventImageFile) eventImageFile.value = "";
+      if (eventImageHidden) eventImageHidden.value = "";
+      if (eventImagePreview) eventImagePreview.src = "";
+      if (eventImageFileName) eventImageFileName.textContent = "";
+      if (eventImagePreviewWrap) eventImagePreviewWrap.style.display = "none";
     });
 
     window.openAddEventModal = function () {
@@ -3551,9 +3599,11 @@
       document.getElementById("editEventId").value = "";
       eventForm.reset();
       document.getElementById("eventDate").value = getLocalTodayIso();
-      repeatWrap.style.display = "none";
-      eventImageHidden.value = "";
-      eventImagePreviewWrap.style.display = "none";
+      if (repeatWrap) repeatWrap.style.display = "none";
+      if (highlightFrameToggle) highlightFrameToggle.checked = false;
+      if (pushTopToggle) pushTopToggle.checked = false;
+      if (eventImageHidden) eventImageHidden.value = "";
+      if (eventImagePreviewWrap) eventImagePreviewWrap.style.display = "none";
       eventModal.classList.add("open");
     };
 
@@ -3575,12 +3625,14 @@
       document.getElementById("eventFee").value = ev.fee || "Free";
       document.getElementById("eventCategory").value = ev.category || "MARKETS";
       document.getElementById("eventDesc").value = ev.desc || "";
-      eventImageHidden.value = ev.image || "";
-      if (ev.image) {
+      if (highlightFrameToggle) highlightFrameToggle.checked = Boolean(ev.enhancedFrame);
+      if (pushTopToggle) pushTopToggle.checked = Boolean(ev.pushedTop);
+      if (eventImageHidden) eventImageHidden.value = ev.image || "";
+      if (ev.image && eventImagePreview && eventImageFileName && eventImagePreviewWrap) {
         eventImagePreview.src = ev.image;
         eventImageFileName.textContent = "Existing flyer";
         eventImagePreviewWrap.style.display = "flex";
-      } else {
+      } else if (eventImagePreviewWrap) {
         eventImagePreviewWrap.style.display = "none";
       }
       eventModal.classList.add("open");
@@ -3660,8 +3712,10 @@
         time: document.getElementById("eventTime").value,
         fee: document.getElementById("eventFee").value.trim() || "Free",
         category: document.getElementById("eventCategory").value,
-        image: document.getElementById("eventImage").value || "",
+        image: eventImageHidden ? (eventImageHidden.value || "") : "",
         desc: document.getElementById("eventDesc").value.trim(),
+        enhancedFrame: Boolean(highlightFrameToggle && highlightFrameToggle.checked),
+        pushedTop: Boolean(pushTopToggle && pushTopToggle.checked),
         lat,
         lng,
         author: creatorLabel,
