@@ -1369,7 +1369,7 @@
               title="Albufeira Pulse Home"
             />
           </div>
-          <span class="brand-title">Albufeira Pulse</span>
+          <h1 class="brand-title">Albufeira Pulse</h1>
         </div>
       </div>
 
@@ -2124,6 +2124,7 @@
         <p id="memberAuthHint" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 10px;">
           Guests can browse freely. Log in or create a free account to add, edit, or delete events and posts.
         </p>
+        <p id="memberAuthStatus" role="status" aria-live="polite" style="font-size: 0.78rem; color: var(--neon-cyan); margin-top: 6px;"></p>
 
         <div class="modal-actions">
           <button id="cancelMemberBtn" class="btn-secondary" type="button">Cancel</button>
@@ -2482,7 +2483,8 @@
         desc: "Smooth coaster-brake cruiser with front basket. Ready for coastal rides around Albufeira."
       }
     ];
-    let forumData = [
+    const FORUM_STORAGE_KEY = "albufeira_pulse_forum_threads_v1";
+    const DEFAULT_FORUM_THREADS = [
       {
         id: 1,
         title: "Best spots for winter sunset walks?",
@@ -2491,6 +2493,25 @@
         message: "Sharing favourite viewpoints between Old Town, São Rafael, and Santa Eulália for late-afternoon walks."
       }
     ];
+
+    function loadLocalForumThreads() {
+      try {
+        const raw = localStorage.getItem(FORUM_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map(mapForumRow);
+        }
+      } catch (_) {}
+      return DEFAULT_FORUM_THREADS.slice();
+    }
+
+    function saveLocalForumThreads(threads) {
+      try {
+        localStorage.setItem(FORUM_STORAGE_KEY, JSON.stringify(Array.isArray(threads) ? threads : []));
+      } catch (_) {}
+    }
+
+    let forumData = loadLocalForumThreads();
 
     let activeCategory = "ALL";
     let activeZone = "ALL";
@@ -2503,11 +2524,10 @@
     let searchLocationFilter = "ALL";
     let calViewYear = new Date().getFullYear();
     let calViewMonth = new Date().getMonth();
-
-    let leafletMap = null;
-    let mapMarkersLayer = null;
     let homeLeafletMap = null;
     let homeMarkersLayer = null;
+    let leafletMap = null;
+    let mapMarkersLayer = null;
     let venueDetailLeafletMap = null;
     let venueDetailMarkerLayer = null;
 
@@ -2539,6 +2559,13 @@
       return (Array.isArray(list) ? list : []).filter(
         (ev) => !deletedEventIds.has(String(ev.id)) && !isPastEventRecord(ev, todayIso)
       );
+    }
+
+    function refreshAllEventViews() {
+      syncMapDateInputs();
+      renderSidebarWidgets();
+      renderEvents();
+      renderVenues();
     }
 
     async function purgePastEventsFromSupabase(pastEvents) {
@@ -2593,10 +2620,7 @@
           await purgePastEventsFromSupabase(pastEvents);
 
           if (eventsData.length !== beforeCount) {
-            syncMapDateInputs();
-            renderSidebarWidgets();
-            renderEvents();
-            renderVenues();
+            refreshAllEventViews();
             initHomeMap();
             initOrUpdateMap();
           }
@@ -2765,10 +2789,80 @@
       return {
         id: f.id || idx + 1,
         title: f.title || f.topic || "",
-        author: f.author || f.authorEmail || "Neighbour",
-        authorEmail: f.authorEmail || "",
-        message: f.message || ""
+        author: f.author || f.authorEmail || f.author_email || "Neighbour",
+        authorEmail: f.authorEmail || f.author_email || "",
+        message: f.message || f.body || f.content || ""
       };
+    }
+
+    function mergeForumThreads(remoteRows, localRows) {
+      const seen = new Set();
+      const merged = [];
+      [...(Array.isArray(remoteRows) ? remoteRows : []), ...(Array.isArray(localRows) ? localRows : [])].forEach((row, idx) => {
+        const mapped = mapForumRow(row, idx);
+        const key = `${String(mapped.id)}::${normalizeNameKey(mapped.title)}`;
+        const idKey = `id:${String(mapped.id)}`;
+        const contentKey = `txt:${normalizeNameKey(mapped.title)}|${normalizeNameKey(mapped.message)}`;
+        if (seen.has(key) || seen.has(idKey) || seen.has(contentKey)) return;
+        seen.add(key);
+        seen.add(idKey);
+        seen.add(contentKey);
+        merged.push(mapped);
+      });
+      return merged;
+    }
+
+    function buildForumCompatiblePayload(rawPayload, missingColName) {
+      const dbRow = { ...rawPayload };
+      if (missingColName === "authorEmail" || Object.prototype.hasOwnProperty.call(dbRow, "authorEmail")) {
+        if (!dbRow.author_email && dbRow.authorEmail) {
+          dbRow.author_email = dbRow.authorEmail;
+        }
+        delete dbRow.authorEmail;
+      }
+      if (missingColName === "title" && dbRow.title) {
+        dbRow.topic = dbRow.title;
+      }
+      if (missingColName === "message" && dbRow.message) {
+        dbRow.content = dbRow.message;
+      }
+      if (missingColName) {
+        delete dbRow[missingColName];
+      }
+      return dbRow;
+    }
+
+    async function saveForumThreadToSupabase(mode, targetId, rawPayload) {
+      if (!supabaseClient) return { ok: false, data: null, error: { message: "Offline mode" } };
+
+      let candidate = { ...rawPayload };
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const query =
+          mode === "update"
+            ? supabaseClient.from("forum_threads").update(candidate).eq("id", targetId).select()
+            : supabaseClient.from("forum_threads").insert([candidate]).select();
+
+        const { data, error } = await query;
+        if (!error) {
+          const row = Array.isArray(data) ? data[0] : data;
+          return { ok: true, data: row || null };
+        }
+
+        const msg = String(error.message || "");
+        const colMatch =
+          msg.match(/Could not find the '([^']+)' column of 'forum_threads'/i) ||
+          msg.match(/column "([^"]+)" of relation "forum_threads" does not exist/i) ||
+          msg.match(/column '([^']+)' does not exist/i);
+
+        if (colMatch && colMatch[1]) {
+          candidate = buildForumCompatiblePayload(candidate, colMatch[1]);
+          continue;
+        }
+
+        return { ok: false, data: null, error };
+      }
+
+      return { ok: false, data: null, error: { message: "Could not align forum payload with table columns." } };
     }
 
     async function refreshClassifiedsFromSupabase() {
@@ -2790,9 +2884,13 @@
       try {
         const { data: frmRows, error: frmErr } = await supabaseClient
           .from("forum_threads")
-          .select("*");
+          .select("*")
+          .order("id", { ascending: false });
         if (!frmErr && Array.isArray(frmRows)) {
-          forumData = frmRows.map(mapForumRow);
+          const mappedRemote = frmRows.map(mapForumRow);
+          const localCached = loadLocalForumThreads().filter((item) => String(item.id) !== "1");
+          forumData = mergeForumThreads(mappedRemote, localCached);
+          saveLocalForumThreads(forumData);
           renderForum();
           renderSidebarWidgets();
         }
@@ -3380,35 +3478,32 @@
           grid.innerHTML = `<div class="empty-state">${t("venue.empty")}</div>`;
         } else {
           grid.innerHTML = activeVenues
-            .map((v, idx) => {
-              const eventBadges = v.events
-                .map((e) => `<span class="vice-sticker sticker-amber">${escapeHtml(e.title)}</span>`)
-                .join(" ");
-              const gmapsUrl = buildGoogleMapsUrl(v);
-              return `
-                <article class="card venue-card-clickable" onclick="openVenueCardByIndex(${idx})" title="Click to view venue card, map &amp; events">
-                  <div class="card-body">
-                    <div class="card-meta">
-                      <span>${escapeHtml(v.zone || "Albufeira")}</span>
-                      <span class="vice-sticker sticker-cyan">${escapeHtml(v.category || "Venue")}</span>
-                    </div>
-                    <h3 class="card-title">${escapeHtml(v.name)}</h3>
-                    <p class="card-desc">${escapeHtml(v.address || "Albufeira, Portugal")}</p>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px;">${eventBadges}</div>
-                    <div class="card-footer">
-                      <span>GPS: ${Number(v.lat).toFixed(4)}, ${Number(v.lng).toFixed(4)}</span>
-                      <a class="gmaps-link-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Google Maps ↗</a>
-                    </div>
-                  </div>
-                </article>
-              `;
-            })
-            .join("");
+        .map((v, idx) => {
+          const eventBadges = v.events
+            .map((e) => `<span class="vice-sticker sticker-amber">${escapeHtml(e.title)}</span>`)
+            .join(" ");
+          const gmapsUrl = buildGoogleMapsUrl(v);
+          return `
+            <article class="card venue-card-clickable" onclick="openVenueCardByIndex(${idx})" title="Click to view venue card, map &amp; events">
+              <div class="card-body">
+                <div class="card-meta">
+                  <span>${escapeHtml(v.zone || "Albufeira")}</span>
+                  <span class="vice-sticker sticker-cyan">${escapeHtml(v.category || "Venue")}</span>
+                </div>
+                <h3 class="card-title">${escapeHtml(v.name)}</h3>
+                <p class="card-desc">${escapeHtml(v.address || "Albufeira, Portugal")}</p>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">${eventBadges}</div>
+                <div class="card-footer">
+                  <span>GPS: ${Number(v.lat).toFixed(4)}, ${Number(v.lng).toFixed(4)}</span>
+                  <a class="gmaps-link-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Google Maps ↗</a>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
         }
       }
-
-      initOrUpdateMap();
-      initHomeMap();
     }
 
     function renderClassifieds() {
@@ -4042,6 +4137,7 @@
         try { await supabaseClient.from("forum_threads").delete().eq("id", frmId); } catch (_) {}
       }
       forumData = forumData.filter((f) => String(f.id) !== String(frmId));
+      saveLocalForumThreads(forumData);
       renderForum();
       renderSidebarWidgets();
     };
@@ -4074,26 +4170,24 @@
 
       if (editId) {
         if (supabaseClient) {
-          try { await supabaseClient.from("forum_threads").update(payload).eq("id", editId); } catch (_) {}
+          await saveForumThreadToSupabase("update", editId, payload);
         }
         forumData = forumData.map((f) => (String(f.id) === String(editId) ? { ...f, ...payload, id: f.id } : f));
       } else {
         const newId = Date.now();
+        let inserted = { ...payload, id: newId };
         if (supabaseClient) {
-          try {
-            const { data } = await supabaseClient.from("forum_threads").insert([payload]).select().single();
-            const inserted = data && data.id ? mapForumRow(data, 0) : { ...payload, id: newId };
-            if (!forumData.some((item) => String(item.id) === String(inserted.id))) {
-              forumData.unshift(inserted);
-            }
-          } catch (_) {
-            forumData.unshift({ ...payload, id: newId });
+          const res = await saveForumThreadToSupabase("insert", null, payload);
+          if (res.ok && res.data && res.data.id) {
+            inserted = mapForumRow(res.data, 0);
           }
-        } else {
-          forumData.unshift({ ...payload, id: newId });
+        }
+        if (!forumData.some((item) => String(item.id) === String(inserted.id))) {
+          forumData.unshift(inserted);
         }
       }
 
+      saveLocalForumThreads(forumData);
       forumModal.classList.remove("open");
       renderForum();
       renderSidebarWidgets();
@@ -4511,8 +4605,9 @@
     if (forgotMemberPasswordBtn) {
       forgotMemberPasswordBtn.addEventListener("click", async () => {
         const email = (document.getElementById("memberEmailInput").value || "").trim().toLowerCase();
+        const statusEl = document.getElementById("memberAuthStatus");
         if (!email) {
-          alert("Please enter your email address in the Email box first, then click Forgot password?");
+          if (statusEl) statusEl.textContent = "Please enter your email address first, then click Forgot password?.";
           return;
         }
 
@@ -4521,7 +4616,7 @@
             const redirectTo = `${window.location.origin}${window.location.pathname}`;
             const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
             if (!error) {
-              alert(`Password reset link sent to ${email} via Supabase Auth! Check inbox and spam.`);
+              if (statusEl) statusEl.textContent = `Password reset link sent to ${email}. Check your inbox and spam folder.`;
               return;
             }
           } catch (_) {}
@@ -4533,16 +4628,18 @@
           const newPw = prompt(`Enter a new password for ${email} (8+ chars + special character):`);
           if (!newPw) return;
           if (!isStrongMemberPassword(newPw)) {
-            alert("Password must be at least 8 characters and include at least one special character.");
+            if (statusEl) statusEl.textContent = "Password must be at least 8 characters and include at least one special character.";
             return;
           }
           accounts[existingIdx].password = newPw;
           saveMemberAccounts(accounts);
-          alert(`Password updated for ${email}. You can log in now.`);
+          if (statusEl) statusEl.textContent = `Password updated for ${email}. You can log in now.`;
           return;
         }
 
-        alert(`If ${email} is registered in Supabase Auth, check your Supabase Dashboard -> Authentication -> Users -> select the user -> Send password recovery (or Reset password) to set a new password.`);
+        if (statusEl) {
+          statusEl.textContent = `If ${email} is registered in Supabase Auth, use Supabase Authentication -> Users -> Send password recovery.`;
+        }
       });
     }
 
