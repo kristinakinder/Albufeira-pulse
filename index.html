@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/png" href="./Klaus-favicon.png" />
+  <link rel="icon" type="image/png" href="./Nelson-favicon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -128,7 +128,7 @@
       display: block;
       cursor: pointer;
       transform-origin: 50% 80%;
-      animation: klausBeachBob 3.2s ease-in-out infinite;
+      animation: nelsonBeachBob 3.2s ease-in-out infinite;
       filter: drop-shadow(0 3px 10px rgba(0, 240, 255, 0.24));
       transition: transform 0.2s ease;
     }
@@ -138,21 +138,21 @@
     }
 
     .brand-mascot.waving {
-      animation: klausCheersWave 0.85s ease-in-out 2;
+      animation: nelsonCheersWave 0.85s ease-in-out 2;
     }
 
-    @keyframes klausBeachBob {
+    @keyframes nelsonBeachBob {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       50% { transform: translateY(-2.5px) rotate(-1.5deg); }
     }
 
-    @keyframes klausCheersWave {
+    @keyframes nelsonCheersWave {
       0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
       25% { transform: translateY(-4px) rotate(-6deg) scale(1.06); }
       60% { transform: translateY(-2px) rotate(5deg) scale(1.05); }
     }
 
-    .klaus-speech-bubble {
+    .nelson-speech-bubble {
       position: fixed;
       top: 158px;
       left: 20px;
@@ -174,13 +174,13 @@
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
-    .klaus-speech-bubble.visible {
+    .nelson-speech-bubble.visible {
       opacity: 1;
       transform: translateY(0) scale(1);
       pointer-events: auto;
     }
 
-    .klaus-speech-bubble::before {
+    .nelson-speech-bubble::before {
       content: "";
       position: absolute;
       top: -7px;
@@ -193,7 +193,7 @@
       transform: rotate(45deg);
     }
 
-    .klaus-bubble-top {
+    .nelson-bubble-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -201,7 +201,7 @@
       margin-bottom: 4px;
     }
 
-    .klaus-bubble-tag {
+    .nelson-bubble-tag {
       font-family: 'Outfit', sans-serif;
       font-size: 0.65rem;
       font-weight: 800;
@@ -210,13 +210,13 @@
       color: var(--neon-amber);
     }
 
-    .klaus-bubble-actions {
+    .nelson-bubble-actions {
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
 
-    .klaus-edit-btn {
+    .nelson-edit-btn {
       background: rgba(0, 240, 255, 0.16);
       color: var(--neon-cyan);
       border: 1px solid rgba(0, 240, 255, 0.55);
@@ -228,12 +228,12 @@
       cursor: pointer;
     }
 
-    .klaus-edit-btn:hover {
+    .nelson-edit-btn:hover {
       background: var(--neon-cyan);
       color: #07111a;
     }
 
-    .klaus-bubble-close {
+    .nelson-bubble-close {
       background: none;
       border: none;
       color: var(--text-muted);
@@ -244,7 +244,7 @@
       line-height: 1;
     }
 
-    .klaus-bubble-close:hover {
+    .nelson-bubble-close:hover {
       color: var(--text-main);
     }
 
@@ -337,7 +337,7 @@
       .brand-title {
         font-size: 1.15rem;
       }
-      .klaus-speech-bubble {
+      .nelson-speech-bubble {
         top: 176px;
         left: 12px;
       }
@@ -979,7 +979,7 @@
       margin-top: 16px;
     }
 
-    .klaus-tip-row {
+    .nelson-tip-row {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -1364,8 +1364,8 @@
             <img
               id="brandMascotImg"
               class="brand-mascot"
-              src="./Klaus-logo.svg"
-              alt="Klaus — Albufeira-Pulse.com Home Mascot"
+              src="./Nelson-logo.svg"
+              alt="Nelson — Albufeira-Pulse.com Home Mascot"
               title="Albufeira Pulse Home"
             />
           </div>
@@ -1397,15 +1397,15 @@
     </div>
   </header>
 
-  <div id="klausSpeechBubble" class="klaus-speech-bubble" role="status" aria-live="polite">
-    <div class="klaus-bubble-top">
-      <span class="klaus-bubble-tag">Klaus • Beach Tip</span>
-      <div class="klaus-bubble-actions">
-        <button id="openKlausEditBtn" class="klaus-edit-btn" type="button" style="display:none;">Edit Klaus</button>
-        <button id="klausBubbleCloseBtn" class="klaus-bubble-close" type="button" aria-label="Dismiss tip">✕</button>
+  <div id="nelsonSpeechBubble" class="nelson-speech-bubble" role="status" aria-live="polite">
+    <div class="nelson-bubble-top">
+      <span class="nelson-bubble-tag">Nelson • Beach Tip</span>
+      <div class="nelson-bubble-actions">
+        <button id="openNelsonEditBtn" class="nelson-edit-btn" type="button" style="display:none;">Edit Nelson</button>
+        <button id="nelsonBubbleCloseBtn" class="nelson-bubble-close" type="button" aria-label="Dismiss tip">✕</button>
       </div>
     </div>
-    <div id="klausSpeechText">Cold beer &amp; hot tips in Albufeira! Tap me anytime.</div>
+    <div id="nelsonSpeechText">Cold beer &amp; hot tips in Albufeira! Tap me anytime.</div>
   </div>
 
   <main>
@@ -1725,7 +1725,7 @@
       </div>
 
       <div id="eventDetailPosterWrap" class="full-poster-frame" style="display:none;">
-        <img id="eventDetailPosterImg" class="full-poster-img" src="./Klaus-logo.svg" alt="" />
+        <img id="eventDetailPosterImg" class="full-poster-img" src="./Nelson-logo.svg" alt="" />
       </div>
 
       <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.86rem; color:var(--neon-cyan); font-weight:700; margin-bottom:10px;">
@@ -2021,28 +2021,28 @@
     </div>
   </div>
 
-  <!-- KLAUS SPEECH BUBBLE EDITOR MODAL (LOGGED-IN MEMBERS) -->
-  <div id="klausEditorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="klausEditorTitle">
+  <!-- NELSON SPEECH BUBBLE EDITOR MODAL (LOGGED-IN MEMBERS) -->
+  <div id="nelsonEditorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nelsonEditorTitle">
     <div class="modal-box" style="max-width: 520px;">
       <div class="modal-header">
-        <h3 id="klausEditorTitle" style="font-size: 1.2rem;">Klaus's Beach Tips &amp; Advice</h3>
-        <button id="closeKlausEditorBtn" class="btn-secondary" type="button">✕</button>
+        <h3 id="nelsonEditorTitle" style="font-size: 1.2rem;">Nelson's Beach Tips &amp; Advice</h3>
+        <button id="closeNelsonEditorBtn" class="btn-secondary" type="button">✕</button>
       </div>
 
       <div class="form-group" style="margin-bottom: 12px;">
-        <label for="newKlausTipInput">Add New Klaus Advice</label>
+        <label for="newNelsonTipInput">Add New Nelson Advice</label>
         <div style="display:flex; gap:8px;">
-          <input id="newKlausTipInput" type="text" placeholder="Type a new tip from Klaus..." />
-          <button id="addKlausTipBtn" class="btn-edit" type="button">+ Add</button>
+          <input id="newNelsonTipInput" type="text" placeholder="Type a new tip from Nelson..." />
+          <button id="addNelsonTipBtn" class="btn-edit" type="button">+ Add</button>
         </div>
       </div>
 
-      <div id="klausTipsEditorList" style="max-height: 260px; overflow-y: auto; margin-bottom: 10px;"></div>
+      <div id="nelsonTipsEditorList" style="max-height: 260px; overflow-y: auto; margin-bottom: 10px;"></div>
 
       <div class="modal-actions">
-        <button id="resetKlausTipsBtn" class="btn-secondary" type="button">Reset Defaults</button>
-        <button id="cancelKlausEditorBtn" class="btn-secondary" type="button">Cancel</button>
-        <button id="saveKlausTipsBtn" class="btn-primary" type="button">Save Advice</button>
+        <button id="resetNelsonTipsBtn" class="btn-secondary" type="button">Reset Defaults</button>
+        <button id="cancelNelsonEditorBtn" class="btn-secondary" type="button">Cancel</button>
+        <button id="saveNelsonTipsBtn" class="btn-primary" type="button">Save Advice</button>
       </div>
     </div>
   </div>
@@ -2165,15 +2165,15 @@
   <button id="mobileFabAddEvent" class="mobile-fab-add" type="button" aria-label="Add Event or Venue">+</button>
 
   <script>
-    const KLAUS_LOGO_SRC = "./Klaus-logo.svg";
-    const KLAUS_FALLBACK_SRC = "https://ljncrabbelxjnpvmvdau.supabase.co/storage/v1/object/public/events/logo.png";
+    const NELSON_LOGO_SRC = "./Nelson-logo.svg";
+    const NELSON_FALLBACK_SRC = "https://ljncrabbelxjnpvmvdau.supabase.co/storage/v1/object/public/events/logo.png";
 
     const brandMascotImg = document.getElementById("brandMascotImg");
     if (brandMascotImg) {
-      brandMascotImg.src = KLAUS_LOGO_SRC;
+      brandMascotImg.src = NELSON_LOGO_SRC;
       brandMascotImg.onerror = () => {
-        if (brandMascotImg.src !== KLAUS_FALLBACK_SRC) {
-          brandMascotImg.src = KLAUS_FALLBACK_SRC;
+        if (brandMascotImg.src !== NELSON_FALLBACK_SRC) {
+          brandMascotImg.src = NELSON_FALLBACK_SRC;
         }
       };
     }
@@ -2349,9 +2349,9 @@
     }
 
     function updateAdminUI() {
-      const klausEditBtn = document.getElementById("openKlausEditBtn");
-      if (klausEditBtn) {
-        klausEditBtn.style.display = isRegisteredUserLoggedIn() ? "inline-block" : "none";
+      const nelsonEditBtn = document.getElementById("openNelsonEditBtn");
+      if (nelsonEditBtn) {
+        nelsonEditBtn.style.display = isRegisteredUserLoggedIn() ? "inline-block" : "none";
       }
       renderEvents();
       renderClassifieds();
@@ -4325,51 +4325,51 @@
     document.getElementById("eventMapAllDaysBtn").addEventListener("click", () => setMapDate("ALL"));
     document.getElementById("venueMapAllDaysBtn").addEventListener("click", () => setMapDate("ALL"));
 
-    // Klaus speech bubble & advice editor
-    const KLAUS_TIPS_STORAGE_KEY = "albufeira_pulse_klaus_tips_v1";
-    const DEFAULT_KLAUS_TIPS = [
+    // Nelson speech bubble & advice editor
+    const NELSON_TIPS_STORAGE_KEY = "albufeira_pulse_nelson_tips_v1";
+    const DEFAULT_NELSON_TIPS = [
       "Cold beer & hot tips in Albufeira! Tap me anytime.",
       "Check Christmas & New Year's highlights or filter by map day!",
       "Tap any event card to see the full poster, venue map & Google Maps link."
     ];
 
-    function loadKlausTips() {
+    function loadNelsonTips() {
       try {
-        const raw = localStorage.getItem(KLAUS_TIPS_STORAGE_KEY);
+        const raw = localStorage.getItem(NELSON_TIPS_STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : null;
         if (Array.isArray(parsed) && parsed.length > 0) {
           return parsed.map((s) => String(s || "").trim()).filter(Boolean);
         }
       } catch (_) {}
-      return DEFAULT_KLAUS_TIPS.slice();
+      return DEFAULT_NELSON_TIPS.slice();
     }
 
-    function saveKlausTips(tips) {
+    function saveNelsonTips(tips) {
       try {
-        localStorage.setItem(KLAUS_TIPS_STORAGE_KEY, JSON.stringify(tips));
+        localStorage.setItem(NELSON_TIPS_STORAGE_KEY, JSON.stringify(tips));
       } catch (_) {}
     }
 
-    let klausTips = loadKlausTips();
-    let klausTipIdx = 0;
+    let nelsonTips = loadNelsonTips();
+    let nelsonTipIdx = 0;
 
-    const klausBubble = document.getElementById("klausSpeechBubble");
-    const klausSpeechText = document.getElementById("klausSpeechText");
-    const klausEditorModal = document.getElementById("klausEditorModal");
-    const klausTipsEditorList = document.getElementById("klausTipsEditorList");
-    const newKlausTipInput = document.getElementById("newKlausTipInput");
-    let draftKlausTips = [];
+    const nelsonBubble = document.getElementById("nelsonSpeechBubble");
+    const nelsonSpeechText = document.getElementById("nelsonSpeechText");
+    const nelsonEditorModal = document.getElementById("nelsonEditorModal");
+    const nelsonTipsEditorList = document.getElementById("nelsonTipsEditorList");
+    const newNelsonTipInput = document.getElementById("newNelsonTipInput");
+    let draftNelsonTips = [];
 
-    function showKlausTip() {
-      if (!klausBubble || !klausSpeechText) return;
-      if (!klausTips.length) klausTips = DEFAULT_KLAUS_TIPS.slice();
-      klausSpeechText.textContent = klausTips[klausTipIdx % klausTips.length];
-      klausTipIdx += 1;
-      const editBtn = document.getElementById("openKlausEditBtn");
+    function showNelsonTip() {
+      if (!nelsonBubble || !nelsonSpeechText) return;
+      if (!nelsonTips.length) nelsonTips = DEFAULT_NELSON_TIPS.slice();
+      nelsonSpeechText.textContent = nelsonTips[nelsonTipIdx % nelsonTips.length];
+      nelsonTipIdx += 1;
+      const editBtn = document.getElementById("openNelsonEditBtn");
       if (editBtn) {
         editBtn.style.display = isRegisteredUserLoggedIn() ? "inline-block" : "none";
       }
-      klausBubble.classList.add("visible");
+      nelsonBubble.classList.add("visible");
       if (brandMascotImg) {
         brandMascotImg.classList.remove("waving");
         void brandMascotImg.offsetWidth;
@@ -4377,91 +4377,91 @@
       }
     }
 
-    function renderKlausTipsEditor() {
-      if (!klausTipsEditorList) return;
-      klausTipsEditorList.innerHTML = draftKlausTips
+    function renderNelsonTipsEditor() {
+      if (!nelsonTipsEditorList) return;
+      nelsonTipsEditorList.innerHTML = draftNelsonTips
         .map(
           (tip, idx) => `
-          <div class="klaus-tip-row">
-            <input type="text" data-klaus-tip-idx="${idx}" value="${escapeHtml(tip)}" />
-            <button type="button" class="btn-secondary" data-remove-klaus-tip="${idx}" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;">✕</button>
+          <div class="nelson-tip-row">
+            <input type="text" data-nelson-tip-idx="${idx}" value="${escapeHtml(tip)}" />
+            <button type="button" class="btn-secondary" data-remove-nelson-tip="${idx}" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;">✕</button>
           </div>
         `
         )
         .join("");
 
-      klausTipsEditorList.querySelectorAll("input[data-klaus-tip-idx]").forEach((inp) => {
+      nelsonTipsEditorList.querySelectorAll("input[data-nelson-tip-idx]").forEach((inp) => {
         inp.addEventListener("input", (e) => {
-          const i = Number(e.target.getAttribute("data-klaus-tip-idx"));
-          draftKlausTips[i] = e.target.value;
+          const i = Number(e.target.getAttribute("data-nelson-tip-idx"));
+          draftNelsonTips[i] = e.target.value;
         });
       });
 
-      klausTipsEditorList.querySelectorAll("button[data-remove-klaus-tip]").forEach((btn) => {
+      nelsonTipsEditorList.querySelectorAll("button[data-remove-nelson-tip]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
-          const i = Number(e.currentTarget.getAttribute("data-remove-klaus-tip"));
-          draftKlausTips.splice(i, 1);
-          renderKlausTipsEditor();
+          const i = Number(e.currentTarget.getAttribute("data-remove-nelson-tip"));
+          draftNelsonTips.splice(i, 1);
+          renderNelsonTipsEditor();
         });
       });
     }
 
-    function openKlausEditorModal() {
-      if (!requireRegisteredUser("edit Klaus tips")) return;
-      draftKlausTips = klausTips.slice();
-      if (newKlausTipInput) newKlausTipInput.value = "";
-      renderKlausTipsEditor();
-      klausEditorModal.classList.add("open");
+    function openNelsonEditorModal() {
+      if (!requireRegisteredUser("edit Nelson tips")) return;
+      draftNelsonTips = nelsonTips.slice();
+      if (newNelsonTipInput) newNelsonTipInput.value = "";
+      renderNelsonTipsEditor();
+      nelsonEditorModal.classList.add("open");
     }
 
-    function closeKlausEditorModal() {
-      klausEditorModal.classList.remove("open");
+    function closeNelsonEditorModal() {
+      nelsonEditorModal.classList.remove("open");
     }
 
-    document.getElementById("openKlausEditBtn").addEventListener("click", openKlausEditorModal);
-    document.getElementById("closeKlausEditorBtn").addEventListener("click", closeKlausEditorModal);
-    document.getElementById("cancelKlausEditorBtn").addEventListener("click", closeKlausEditorModal);
-    klausEditorModal.addEventListener("click", (e) => {
-      if (e.target === klausEditorModal) closeKlausEditorModal();
+    document.getElementById("openNelsonEditBtn").addEventListener("click", openNelsonEditorModal);
+    document.getElementById("closeNelsonEditorBtn").addEventListener("click", closeNelsonEditorModal);
+    document.getElementById("cancelNelsonEditorBtn").addEventListener("click", closeNelsonEditorModal);
+    nelsonEditorModal.addEventListener("click", (e) => {
+      if (e.target === nelsonEditorModal) closeNelsonEditorModal();
     });
 
-    document.getElementById("addKlausTipBtn").addEventListener("click", () => {
-      const val = (newKlausTipInput.value || "").trim();
+    document.getElementById("addNelsonTipBtn").addEventListener("click", () => {
+      const val = (newNelsonTipInput.value || "").trim();
       if (!val) return;
-      draftKlausTips.push(val);
-      newKlausTipInput.value = "";
-      renderKlausTipsEditor();
+      draftNelsonTips.push(val);
+      newNelsonTipInput.value = "";
+      renderNelsonTipsEditor();
     });
 
-    document.getElementById("resetKlausTipsBtn").addEventListener("click", () => {
-      draftKlausTips = DEFAULT_KLAUS_TIPS.slice();
-      renderKlausTipsEditor();
+    document.getElementById("resetNelsonTipsBtn").addEventListener("click", () => {
+      draftNelsonTips = DEFAULT_NELSON_TIPS.slice();
+      renderNelsonTipsEditor();
     });
 
-    document.getElementById("saveKlausTipsBtn").addEventListener("click", () => {
-      if (!requireRegisteredUser("save Klaus tips")) return;
-      const pending = (newKlausTipInput.value || "").trim();
+    document.getElementById("saveNelsonTipsBtn").addEventListener("click", () => {
+      if (!requireRegisteredUser("save Nelson tips")) return;
+      const pending = (newNelsonTipInput.value || "").trim();
       if (pending) {
-        draftKlausTips.push(pending);
-        newKlausTipInput.value = "";
+        draftNelsonTips.push(pending);
+        newNelsonTipInput.value = "";
       }
-      const cleaned = draftKlausTips.map((s) => String(s || "").trim()).filter(Boolean);
-      klausTips = cleaned.length > 0 ? cleaned : DEFAULT_KLAUS_TIPS.slice();
-      saveKlausTips(klausTips);
-      klausTipIdx = 0;
-      closeKlausEditorModal();
-      showKlausTip();
+      const cleaned = draftNelsonTips.map((s) => String(s || "").trim()).filter(Boolean);
+      nelsonTips = cleaned.length > 0 ? cleaned : DEFAULT_NELSON_TIPS.slice();
+      saveNelsonTips(nelsonTips);
+      nelsonTipIdx = 0;
+      closeNelsonEditorModal();
+      showNelsonTip();
     });
 
     if (brandMascotImg) {
       brandMascotImg.addEventListener("click", () => {
         switchToTab("events");
-        showKlausTip();
+        showNelsonTip();
       });
     }
 
-    document.getElementById("klausBubbleCloseBtn").addEventListener("click", () => {
-      klausBubble.classList.remove("visible");
+    document.getElementById("nelsonBubbleCloseBtn").addEventListener("click", () => {
+      nelsonBubble.classList.remove("visible");
     });
 
     // Member Log In / Create Account (8+ chars + special character + statistics type)
@@ -5093,7 +5093,7 @@
       results.push({ check: "Forum wired to forum_threads & Realtime", pass: typeof refreshForumFromSupabase === "function" && typeof subscribeToRealtimeUpdates === "function" });
       results.push({ check: "Classifieds edit & picture input present", pass: Boolean(document.getElementById("classifiedImageFile") && document.getElementById("editClassifiedId")) });
       results.push({ check: "Forum edit input present", pass: Boolean(document.getElementById("editForumId")) });
-      results.push({ check: "Klaus speech bubble editor present", pass: Boolean(document.getElementById("openKlausEditBtn") && document.getElementById("klausEditorModal")) });
+      results.push({ check: "Nelson speech bubble editor present", pass: Boolean(document.getElementById("openNelsonEditBtn") && document.getElementById("nelsonEditorModal")) });
       results.push({ check: "Events, Venues, Classifieds, Forum & Emergency tabs", pass: document.querySelectorAll(".nav-btn").length >= 6 });
       console.table(results);
       return results;
