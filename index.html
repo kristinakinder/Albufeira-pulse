@@ -4566,7 +4566,131 @@ if (lookupVenueCoordsBtn) {
     forumModal.addEventListener("click", (e) => {
       if (e.target === forumModal) forumModal.classList.remove("open");
     });
-    forumForm.addEventListener
+    forumModal.addEventListener("click", (e) => {
+    if (e.target === forumModal) forumModal.classList.remove("open");
+  });
+
+  forumForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!requireRegisteredUser("post or edit a forum thread")) return;
+
+    const editId = document.getElementById("editForumId").value.trim();
+    const title = document.getElementById("forumTopic").value.trim();
+    const author =
+      document.getElementById("forumAuthor").value.trim() ||
+      currentMember?.name ||
+      currentMember?.email ||
+      "Neighbour";
+    const message = document.getElementById("forumMessage").value.trim();
+    const authorEmail = currentMember?.email || "";
+    const nowIso = new Date().toISOString();
+
+    if (!title || !message) {
+      alert("Please fill in both topic and message.");
+      return;
+    }
+
+    const submitBtn = document.getElementById("submitForumBtn");
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      if (editId) {
+        const idx = forumData.findIndex((item) => String(item.id) === String(editId));
+        if (idx === -1) return;
+        const existing = forumData[idx];
+        if (!canUserEditPost(existing)) {
+          openMemberModal("login");
+          return;
+        }
+
+        const updatedThread = {
+          ...existing,
+          title,
+          author,
+          message,
+          updatedAt: nowIso,
+          editedAt: nowIso,
+          edited: true,
+        };
+
+        if (supabaseClient && !String(editId).startsWith("local_")) {
+          const { error } = await supabaseClient
+            .from("forum_threads")
+            .update({
+              title,
+              author,
+              message,
+              updated_at: nowIso,
+            })
+            .eq("id", editId);
+
+          if (error) {
+            alert("Could not update thread in Supabase: " + error.message);
+            return;
+          }
+        }
+
+        forumData[idx] = updatedThread;
+      } else {
+        let savedRow = null;
+
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient
+            .from("forum_threads")
+            .insert([
+              {
+                title,
+                author,
+                author_email: authorEmail,
+                message,
+                replies: [],
+              },
+            ])
+            .select()
+            .single();
+
+          if (error) {
+            alert("Could not save forum thread to Supabase: " + error.message);
+            return;
+          }
+          savedRow = data;
+        }
+
+        const newThread = savedRow
+          ? {
+              ...savedRow,
+              authorEmail: savedRow.author_email || authorEmail,
+              createdAt: savedRow.created_at || nowIso,
+              replies: Array.isArray(savedRow.replies) ? savedRow.replies : [],
+            }
+          : {
+              id: "local_" + Date.now(),
+              title,
+              author,
+              authorEmail,
+              message,
+              createdAt: nowIso,
+              replies: [],
+            };
+
+        forumData.unshift(newThread);
+      }
+
+      if (typeof saveLocalForumThreads === "function") {
+        saveLocalForumThreads(forumData);
+      }
+      renderForum();
+      if (typeof renderSidebarWidgets === "function") {
+        renderSidebarWidgets();
+      }
+      forumModal.classList.remove("open");
+      forumForm.reset();
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  // Navigation, Filters & Mascot Interactions
 
     // Navigation, Filters & Mascot Interactions
     document.querySelectorAll(".nav-btn").forEach((btn) => {
