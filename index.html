@@ -4128,10 +4128,61 @@ function renderForum() {
       quickAddChooserModal.classList.remove("open");
       openAddEventModal();
     });
-    document.getElementById("chooserAddVenueBtn")?.addEventListener("click", () => {
-      quickAddChooserModal.classList.remove("open");
-      openVenueModal();
-    });
+    document.getElementById("addVenueFirstFromEventBtn")?.addEventListener("click", () => {
+  closeEventModal();
+  openVenueModal();
+});
+
+const lookupVenueCoordsBtn = document.getElementById("lookupVenueCoordsBtn");
+if (lookupVenueCoordsBtn) {
+  lookupVenueCoordsBtn.addEventListener("click", async function () {
+    const addrInput = document.getElementById("venueAddressInput");
+    const latInput = document.getElementById("venueLatInput");
+    const lngInput = document.getElementById("venueLngInput");
+    const rawAddress = (addrInput?.value || "").trim();
+    if (!rawAddress) {
+      alert("Please type a street address first.");
+      return;
+    }
+
+    // Strip Portuguese unit/suite tags (Loja E/D, R/C, 1º Esq) & postal codes so Nominatim finds the street
+    const cleaned = rawAddress
+      .replace(/\b(loja|r\/c|rc|cave|andar|dto|esq|frac[cç][aã]o|bloco|lote)\b[^,]*/gi, "")
+      .replace(/\b\d{4}-\d{3}\b/g, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+
+    const query = /albufeira/i.test(cleaned) ? cleaned : `${cleaned}, Albufeira, Portugal`;
+    const originalText = lookupVenueCoordsBtn.textContent;
+    lookupVenueCoordsBtn.disabled = true;
+    lookupVenueCoordsBtn.textContent = "Searching...";
+
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pt&q=${encodeURIComponent(query)}`;
+      const res = await fetch(url, { headers: { "Accept-Language": "en,pt" } });
+      const data = await res.json();
+
+      if (Array.isArray(data) && data.length > 0) {
+        if (latInput) latInput.value = Number(data[0].lat).toFixed(6);
+        if (lngInput) lngInput.value = Number(data[0].lon).toFixed(6);
+        lookupVenueCoordsBtn.textContent = "GPS Found ✓";
+      } else {
+        lookupVenueCoordsBtn.textContent = "Not Found";
+        alert("Address not found — try just the street name and building number (e.g., Rua Fernão de Magalhães 21, Albufeira).");
+      }
+    } catch (err) {
+      lookupVenueCoordsBtn.textContent = "Error";
+      alert("Could not look up GPS coordinates right now.");
+    } finally {
+      lookupVenueCoordsBtn.disabled = false;
+      setTimeout(() => {
+        lookupVenueCoordsBtn.textContent = originalText;
+      }, 2500);
+    }
+  });
+}
+
+eventForm.addEventListener("submit", async (e) => {
     document.getElementById("addVenueFirstFromEventBtn")?.addEventListener("click", () => {
       closeEventModal();
       openVenueModal();
