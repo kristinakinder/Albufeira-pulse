@@ -2362,34 +2362,36 @@ const deletedEventIds = new Set();
   return Boolean(currentMember && (currentMember.email || currentMember.name));
 }
 
-function canUserEditEvent(ev) {
-  return Boolean(ev && isRegisteredUserLoggedIn());
+function isPostOwner(item) {
+  if (!item || !currentMember) return false;
+  const myEmail = String(currentMember.email || "").trim().toLowerCase();
+  const myName = String(currentMember.name || "").trim().toLowerCase();
+  const itemEmail = String(item.authorEmail || item.ownerEmail || item.email || "").trim().toLowerCase();
+  const itemAuthor = String(item.author || item.organizer || item.seller || "").trim().toLowerCase();
+  if (myEmail && itemEmail) return myEmail === itemEmail;
+  if (myName && itemAuthor) return myName === itemAuthor;
+  return false;
 }
-    function canUserDeleteEvent(ev) {
-      return Boolean(ev && isRegisteredUserLoggedIn());
-    }
 
-    function canUserEditPost(post) {
-      return Boolean(post && isRegisteredUserLoggedIn());
-    }
+function canUserEditEvent(ev) {
+  return Boolean(ev && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(ev)));
+}
 
-    function canUserDeletePost(post) {
-      return Boolean(post && isRegisteredUserLoggedIn());
-    }
+function canUserDeleteEvent(ev) {
+  return Boolean(ev && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(ev)));
+}
 
-    function requireRegisteredUser(actionLabel) {
-      if (isRegisteredUserLoggedIn()) return true;
-      const hint = document.getElementById("memberAuthHint");
-      openMemberModal("login");
-      if (hint) {
-        hint.textContent = `Guests can only view content. Please log in or create a free account to ${actionLabel}.`;
-      }
-      return false;
-    }
+function canUserEditPost(post) {
+  return Boolean(post && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(post)));
+}
+
+function canUserDeletePost(post) {
+  return Boolean(post && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(post)));
+}
 
 const ADMIN_EMAILS = [
   "kristina.kinder@googlemail.com",
-  "alexlockwood@yahoo.co.uk"
+  "alexlockwood78@yahoo.co.uk"
 ].map((e) => e.toLowerCase());
 
 function isAdminUser() {
@@ -3708,46 +3710,235 @@ const SEED_VENUES = [
         .join("");
     }
 
-    function renderForum() {
-      const grid = document.getElementById("forumGrid");
-      if (!grid) return;
-      if (!forumData.length) {
-        grid.innerHTML = `<div class="empty-state">No forum threads yet. Log in to start a discussion!</div>`;
-        return;
-      }
-      grid.innerHTML = forumData
-        .map(
-          (f) => {
-            const canEditFrm = canUserEditPost(f);
-            const canDelFrm = canUserDeletePost(f);
-            const editFrmBtn = canEditFrm
-              ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditForumModal('${escapeHtml(f.id)}')">${t("event.editBtn")}</button>`
-              : "";
-            const delFrmBtn = canDelFrm
-              ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteForumById('${escapeHtml(f.id)}')">${t("event.deleteBtn")}</button>`
-              : "";
-            return `
-          <article class="card">
-            <div class="card-body">
-              <div class="card-meta">
-                <span>${escapeHtml(f.author || "Neighbour")}</span>
-                <span class="vice-sticker sticker-cyan">Forum</span>
-              </div>
-              <h3 class="card-title">${escapeHtml(f.title)}</h3>
-              <p class="card-desc">${escapeHtml(f.message)}</p>
-              <div class="card-footer">
-                <span>${escapeHtml(f.author || "Neighbour")}</span>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  ${editFrmBtn}${delFrmBtn}
-                </div>
-              </div>
-            </div>
-          </article>
-        `;
-          }
-        )
-        .join("");
+  function formatForumReplyTime(ts) {
+  if (!ts) return "";
+  try {
+    const d = new Date(ts);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleString(currentLang === "pt" ? "pt-PT" : "en-GB", {
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  } catch (_) {
+    return "";
+  }
+}
+
+async function submitForumReply(threadId) {
+  if (!requireRegisteredUser("reply to a forum post")) return;
+  const input = document.getElementById(`forumReplyInput-${threadId}`);
+  if (!input) return;
+  const text = (input.value || "").trim();
+  if (!text) return;
+
+  const idx = forumData.findIndex((item) => String(item.id) === String(threadId));
+  if (idx === -1) return;
+
+  const thread = forumData[idx];
+  const existingReplies = Array.isArray(thread.replies) ? thread.replies.slice() : [];
+  const newReply = {
+    id: `rep_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    author: (currentMember && currentMember.name) || "Neighbour",
+    authorEmail: (currentMember && currentMember.email) || "",
+    message: text,
+    createdAt: new Date().toISOString(),
+    editedAt: null
+  };
+
+  existingReplies.push(newReply);
+  forumData[idx] = { ...thread, replies: existingReplies };
+
+  if (typeof saveLocalForumThreads === "function") {
+    saveLocalForumThreads(forumData);
+  }
+  renderForum();
+
+  if (supabaseClient && !String(thread.id).startsWith("local_")) {
+    try {
+      await supabaseClient
+        .from("forum_threads")
+        .update({ replies: existingReplies })
+        .eq("id", thread.id);
+    } catch (err) {
+      console.warn("Supabase reply sync skipped:", err);
     }
+  }
+}
+
+async function editForumReply(threadId, replyId) {
+  if (!requireRegisteredUser("edit a reply")) return;
+  const idx = forumData.findIndex((item) => String(item.id) === String(threadId));
+  if (idx === -1) return;
+
+  const thread = forumData[idx];
+  const existingReplies = Array.isArray(thread.replies) ? thread.replies.slice() : [];
+  const rIdx = existingReplies.findIndex((r) => String(r.id) === String(replyId));
+  if (rIdx === -1) return;
+
+  const reply = existingReplies[rIdx];
+  if (!isAdminUser() && !isPostOwner(reply)) {
+    alert("You can only edit your own replies.");
+    return;
+  }
+
+  const updatedText = prompt("Edit your reply:", reply.message || "");
+  if (updatedText === null) return;
+  const trimmed = updatedText.trim();
+  if (!trimmed || trimmed === reply.message) return;
+
+  existingReplies[rIdx] = {
+    ...reply,
+    message: trimmed,
+    editedAt: new Date().toISOString()
+  };
+
+  forumData[idx] = { ...thread, replies: existingReplies };
+  if (typeof saveLocalForumThreads === "function") {
+    saveLocalForumThreads(forumData);
+  }
+  renderForum();
+
+  if (supabaseClient && !String(thread.id).startsWith("local_")) {
+    try {
+      await supabaseClient
+        .from("forum_threads")
+        .update({ replies: existingReplies })
+        .eq("id", thread.id);
+    } catch (err) {
+      console.warn("Supabase reply edit sync skipped:", err);
+    }
+  }
+}
+
+async function deleteForumReply(threadId, replyId) {
+  if (!requireRegisteredUser("delete a reply")) return;
+  const idx = forumData.findIndex((item) => String(item.id) === String(threadId));
+  if (idx === -1) return;
+
+  const thread = forumData[idx];
+  const existingReplies = Array.isArray(thread.replies) ? thread.replies : [];
+  const target = existingReplies.find((r) => String(r.id) === String(replyId));
+  if (!target) return;
+  if (!isAdminUser() && !isPostOwner(target)) {
+    alert("You can only delete your own replies.");
+    return;
+  }
+
+  const nextReplies = existingReplies.filter((r) => String(r.id) !== String(replyId));
+  forumData[idx] = { ...thread, replies: nextReplies };
+
+  if (typeof saveLocalForumThreads === "function") {
+    saveLocalForumThreads(forumData);
+  }
+  renderForum();
+
+  if (supabaseClient && !String(thread.id).startsWith("local_")) {
+    try {
+      await supabaseClient
+        .from("forum_threads")
+        .update({ replies: nextReplies })
+        .eq("id", thread.id);
+    } catch (err) {
+      console.warn("Supabase reply delete sync skipped:", err);
+    }
+  }
+}
+
+function renderForum() {
+  const grid = document.getElementById("forumGrid");
+  if (!grid) return;
+  if (!forumData.length) {
+    grid.innerHTML = `<div class="empty-state">No forum threads yet. Log in to start a discussion!</div>`;
+    return;
+  }
+  grid.innerHTML = forumData
+    .map((f) => {
+      const safeId = escapeHtml(String(f.id));
+      const canEditFrm = canUserEditPost(f);
+      const canDelFrm = canUserDeletePost(f);
+      const editFrmBtn = canEditFrm
+        ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditForumModal('${safeId}')">${t("event.editBtn")}</button>`
+        : "";
+      const delFrmBtn = canDelFrm
+        ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteForumById('${safeId}')">${t("event.deleteBtn")}</button>`
+        : "";
+
+      const isPostEdited = Boolean(f.editedAt || f.edited || (f.updatedAt && f.createdAt && f.updatedAt !== f.createdAt));
+      const editedTag = isPostEdited
+        ? ` <span style="font-size:0.75rem; color:var(--text-muted, #a3b1c6); font-style:italic;">(${currentLang === "pt" ? "editado" : "edited"})</span>`
+        : "";
+
+      const replies = Array.isArray(f.replies) ? f.replies : [];
+      const repliesHtml = replies.length
+        ? `<div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; gap:8px;">
+            ${replies
+              .map((r) => {
+                const rId = escapeHtml(String(r.id || ""));
+                const canModifyReply = isAdminUser() || isPostOwner(r);
+                const replyEditedBadge = r.editedAt
+                  ? ` <span style="font-style:italic; opacity:0.8;">(${currentLang === "pt" ? "editado" : "edited"})</span>`
+                  : "";
+                const replyControls = canModifyReply
+                  ? `<button type="button" onclick="event.stopPropagation(); editForumReply('${safeId}', '${rId}')" style="background:none; border:none; color:var(--neon-cyan, #00f0ff); font-size:0.75rem; cursor:pointer; padding:0 4px;" title="Edit reply">✎</button><button type="button" onclick="event.stopPropagation(); deleteForumReply('${safeId}', '${rId}')" style="background:none; border:none; color:#ff7ab2; font-size:0.75rem; cursor:pointer; padding:0 4px;" title="Delete reply">✕</button>`
+                  : "";
+                return `<div style="background:rgba(255,255,255,0.04); border-left:2px solid var(--neon-cyan, #00f0ff); border-radius:8px; padding:8px 10px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.78rem; color:var(--text-muted, #a3b1c6); margin-bottom:4px;">
+                    <strong style="color:var(--text-main, #f8fafc);">${escapeHtml(r.author || "Neighbour")}</strong>
+                    <span>${escapeHtml(formatForumReplyTime(r.createdAt))}${replyEditedBadge} ${replyControls}</span>
+                  </div>
+                  <div style="font-size:0.9rem; line-height:1.4; color:var(--text-main, #f8fafc);">${escapeHtml(r.message || "")}</div>
+                </div>`;
+              })
+              .join("")}
+          </div>`
+        : "";
+
+      const replyBoxHtml = `
+        <div style="margin-top:10px; display:flex; gap:8px; align-items:center;" onclick="event.stopPropagation();">
+          <input
+            id="forumReplyInput-${safeId}"
+            type="text"
+            placeholder="${currentLang === "pt" ? "Escrever uma resposta..." : "Write a reply..."}"
+            onkeydown="if(event.key==='Enter'){event.preventDefault(); submitForumReply('${safeId}');}"
+            style="flex:1; background:rgba(9,11,22,0.75); border:1px solid rgba(255,255,255,0.14); border-radius:999px; padding:8px 14px; color:#f8fafc; font-size:0.86rem;"
+          />
+          <button
+            type="button"
+            class="btn-secondary"
+            onclick="submitForumReply('${safeId}')"
+            style="padding:7px 14px; font-size:0.84rem; white-space:nowrap;"
+          >${currentLang === "pt" ? "Responder" : "Reply"}</button>
+        </div>
+      `;
+
+      return `
+        <article class="card">
+          <div class="card-body">
+            <div class="card-meta">
+              <span>${escapeHtml(f.author || "Neighbour")}${editedTag}</span>
+              <span class="vice-sticker sticker-cyan">Forum${replies.length ? ` • ${replies.length}` : ""}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(f.title)}</h3>
+            <p class="card-desc">${escapeHtml(f.message)}</p>
+            ${repliesHtml}
+            ${replyBoxHtml}
+            ${
+              editFrmBtn || delFrmBtn
+                ? `<div class="card-footer" style="justify-content:flex-end;">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      ${editFrmBtn}${delFrmBtn}
+                    </div>
+                  </div>`
+                : ""
+            }
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
 
     function renderUsefulLinks() {
       const grid = document.getElementById("usefulLinksGrid");
@@ -4553,8 +4744,9 @@ const SEED_VENUES = [
       renderNelsonTipsEditor();
     });
 
- document.getElementById("saveNelsonTipsBtn").addEventListener("click", () => {
+ document.getElementById("saveNelsonTipsBtn").addEventListener("click", async () => {
   if (!requireAdminUser("save Nelson changes")) return;
+  const previousCount = nelsonTips.length;
   const pending = (newNelsonTipInput.value || "").trim();
   if (pending) {
     draftNelsonTips.push(pending);
@@ -4563,17 +4755,25 @@ const SEED_VENUES = [
   const cleaned = draftNelsonTips.map((s) => String(s || "").trim()).filter(Boolean);
   nelsonTips = cleaned.length > 0 ? cleaned : DEFAULT_NELSON_TIPS.slice();
   saveNelsonTips(nelsonTips);
-  nelsonTipIdx = 0;
+
+  // Jump directly to the newly added tip if one was added, otherwise start at 0
+  nelsonTipIdx = nelsonTips.length > previousCount ? nelsonTips.length - 1 : 0;
+
   closeNelsonEditorModal();
   showNelsonTip();
-});
 
-    if (brandMascotImg) {
-      brandMascotImg.addEventListener("click", () => {
-        switchToTab("events");
-        showNelsonTip();
-      });
+  // Sync to Supabase so your husband and all visitors see the new tip too
+  if (supabaseClient) {
+    try {
+      await supabaseClient
+        .from("app_settings")
+        .upsert({ key: "nelson_tips", value: nelsonTips }, { onConflict: "key" });
+    } catch (err) {
+      console.warn("Supabase Nelson tips sync skipped:", err);
     }
+  }
+});
+   
 
     document.getElementById("nelsonBubbleCloseBtn").addEventListener("click", () => {
       nelsonBubble.classList.remove("visible");
