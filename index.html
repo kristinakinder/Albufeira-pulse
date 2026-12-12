@@ -4840,6 +4840,13 @@ if (brandMascotImg) {
       updateMemberUI();
       updateAdminUI();
     }
+function requireRegisteredUser(actionLabel) {
+  if (currentMember && currentMember.email) {
+    return true;
+  }
+  openMemberModal("login");
+  return false;
+}
 
     function updateMemberUI() {
       const badge = document.getElementById("memberStatusBadge");
