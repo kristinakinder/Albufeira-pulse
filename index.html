@@ -4778,6 +4778,13 @@ function renderForum() {
     document.getElementById("nelsonBubbleCloseBtn").addEventListener("click", () => {
       nelsonBubble.classList.remove("visible");
     });
+if (brandMascotImg) {
+  brandMascotImg.style.cursor = "pointer";
+  brandMascotImg.addEventListener("click", (e) => {
+    e.stopPropagation();
+    showNelsonTip();
+  });
+}
 
     // Member Log In / Create Account (8+ chars + special character + statistics type)
     const MEMBER_USERS_KEY = "albufeira_pulse_members_v1";
