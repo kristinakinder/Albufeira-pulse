@@ -2345,10 +2345,13 @@ function switchToTab(targetTab) {
       return isRegisteredUserLoggedIn();
     }
 
-    function canUserEditEvent(ev) {
-      return Boolean(ev && isRegisteredUserLoggedIn());
-    }
+    function isRegisteredUserLoggedIn() {
+  return Boolean(currentMember && (currentMember.email || currentMember.name));
+}
 
+function canUserEditEvent(ev) {
+  return Boolean(ev && isRegisteredUserLoggedIn());
+}
     function canUserDeleteEvent(ev) {
       return Boolean(ev && isRegisteredUserLoggedIn());
     }
