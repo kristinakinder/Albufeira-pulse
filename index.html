@@ -1416,6 +1416,7 @@
           <button class="pill-btn active" data-category="ALL" data-i18n="cat.all">All</button>
           <button class="pill-btn" data-category="MARKETS" data-i18n="cat.markets">Markets</button>
           <button class="pill-btn" data-category="MUSIC & NIGHTLIFE" data-i18n="cat.music">Music &amp; Nightlife</button>
+          <button class="pill-btn" data-category="KARAOKE" data-i18n="cat.karaoke">Karaoke</button>
           <button class="pill-btn" data-category="ARTS & CULTURE" data-i18n="cat.arts">Arts &amp; Culture</button>
           <button class="pill-btn" data-category="FAMILY & FESTIVALS" data-i18n="cat.family">Family &amp; Festivals</button>
           <button class="pill-btn" data-category="SPORTS & OUTDOORS" data-i18n="cat.sports">Sports &amp; Outdoors</button>
@@ -1440,6 +1441,7 @@
             <option value="ALL">All Categories</option>
             <option value="MARKETS">Markets</option>
             <option value="MUSIC & NIGHTLIFE">Music &amp; Nightlife</option>
+            <option value="KARAOKE">Karaoke</option>
             <option value="ARTS & CULTURE">Arts &amp; Culture</option>
             <option value="FAMILY & FESTIVALS">Family &amp; Festivals</option>
             <option value="SPORTS & OUTDOORS">Sports &amp; Outdoors</option>
@@ -1903,6 +1905,7 @@
             <select id="eventCategory" name="category" required>
               <option value="MARKETS" selected>MARKETS</option>
               <option value="MUSIC & NIGHTLIFE">MUSIC &amp; NIGHTLIFE</option>
+              <option value="KARAOKE">KARAOKE</option>
               <option value="ARTS & CULTURE">ARTS &amp; CULTURE</option>
               <option value="FAMILY & FESTIVALS">FAMILY &amp; FESTIVALS</option>
               <option value="SPORTS & OUTDOORS">SPORTS &amp; OUTDOORS</option>
@@ -2193,6 +2196,7 @@
         "cat.all": "All",
         "cat.markets": "Markets",
         "cat.music": "Music & Nightlife",
+        "cat.karaoke": "Karaoke",
         "cat.arts": "Arts & Culture",
         "cat.family": "Family & Festivals",
         "cat.sports": "Sports & Outdoors",
@@ -2229,6 +2233,7 @@
         "cat.all": "Todos",
         "cat.markets": "Mercados",
         "cat.music": "Música e Noite",
+        "cat.karaoke": "Karaoke",
         "cat.arts": "Arte e Cultura",
         "cat.family": "Família e Festas",
         "cat.sports": "Desporto e Ar Livre",
@@ -3212,51 +3217,151 @@
         return;
       }
 
-      grid.innerHTML = filtered
-        .map((ev) => {
-          const allowEdit = canUserEditEvent(ev);
-          const allowDelete = canUserDeleteEvent(ev);
+      // Group multiple events at the same venue on the same date into a single combined card
+      const groupedCards = [];
+      const groupIndexByKey = new Map();
 
-          const imgHtml = ev.image
-            ? `<img class="card-img" src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.title)}" onerror="this.style.display='none'" />`
+      filtered.forEach((ev) => {
+        const venueKey = normalizeNameKey(ev.venueName || ev.venue || "");
+        const dateKey = normalizeDateKey(ev.date || "");
+        const canCombine = Boolean(venueKey && dateKey);
+        const comboKey = canCombine ? `${venueKey}::${dateKey}` : `single::${String(ev.id)}`;
+
+        if (canCombine && groupIndexByKey.has(comboKey)) {
+          const existingGroup = groupedCards[groupIndexByKey.get(comboKey)];
+          existingGroup.items.push(ev);
+          if (ev.enhancedFrame) existingGroup.enhancedFrame = true;
+          if (ev.pushedTop) existingGroup.pushedTop = true;
+          if (!existingGroup.image && ev.image) existingGroup.image = ev.image;
+          const catUpper = (ev.category || "EVENT").toUpperCase();
+          if (!existingGroup.categories.includes(catUpper)) {
+            existingGroup.categories.push(catUpper);
+          }
+        } else {
+          groupIndexByKey.set(comboKey, groupedCards.length);
+          groupedCards.push({
+            primary: ev,
+            items: [ev],
+            venueName: ev.venueName || ev.venue || "Albufeira Venue",
+            zone: ev.zone || "Albufeira",
+            date: ev.date || "TBA",
+            image: ev.image || "",
+            enhancedFrame: Boolean(ev.enhancedFrame),
+            pushedTop: Boolean(ev.pushedTop),
+            categories: [(ev.category || "EVENT").toUpperCase()]
+          });
+        }
+      });
+
+      grid.innerHTML = groupedCards
+        .map((group) => {
+          group.items.sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+          const ev = group.items[0];
+          const isMulti = group.items.length > 1;
+
+          const imgHtml = group.image
+            ? `<img class="card-img" src="${escapeHtml(group.image)}" alt="${escapeHtml(isMulti ? group.venueName : ev.title)}" onerror="this.style.display='none'" />`
             : "";
 
-          const editBtnHtml = allowEdit
-            ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditEventModal('${escapeHtml(ev.id)}')">${t("event.editBtn")}</button>`
-            : "";
-
-          const deleteBtnHtml = allowDelete
-            ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteEventById('${escapeHtml(ev.id)}')">${t("event.deleteBtn")}</button>`
-            : "";
-
-          const memberActionsHtml = `${editBtnHtml}${deleteBtnHtml}`;
-          const isFramed = Boolean(ev.enhancedFrame);
-          const isPushed = Boolean(ev.pushedTop);
+          const isFramed = group.enhancedFrame;
+          const isPushed = group.pushedTop;
           const enhanceBadgeHtml = (isFramed || isPushed)
             ? `<span class="enhanced-ribbon">★ ${isPushed && isFramed ? "Spotlight • Top" : isPushed ? "Pushed Top" : "Spotlight"}</span>`
             : "";
 
+          const categoryStickersHtml = group.categories
+            .map((cat) => `<span class="vice-sticker sticker-pink">${escapeHtml(cat)}</span>`)
+            .join("");
+
+          if (!isMulti) {
+            const allowEdit = canUserEditEvent(ev);
+            const allowDelete = canUserDeleteEvent(ev);
+            const editBtnHtml = allowEdit
+              ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditEventModal('${escapeHtml(ev.id)}')">${t("event.editBtn")}</button>`
+              : "";
+            const deleteBtnHtml = allowDelete
+              ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteEventById('${escapeHtml(ev.id)}')">${t("event.deleteBtn")}</button>`
+              : "";
+
+            return `
+              <article class="card event-card-clickable${isFramed ? " enhanced-frame" : ""}" onclick="openEventDetailModal('${escapeHtml(ev.id)}')" title="Click to view full event &amp; poster">
+                ${imgHtml}
+                <div class="card-body">
+                  <div class="card-meta">
+                    <span>${escapeHtml(ev.date || "TBA")} • ${escapeHtml(ev.time || "")}</span>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                      ${enhanceBadgeHtml}
+                      ${categoryStickersHtml}
+                    </div>
+                  </div>
+                  <h3 class="card-title">${escapeHtml(ev.title)}</h3>
+                  <p style="font-size: 0.84rem; color: var(--neon-amber); font-weight: 600;">
+                    ${escapeHtml(ev.venueName)} — ${escapeHtml(ev.zone || "Albufeira")}
+                  </p>
+                  <p class="card-desc">${escapeHtml(ev.desc || "")}</p>
+                  <div class="card-footer">
+                    <span>${t("event.feeLabel")} <strong>${escapeHtml(ev.fee || "Free")}</strong></span>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                      ${editBtnHtml}${deleteBtnHtml}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }
+
+          const uniqueFees = [...new Set(group.items.map((item) => (item.fee || "Free").trim()))];
+          const combinedFeeLabel = uniqueFees.join(" / ");
+
+          const scheduleSlotsHtml = group.items
+            .map((item) => {
+              const allowEdit = canUserEditEvent(item);
+              const allowDelete = canUserDeleteEvent(item);
+              const slotActions = (allowEdit || allowDelete)
+                ? `<div style="display:flex; align-items:center; gap:5px; margin-top:6px;">
+                    ${allowEdit ? `<button class="btn-edit" type="button" style="padding:3px 8px; font-size:0.7rem;" onclick="event.stopPropagation(); openEditEventModal('${escapeHtml(item.id)}')">${t("event.editBtn")}</button>` : ""}
+                    ${allowDelete ? `<button class="btn-secondary" type="button" style="padding:3px 8px; font-size:0.7rem; border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteEventById('${escapeHtml(item.id)}')">${t("event.deleteBtn")}</button>` : ""}
+                  </div>`
+                : "";
+
+              return `
+                <div onclick="event.stopPropagation(); openEventDetailModal('${escapeHtml(item.id)}')"
+                     style="padding:8px 10px; border-radius:10px; background:var(--bg-elevated); border:1px solid var(--border-subtle); cursor:pointer; transition:border-color 0.15s ease;"
+                     onmouseover="this.style.borderColor='var(--neon-cyan)'"
+                     onmouseout="this.style.borderColor='var(--border-subtle)'">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:2px;">
+                    <span style="font-size:0.78rem; font-weight:800; color:var(--neon-cyan);">${escapeHtml(item.time || "TBA")}</span>
+                    <span class="vice-sticker sticker-amber" style="font-size:0.62rem; padding:2px 7px;">${escapeHtml(item.category || "EVENT")}</span>
+                  </div>
+                  <div style="font-weight:700; font-size:0.9rem; color:var(--text-main);">${escapeHtml(item.title)}</div>
+                  ${item.desc ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(item.desc)}</div>` : ""}
+                  ${slotActions}
+                </div>
+              `;
+            })
+            .join("");
+
           return `
-            <article class="card event-card-clickable${isFramed ? " enhanced-frame" : ""}" onclick="openEventDetailModal('${escapeHtml(ev.id)}')" title="Click to view full event &amp; poster">
+            <article class="card event-card-clickable${isFramed ? " enhanced-frame" : ""}" onclick="openEventDetailModal('${escapeHtml(ev.id)}')" title="Click any session for full details">
               ${imgHtml}
               <div class="card-body">
                 <div class="card-meta">
-                  <span>${escapeHtml(ev.date || "TBA")} • ${escapeHtml(ev.time || "")}</span>
+                  <span>${escapeHtml(group.date)} • ${group.items.length} Events</span>
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                     ${enhanceBadgeHtml}
-                    <span class="vice-sticker sticker-pink">${escapeHtml(ev.category || "EVENT")}</span>
+                    ${categoryStickersHtml}
                   </div>
                 </div>
-                <h3 class="card-title">${escapeHtml(ev.title)}</h3>
+                <h3 class="card-title">${escapeHtml(group.venueName)}</h3>
                 <p style="font-size: 0.84rem; color: var(--neon-amber); font-weight: 600;">
-                  ${escapeHtml(ev.venueName)} — ${escapeHtml(ev.zone || "Albufeira")}
+                  ${escapeHtml(group.zone)} — Full Day Lineup
                 </p>
-                <p class="card-desc">${escapeHtml(ev.desc || "")}</p>
+                <div style="display:flex; flex-direction:column; gap:7px; flex:1; margin-top:2px;">
+                  ${scheduleSlotsHtml}
+                </div>
                 <div class="card-footer">
-                  <span>${t("event.feeLabel")} <strong>${escapeHtml(ev.fee || "Free")}</strong></span>
-                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    ${memberActionsHtml}
-                  </div>
+                  <span>${t("event.feeLabel")} <strong>${escapeHtml(combinedFeeLabel || "Free")}</strong></span>
+                  <span style="font-size:0.74rem; color:var(--neon-cyan); font-weight:700;">Tap any slot for details</span>
                 </div>
               </div>
             </article>
