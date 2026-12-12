@@ -2298,41 +2298,48 @@
       renderSidebarWidgets();
     }
 
-    function switchToTab(targetTab) {
-      document.querySelectorAll(".nav-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === targetTab);
-      });
-      document.querySelectorAll(".section-view").forEach((sec) => sec.classList.remove("active"));
-      const targetSec = document.getElementById(`section-${targetTab}`);
-      if (targetSec) targetSec.classList.add("active");
+    const ACTIVE_TAB_STORAGE_KEY = "albufeira_pulse_active_tab_v1";
 
-      if (targetTab === "venues") {
-        initOrUpdateMap();
-      } else if (targetTab === "events") {
-        initHomeMap();
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+function getSavedTabOrDefault() {
+  try {
+    const saved = (
+      sessionStorage.getItem(ACTIVE_TAB_STORAGE_KEY) ||
+      localStorage.getItem(ACTIVE_TAB_STORAGE_KEY) ||
+      ""
+    ).trim();
+    if (saved && document.getElementById(`section-${saved}`)) {
+      return saved;
     }
+  } catch (_) {}
+  return "events";
+}
 
-    const SUPABASE_URL = window.SUPABASE_URL || "https://ljncrabbelxjnpvmvdau.supabase.co";
-    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "sb_publishable_hINv-8ZsFfgua8csDaTXNQ_8yBE7jb6";
+function saveActiveTab(tabName) {
+  try {
+    if (!tabName) return;
+    sessionStorage.setItem(ACTIVE_TAB_STORAGE_KEY, tabName);
+    localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, tabName);
+  } catch (_) {}
+}
 
-    const supabaseClient =
-      window.supabase && !SUPABASE_URL.includes("YOUR_PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_ANON_KEY")
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-        : null;
+function switchToTab(targetTab) {
+  const validTab = document.getElementById(`section-${targetTab}`) ? targetTab : "events";
+  saveActiveTab(validTab);
 
-    let currentMember = null;
-    let realtimeChannel = null;
-    let realtimeFallbackTimer = null;
-    let pastEventCleanupTimer = null;
-    let isCleaningPastEvents = false;
-    const deletedEventIds = new Set();
+  document.querySelectorAll(".nav-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === validTab);
+  });
+  document.querySelectorAll(".section-view").forEach((sec) => sec.classList.remove("active"));
+  const targetSec = document.getElementById(`section-${validTab}`);
+  if (targetSec) targetSec.classList.add("active");
 
-    // Only logged-in members can edit or delete events; guests are strictly view-only.
-    function isRegisteredUserLoggedIn() {
-      return Boolean(currentMember && (currentMember.email || currentMember.name));
-    }
+  if (validTab === "venues") {
+    initOrUpdateMap();
+  } else if (validTab === "events") {
+    initHomeMap();
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
     function canUserManageEvents() {
       return isRegisteredUserLoggedIn();
@@ -2364,17 +2371,33 @@
       return false;
     }
 
-    function updateAdminUI() {
-      const nelsonEditBtn = document.getElementById("openNelsonEditBtn");
-      if (nelsonEditBtn) {
-        nelsonEditBtn.style.display = isRegisteredUserLoggedIn() ? "inline-block" : "none";
-      }
-      renderEvents();
-      renderClassifieds();
-      renderForum();
-    }
+const ADMIN_EMAILS = [
+  "kristina.kinder@googlemail.com",
+  "alexlockwood@yahoo.co.uk"
+].map((e) => e.toLowerCase());
 
-    const SEED_VENUES = [
+function isAdminUser() {
+  if (!currentMember) return false;
+  if (currentMember.isAdmin === true || currentMember.role === "admin") return true;
+  const email = String(currentMember.email || "").trim().toLowerCase();
+  return Boolean(email && ADMIN_EMAILS.includes(email));
+}
+
+function requireAdminUser(actionLabel) {
+  if (isAdminUser()) return true;
+  alert(`Only the site admin can ${actionLabel}.`);
+  return false;
+}
+
+  function updateAdminUI() {
+  const nelsonEditBtn = document.getElementById("openNelsonEditBtn");
+  if (nelsonEditBtn) {
+    nelsonEditBtn.style.display = isAdminUser() ? "inline-block" : "none";
+  }
+  renderEvents();
+  renderClassifieds();
+  renderForum();
+}
       {
         id: 70,
         name: "Espaço Multiusos de Albufeira",
@@ -4433,21 +4456,23 @@
     let draftNelsonTips = [];
 
     function showNelsonTip() {
-      if (!nelsonBubble || !nelsonSpeechText) return;
-      if (!nelsonTips.length) nelsonTips = DEFAULT_NELSON_TIPS.slice();
-      nelsonSpeechText.textContent = nelsonTips[nelsonTipIdx % nelsonTips.length];
-      nelsonTipIdx += 1;
-      const editBtn = document.getElementById("openNelsonEditBtn");
-      if (editBtn) {
-        editBtn.style.display = isRegisteredUserLoggedIn() ? "inline-block" : "none";
-      }
-      nelsonBubble.classList.add("visible");
-      if (brandMascotImg) {
-        brandMascotImg.classList.remove("waving");
-        void brandMascotImg.offsetWidth;
-        brandMascotImg.classList.add("waving");
-      }
-    }
+  if (!nelsonBubble || !nelsonSpeechText) return;
+  if (!nelsonTips.length) nelsonTips = DEFAULT_NELSON_TIPS.slice();
+  nelsonSpeechText.textContent = nelsonTips[nelsonTipIdx % nelsonTips.length];
+  nelsonTipIdx += 1;
+
+  const editBtn = document.getElementById("openNelsonEditBtn");
+  if (editBtn) {
+    editBtn.style.display = isAdminUser() ? "inline-block" : "none";
+  }
+
+  nelsonBubble.classList.add("visible");
+  if (brandMascotImg) {
+    brandMascotImg.classList.remove("waving");
+    void brandMascotImg.offsetWidth;
+    brandMascotImg.classList.add("waving");
+  }
+}
 
     function renderNelsonTipsEditor() {
       if (!nelsonTipsEditorList) return;
@@ -4478,13 +4503,13 @@
       });
     }
 
-    function openNelsonEditorModal() {
-      if (!requireRegisteredUser("edit Nelson tips")) return;
-      draftNelsonTips = nelsonTips.slice();
-      if (newNelsonTipInput) newNelsonTipInput.value = "";
-      renderNelsonTipsEditor();
-      nelsonEditorModal.classList.add("open");
-    }
+   function openNelsonEditorModal() {
+  if (!requireAdminUser("edit Nelson")) return;
+  draftNelsonTips = nelsonTips.slice();
+  if (newNelsonTipInput) newNelsonTipInput.value = "";
+  renderNelsonTipsEditor();
+  nelsonEditorModal.classList.add("open");
+}
 
     function closeNelsonEditorModal() {
       nelsonEditorModal.classList.remove("open");
@@ -4510,20 +4535,20 @@
       renderNelsonTipsEditor();
     });
 
-    document.getElementById("saveNelsonTipsBtn").addEventListener("click", () => {
-      if (!requireRegisteredUser("save Nelson tips")) return;
-      const pending = (newNelsonTipInput.value || "").trim();
-      if (pending) {
-        draftNelsonTips.push(pending);
-        newNelsonTipInput.value = "";
-      }
-      const cleaned = draftNelsonTips.map((s) => String(s || "").trim()).filter(Boolean);
-      nelsonTips = cleaned.length > 0 ? cleaned : DEFAULT_NELSON_TIPS.slice();
-      saveNelsonTips(nelsonTips);
-      nelsonTipIdx = 0;
-      closeNelsonEditorModal();
-      showNelsonTip();
-    });
+ document.getElementById("saveNelsonTipsBtn").addEventListener("click", () => {
+  if (!requireAdminUser("save Nelson changes")) return;
+  const pending = (newNelsonTipInput.value || "").trim();
+  if (pending) {
+    draftNelsonTips.push(pending);
+    newNelsonTipInput.value = "";
+  }
+  const cleaned = draftNelsonTips.map((s) => String(s || "").trim()).filter(Boolean);
+  nelsonTips = cleaned.length > 0 ? cleaned : DEFAULT_NELSON_TIPS.slice();
+  saveNelsonTips(nelsonTips);
+  nelsonTipIdx = 0;
+  closeNelsonEditorModal();
+  showNelsonTip();
+});
 
     if (brandMascotImg) {
       brandMascotImg.addEventListener("click", () => {
