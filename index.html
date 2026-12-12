@@ -4263,51 +4263,7 @@
     forumModal.addEventListener("click", (e) => {
       if (e.target === forumModal) forumModal.classList.remove("open");
     });
-    forumForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!requireRegisteredUser("post a forum thread")) return;
-      const editId = document.getElementById("editForumId").value;
-      const existing = editId ? forumData.find((f) => String(f.id) === String(editId)) : null;
-      if (editId && existing && !canUserEditPost(existing)) return;
-
-      const authorVal =
-        document.getElementById("forumAuthor").value.trim() ||
-        existing?.author ||
-        currentMember?.name ||
-        currentMember?.email ||
-        "Neighbour";
-
-      const payload = {
-        title: document.getElementById("forumTopic").value.trim(),
-        author: authorVal,
-        authorEmail: existing?.authorEmail || currentMember?.email || "",
-        message: document.getElementById("forumMessage").value.trim()
-      };
-
-      if (editId) {
-        if (supabaseClient) {
-          await saveForumThreadToSupabase("update", editId, payload);
-        }
-        forumData = forumData.map((f) => (String(f.id) === String(editId) ? { ...f, ...payload, id: f.id } : f));
-      } else {
-        const newId = Date.now();
-        let inserted = { ...payload, id: newId };
-        if (supabaseClient) {
-          const res = await saveForumThreadToSupabase("insert", null, payload);
-          if (res.ok && res.data && res.data.id) {
-            inserted = mapForumRow(res.data, 0);
-          }
-        }
-        if (!forumData.some((item) => String(item.id) === String(inserted.id))) {
-          forumData.unshift(inserted);
-        }
-      }
-
-      saveLocalForumThreads(forumData);
-      forumModal.classList.remove("open");
-      renderForum();
-      renderSidebarWidgets();
-    });
+    forumForm.addEventListener
 
     // Navigation, Filters & Mascot Interactions
     document.querySelectorAll(".nav-btn").forEach((btn) => {
