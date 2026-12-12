@@ -4124,14 +4124,18 @@ function renderForum() {
     quickAddChooserModal?.addEventListener("click", (e) => {
       if (e.target === quickAddChooserModal) quickAddChooserModal.classList.remove("open");
     });
-    document.getElementById("chooserAddEventBtn")?.addEventListener("click", () => {
-      quickAddChooserModal.classList.remove("open");
-      openAddEventModal();
-    });
-    document.getElementById("addVenueFirstFromEventBtn")?.addEventListener("click", () => {
-  closeEventModal();
-  openVenueModal();
-});
+  document.getElementById("chooserAddEventBtn")?.addEventListener("click", () => {
+    quickAddChooserModal.classList.remove("open");
+    openAddEventModal();
+  });
+  document.getElementById("chooserAddVenueBtn")?.addEventListener("click", () => {
+    quickAddChooserModal.classList.remove("open");
+    openVenueModal();
+  });
+  document.getElementById("addVenueFirstFromEventBtn")?.addEventListener("click", () => {
+    closeEventModal();
+    openVenueModal();
+  });
 
 const lookupVenueCoordsBtn = document.getElementById("lookupVenueCoordsBtn");
 if (lookupVenueCoordsBtn) {
