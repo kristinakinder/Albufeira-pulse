@@ -2340,7 +2340,20 @@ function switchToTab(targetTab) {
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+const SUPABASE_URL = window.SUPABASE_URL || "https://ljncrabbelxjnpvmvdau.supabase.co";
+const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "sb_publishable_hINv-8ZsFfgua8csDaTXNQ_8yBE7jb6";
 
+const supabaseClient =
+  window.supabase && !SUPABASE_URL.includes("YOUR_PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_ANON_KEY")
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+let currentMember = null;
+let realtimeChannel = null;
+let realtimeFallbackTimer = null;
+let pastEventCleanupTimer = null;
+let isCleaningPastEvents = false;
+const deletedEventIds = new Set();
     function canUserManageEvents() {
       return isRegisteredUserLoggedIn();
     }
