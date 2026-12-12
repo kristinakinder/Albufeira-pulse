@@ -4182,12 +4182,6 @@ if (lookupVenueCoordsBtn) {
   });
 }
 
-eventForm.addEventListener("submit", async (e) => {
-    document.getElementById("addVenueFirstFromEventBtn")?.addEventListener("click", () => {
-      closeEventModal();
-      openVenueModal();
-    });
-
     eventForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!requireRegisteredUser("publish or edit an event")) return;
