@@ -2332,6 +2332,12 @@ function switchToTab(targetTab) {
   document.querySelectorAll(".section-view").forEach((sec) => sec.classList.remove("active"));
   const targetSec = document.getElementById(`section-${validTab}`);
   if (targetSec) targetSec.classList.add("active");
+try {
+    sessionStorage.setItem("ap_active_tab", validTab);
+    if (window.location.hash !== `#${validTab}`) {
+      history.replaceState(null, "", `#${validTab}`);
+    }
+  } catch (_) {}
 
   if (validTab === "venues") {
     initOrUpdateMap();
@@ -5508,6 +5514,24 @@ function setMemberAuthMode(mode) {
       const selectedDay = activeMapDate && activeMapDate !== "ALL" ? activeMapDate : getLocalTodayIso();
       refreshAlbufeiraConditions(selectedDay);
     }, 30 * 60 * 1000);
+
+
+(function restoreActiveTabOnLoad() {
+  const validTabs = ["events", "venues", "classifieds", "forum", "links", "emergency"];
+  const hashTab = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
+  let savedTab = "";
+  try {
+    savedTab = (sessionStorage.getItem("ap_active_tab") || "").trim().toLowerCase();
+  } catch (_) {}
+  const initialTab = validTabs.includes(hashTab)
+    ? hashTab
+    : validTabs.includes(savedTab)
+      ? savedTab
+      : "events";
+  if (initialTab !== "events" && typeof switchToTab === "function") {
+    switchToTab(initialTab);
+  }
+})();
   </script>
 </body>
 </html>
