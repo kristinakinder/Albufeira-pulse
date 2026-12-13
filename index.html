@@ -5729,5 +5729,72 @@ function setMemberAuthMode(mode) {
   }
 })();
   </script>
+<!-- COMMUNITY RULES & TERMS OF SERVICE -->
+<div id="apLegalModal" style="display:none; position:fixed; inset:0; background:rgba(5,10,20,0.85); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#0f172a; border:1px solid #1e293b; border-radius:16px; max-width:680px; width:100%; max-height:85vh; overflow-y:auto; padding:24px; color:#e2e8f0; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:16px;">
+      <h2 style="margin:0; font-size:1.25rem; color:#38bdf8;">Albufeira Pulse — Rules & Terms / Regras e Termos</h2>
+      <button type="button" onclick="document.getElementById('apLegalModal').style.display='none'" style="background:#1e293b; border:1px solid #334155; color:#fff; border-radius:8px; padding:4px 10px; cursor:pointer; font-size:1rem;">✕</button>
+    </div>
+
+    <div style="line-height:1.6; font-size:0.95rem;">
+      <h3 style="color:#f43f5e; margin-top:0;">Community & Forum Rules (English)</h3>
+      <p>Welcome to <strong>Albufeira Pulse</strong> — a friendly local guide and community space made by and for neighbours in Albufeira! To keep this space helpful and welcoming:</p>
+      <ul style="padding-left:20px;">
+        <li><strong>Be neighbourly:</strong> Friendly banter is welcome; personal attacks, harassment, hate speech, or bullying are not.</li>
+        <li><strong>No politics or religion:</strong> Keep threads focused on Albufeira, events, local tips, and everyday life.</li>
+        <li><strong>Nothing illegal or dodgy:</strong> Strictly no drugs, counterfeit goods, weapons, pyramid/crypto "get-rich-quick" schemes, or anything illegal under Portuguese law.</li>
+        <li><strong>No spam:</strong> Local businesses are welcome to share genuine events in the right section, without repetitive ads.</li>
+        <li><strong>Respect privacy & honest classifieds:</strong> Don't share private phone numbers, addresses, or photos of others without permission, and list only genuine local items.</li>
+      </ul>
+
+      <h3 style="color:#38bdf8;">Terms of Use (Summary)</h3>
+      <ul style="padding-left:20px;">
+        <li>Your posts remain yours, and you grant Albufeira Pulse permission to display them on the site.</li>
+        <li>Event times, venue hours, and prices can change—always double-check directly with the venue or organiser.</li>
+        <li>Private sales or meetups arranged via the forum or classifieds are strictly between the people involved; meet in public places and never send money upfront to strangers.</li>
+        <li>Admins may edit or remove any post or account that breaks these rules or Portuguese law.</li>
+      </ul>
+
+      <hr style="border:0; border-top:1px solid #1e293b; margin:20px 0;" />
+
+      <h3 style="color:#f43f5e;">Regras da Comunidade e do Fórum (Português)</h3>
+      <p>Bem-vindo ao <strong>Albufeira Pulse</strong> — um guia e espaço comunitário local, feito pela e para a comunidade de Albufeira! Para manter este espaço útil e acolhedor:</p>
+      <ul style="padding-left:20px;">
+        <li><strong>Espírito de boa vizinhança:</strong> Boa disposição é bem-vinda; ataques pessoais, assédio, discurso de ódio ou intimidação não são permitidos.</li>
+        <li><strong>Sem política nem religião:</strong> Mantém os tópicos focados em Albufeira, eventos, dicas locais e no dia a dia.</li>
+        <li><strong>Nada ilegal ou duvidoso:</strong> São estritamente proibidas drogas, artigos contrafeitos, armas, esquemas em pirâmide ou promessas de dinheiro fácil, ou qualquer atividade ilegal ao abrigo da lei portuguesa.</li>
+        <li><strong>Sem spam:</strong> Negócios locais são bem-vindos para partilhar eventos genuínos nas secções adequadas, sem inundar o fórum.</li>
+        <li><strong>Privacidade e classificados honestos:</strong> Não publiques contactos, moradas ou fotos de terceiros sem autorização, e anuncia apenas artigos reais.</li>
+      </ul>
+
+      <h3 style="color:#38bdf8;">Termos de Utilização (Resumo)</h3>
+      <ul style="padding-left:20px;">
+        <li>As tuas publicações são tuas, concedendo autorização ao Albufeira Pulse para as apresentar no site.</li>
+        <li>Horários, eventos e preços podem mudar sem aviso—confirma sempre diretamente com o espaço ou organizador.</li>
+        <li>Vendas ou encontros combinados através do fórum ou classificados dizem respeito apenas aos envolvidos; combina em locais públicos e nunca envies dinheiro antecipadamente.</li>
+        <li>A administração pode editar ou remover qualquer publicação ou conta que viole estas regras ou a lei portuguesa.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<footer style="text-align:center; padding:24px 16px; margin-top:32px; border-top:1px solid rgba(148,163,184,0.15); color:#94a3b8; font-size:0.88rem;">
+  <span>Albufeira Pulse • Local Community & Events</span> &nbsp;•&nbsp;
+  <a href="javascript:void(0)" onclick="document.getElementById('apLegalModal').style.display='flex'" style="color:#38bdf8; text-decoration:underline; font-weight:600;">Community Rules & Terms / Regras e Termos</a>
+</footer>
+
+<script>
+(function injectForumRulesBanner() {
+  const forumSection = document.getElementById("section-forum");
+  if (!forumSection || document.getElementById("apForumRulesBanner")) return;
+  const banner = document.createElement("div");
+  banner.id = "apForumRulesBanner";
+  banner.style.cssText = "background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; color:#e2e8f0; font-size:0.9rem;";
+  banner.innerHTML = '<span> <strong>Be neighbourly:</strong> Keep it friendly & local — no politics, religion, spam, or sketchy stuff. / <em>Mantém o espírito de boa vizinhança!</em></span>' +
+    '<button type="button" onclick="document.getElementById(\'apLegalModal\').style.display=\'flex\'" style="background:#1e293b; border:1px solid #38bdf8; color:#38bdf8; border-radius:8px; padding:5px 12px; cursor:pointer; font-weight:600; font-size:0.85rem;">Read Rules & Terms</button>';
+  forumSection.insertBefore(banner, forumSection.firstChild);
+})();
+</script>
 </body>
 </html>
