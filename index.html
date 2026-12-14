@@ -5446,7 +5446,7 @@ if (brandMascotImg) {
           ? picks
               .map(
                 (ev) => `
-              <div class="sidebar-mini-item" onclick="openEventDetailModal('${escapeHtml(ev.id)}')">
+              <div class="sidebar-mini-item js-open-event" data-event-id="${escapeHtml(String(ev.id))}">
                 <div class="sidebar-mini-meta">${escapeHtml(ev.date || "Soon")} • ${escapeHtml(ev.time || "")}</div>
                 <div class="sidebar-mini-title">${escapeHtml(ev.title)}</div>
                 <div class="sidebar-mini-sub">${escapeHtml(ev.venueName || "Albufeira")}</div>
@@ -5463,7 +5463,7 @@ if (brandMascotImg) {
           .slice(0, 3)
           .map(
             (f) => `
-            <div class="sidebar-mini-item" onclick="switchToTab('forum')">
+            <div class="sidebar-mini-item js-goto-forum">
               <div class="sidebar-mini-meta">${escapeHtml(f.author || "Neighbour")}</div>
               <div class="sidebar-mini-title">${escapeHtml(f.title)}</div>
             </div>
