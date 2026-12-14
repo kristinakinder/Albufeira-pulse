@@ -3649,46 +3649,67 @@ const SEED_VENUES = [
       initOrUpdateMap();
     };
 
+   function getAlphabeticalDirectoryVenues(zoneFilter) {
+      const filtered =
+        !zoneFilter || zoneFilter === "ALL"
+          ? venuesData.slice()
+          : venuesData.filter((v) => normalizeNameKey(v.zone) === normalizeNameKey(zoneFilter));
+
+      return filtered
+        .map((v) => {
+          const matchingEvents = eventsData.filter((ev) => eventsMatchVenue(ev, v));
+          return {
+            ...v,
+            lat: Number(v.lat) || 37.0955,
+            lng: Number(v.lng) || -8.2505,
+            events: matchingEvents
+          };
+        })
+        .sort((a, b) =>
+          String(a.name || "").localeCompare(String(b.name || ""), undefined, { sensitivity: "base" })
+        );
+    }
+
     window.openVenueCardByIndex = function (idx) {
-      const activeVenues = getMapVenuesForFilter(activeZone, activeMapDate);
-      if (activeVenues[idx]) {
-        openVenueDetailModal(activeVenues[idx]);
+      const directoryVenues = getAlphabeticalDirectoryVenues(activeZone);
+      if (directoryVenues[idx]) {
+        openVenueDetailModal(directoryVenues[idx]);
       }
     };
 
     function renderVenues() {
       const grid = document.getElementById("venuesGrid");
-      const activeVenues = getMapVenuesForFilter(activeZone, activeMapDate);
+      const directoryVenues = getAlphabeticalDirectoryVenues(activeZone);
 
       if (grid) {
-        if (!activeVenues.length) {
+        if (!directoryVenues.length) {
           grid.innerHTML = `<div class="empty-state">${t("venue.empty")}</div>`;
         } else {
-          grid.innerHTML = activeVenues
-        .map((v, idx) => {
-          const eventBadges = v.events
-            .map((e) => `<span class="vice-sticker sticker-amber">${escapeHtml(e.title)}</span>`)
-            .join(" ");
-          const gmapsUrl = buildGoogleMapsUrl(v);
-          return `
-            <article class="card venue-card-clickable" onclick="openVenueCardByIndex(${idx})" title="Click to view venue card, map &amp; events">
-              <div class="card-body">
-                <div class="card-meta">
-                  <span>${escapeHtml(v.zone || "Albufeira")}</span>
-                  <span class="vice-sticker sticker-cyan">${escapeHtml(v.category || "Venue")}</span>
-                </div>
-                <h3 class="card-title">${escapeHtml(v.name)}</h3>
-                <p class="card-desc">${escapeHtml(v.address || "Albufeira, Portugal")}</p>
-                <div style="display:flex; flex-wrap:wrap; gap:6px;">${eventBadges}</div>
-                <div class="card-footer">
-                  <span>GPS: ${Number(v.lat).toFixed(4)}, ${Number(v.lng).toFixed(4)}</span>
-                  <a class="gmaps-link-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Google Maps ↗</a>
-                </div>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
+          grid.innerHTML = directoryVenues
+            .map((v, idx) => {
+              const eventBadges = v.events
+                .map((e) => `<span class="vice-sticker sticker-amber">${escapeHtml(e.title)}</span>`)
+                .join(" ");
+              const gmapsUrl = buildGoogleMapsUrl(v);
+              return `
+                <article class="card venue-card-clickable" onclick="openVenueCardByIndex(${idx})" title="Click to view venue card, map &amp; events">
+                  <div class="card-body">
+                    <div class="card-meta">
+                      <span>${escapeHtml(v.zone || "Albufeira")}</span>
+                      <span class="vice-sticker sticker-cyan">${escapeHtml(v.category || "Venue")}</span>
+                    </div>
+                    <h3 class="card-title">${escapeHtml(v.name)}</h3>
+                    <p class="card-desc">${escapeHtml(v.address || "Albufeira, Portugal")}</p>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">${eventBadges}</div>
+                    <div class="card-footer">
+                      <span>GPS: ${Number(v.lat).toFixed(4)}, ${Number(v.lng).toFixed(4)}</span>
+                      <a class="gmaps-link-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Google Maps ↗</a>
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join("");
         }
       }
     }
@@ -4983,6 +5004,25 @@ if (lookupVenueCoordsBtn) {
     });
 if (brandMascotImg) {
   brandMascotImg.style.cursor = "pointer";
+  brandMascotImg.addEventListener("click", (e) => {
+    e.stopPropagation();
+    activeCategory = "ALL";
+    activeCalendarDate = "";
+    activeMapDate = "ALL";
+    searchVenueQuery = "";
+    searchDateFilter = "";
+    searchCategoryFilter = "ALL";
+    searchLocationFilter = "ALL";
+    document.querySelectorAll("#eventCategoryFilters .pill-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.category === "ALL");
+    });
+    if (typeof syncMapDateInputs === "function") syncMapDateInputs();
+    if (typeof renderSidebarCalendar === "function") renderSidebarCalendar();
+    switchToTab("events");
+    renderEvents();
+    showNelsonTip();
+  });
+}  brandMascotImg.style.cursor = "pointer";
   brandMascotImg.addEventListener("click", (e) => {
     e.stopPropagation();
     showNelsonTip();
