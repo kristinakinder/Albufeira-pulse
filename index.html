@@ -3170,8 +3170,8 @@ function populateVenueDatalist() {
     .sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }))
     .forEach((v) => {
       const opt = document.createElement("option");
-      opt.value = v.name;
-      opt.textContent = v.name;
+     opt.value = v.name;
+opt.textContent = v.zone ? `${v.name} (${v.zone})` : v.name;
       select.appendChild(opt);
     });
   if (previousValue) {
