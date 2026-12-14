@@ -3127,20 +3127,38 @@ const SEED_VENUES = [
       await automatePastEventsCleanup();
     }
 
-    function dedupeVenuesList(items) {
-  const seen = new Set();
-  const result = [];
-  (items || []).forEach((v) => {
-    if (!v || !v.name) return;
-    const key = typeof normalizeNameKey === "function"
-      ? normalizeNameKey(v.name)
-      : String(v.name).trim().toLowerCase();
-    if (!key || seen.has(key)) return;
-    seen.add(key);
-    result.push(v);
-  });
-  return result;
-}
+   function normalizeVenueDedupeKey(name) {
+    return String(name || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+
+  function dedupeVenuesList(items) {
+    const sortedByLongest = [...(items || [])]
+      .filter((v) => v && v.name && normalizeVenueDedupeKey(v.name))
+      .sort((a, b) => normalizeVenueDedupeKey(b.name).length - normalizeVenueDedupeKey(a.name).length);
+
+    const acceptedKeys = [];
+    const result = [];
+
+    sortedByLongest.forEach((v) => {
+      const key = normalizeVenueDedupeKey(v.name);
+      const isDuplicate = acceptedKeys.some(
+        (existing) =>
+          existing === key ||
+          existing.startsWith(key + " ") ||
+          key.startsWith(existing + " ")
+      );
+      if (isDuplicate) return;
+      acceptedKeys.push(key);
+      result.push(v);
+    });
+
+    return result;
+  }
 
 function populateVenueDatalist() {
   venuesData = dedupeVenuesList(venuesData);
