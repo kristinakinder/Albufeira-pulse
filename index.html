@@ -5509,7 +5509,21 @@ if (brandMascotImg) {
 
     function renderSidebarWidgets() {
       renderSidebarCalendar();
-
+const nelsonWidgetId = "sidebarYogaNelsonWidget";
+  if (upcomingEl && upcomingEl.parentElement && !document.getElementById(nelsonWidgetId)) {
+    const card = document.createElement("div");
+    card.id = nelsonWidgetId;
+    card.style.marginBottom = "14px";
+    card.innerHTML = `
+      <img
+        src="Yoga%20Nelson.jpeg"
+        alt="Yoga Nelson on Albufeira beach at sunrise"
+        loading="lazy"
+        style="width:100%; height:auto; display:block; border-radius:12px; border:1px solid rgba(255,255,255,0.12);"
+      />
+    `;
+    upcomingEl.parentElement.insertBefore(card, upcomingEl);
+  }
       const upcomingEl = document.getElementById("sidebarUpcomingList");
       if (upcomingEl) {
         const todayIso = getLocalTodayIso();
