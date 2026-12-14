@@ -5028,11 +5028,6 @@ if (brandMascotImg) {
     renderEvents();
     showNelsonTip();
   });
-}  brandMascotImg.style.cursor = "pointer";
-  brandMascotImg.addEventListener("click", (e) => {
-    e.stopPropagation();
-    showNelsonTip();
-  });
 }
 
 // Member Log In / Create Account (Supabase Auth Only — No Plain-Text LocalStorage Passwords)
@@ -5076,6 +5071,8 @@ if (brandMascotImg) {
         applySupabaseUser(session?.user || null);
       });
     }
+
+	function requireRegisteredUser(actionLabel) {
       if (currentMember && currentMember.email) {
         return true;
       }
@@ -5220,7 +5217,7 @@ if (brandMascotImg) {
         if (supabaseClient && supabaseClient.auth) {
           try { await supabaseClient.auth.signOut(); } catch (_) {}
         }
-        setCurrentMember(null);
+        applySupabaseUser(null);
         return;
       }
       openMemberModal("login");
