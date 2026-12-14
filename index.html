@@ -3329,9 +3329,10 @@ const SEED_VENUES = [
           group.items.sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
           const ev = group.items[0];
           const isMulti = group.items.length > 1;
+          const safeEvId = escapeHtml(String(ev.id));
 
           const imgHtml = group.image
-            ? `<img class="card-img" src="${escapeHtml(group.image)}" alt="${escapeHtml(isMulti ? group.venueName : ev.title)}" onerror="this.style.display='none'" />`
+            ? `<img class="card-img" src="${escapeHtml(group.image)}" alt="${escapeHtml(isMulti ? group.venueName : ev.title)}" data-hide-on-error="true" />`
             : "";
 
           const isFramed = group.enhancedFrame;
@@ -3348,14 +3349,14 @@ const SEED_VENUES = [
             const allowEdit = canUserEditEvent(ev);
             const allowDelete = canUserDeleteEvent(ev);
             const editBtnHtml = allowEdit
-              ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditEventModal('${escapeHtml(ev.id)}')">${t("event.editBtn")}</button>`
+              ? `<button class="btn-edit js-edit-event" type="button" data-event-id="${safeEvId}">${t("event.editBtn")}</button>`
               : "";
             const deleteBtnHtml = allowDelete
-              ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteEventById('${escapeHtml(ev.id)}')">${t("event.deleteBtn")}</button>`
+              ? `<button class="btn-secondary js-delete-event" type="button" data-event-id="${safeEvId}" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;">${t("event.deleteBtn")}</button>`
               : "";
 
             return `
-              <article class="card event-card-clickable${isFramed ? " enhanced-frame" : ""}" onclick="openEventDetailModal('${escapeHtml(ev.id)}')" title="Click to view full event &amp; poster">
+              <article class="card event-card-clickable js-open-event${isFramed ? " enhanced-frame" : ""}" data-event-id="${safeEvId}" title="Click to view full event &amp; poster">
                 ${imgHtml}
                 <div class="card-body">
                   <div class="card-meta">
@@ -3386,17 +3387,18 @@ const SEED_VENUES = [
 
           const scheduleSlotsHtml = group.items
             .map((item) => {
+              const safeItemId = escapeHtml(String(item.id));
               const allowEdit = canUserEditEvent(item);
               const allowDelete = canUserDeleteEvent(item);
               const slotActions = (allowEdit || allowDelete)
                 ? `<div style="display:flex; align-items:center; gap:5px; margin-top:6px;">
-                    ${allowEdit ? `<button class="btn-edit" type="button" style="padding:3px 8px; font-size:0.7rem;" onclick="event.stopPropagation(); openEditEventModal('${escapeHtml(item.id)}')">${t("event.editBtn")}</button>` : ""}
-                    ${allowDelete ? `<button class="btn-secondary" type="button" style="padding:3px 8px; font-size:0.7rem; border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteEventById('${escapeHtml(item.id)}')">${t("event.deleteBtn")}</button>` : ""}
+                    ${allowEdit ? `<button class="btn-edit js-edit-event" type="button" data-event-id="${safeItemId}" style="padding:3px 8px; font-size:0.7rem;">${t("event.editBtn")}</button>` : ""}
+                    ${allowDelete ? `<button class="btn-secondary js-delete-event" type="button" data-event-id="${safeItemId}" style="padding:3px 8px; font-size:0.7rem; border-color:rgba(255,42,133,0.55);color:#ff7ab2;">${t("event.deleteBtn")}</button>` : ""}
                   </div>`
                 : "";
 
               return `
-                <div onclick="event.stopPropagation(); openEventDetailModal('${escapeHtml(item.id)}')"
+                <div class="js-open-event" data-event-id="${safeItemId}"
                      style="padding:8px 10px; border-radius:10px; background:var(--bg-elevated); border:1px solid var(--border-subtle); cursor:pointer; transition:border-color 0.15s ease;"
                      onmouseover="this.style.borderColor='var(--neon-cyan)'"
                      onmouseout="this.style.borderColor='var(--border-subtle)'">
@@ -3413,7 +3415,7 @@ const SEED_VENUES = [
             .join("");
 
           return `
-            <article class="card event-card-clickable${isFramed ? " enhanced-frame" : ""}" onclick="openEventDetailModal('${escapeHtml(ev.id)}')" title="Click any session for full details">
+            <article class="card event-card-clickable js-open-event${isFramed ? " enhanced-frame" : ""}" data-event-id="${safeEvId}" title="Click any session for full details">
               ${imgHtml}
               <div class="card-body">
                 <div class="card-meta">
@@ -3666,7 +3668,7 @@ const SEED_VENUES = [
       }
     };
 
-    function renderVenues() {
+   function renderVenues() {
       const grid = document.getElementById("venuesGrid");
       const directoryVenues = getAlphabeticalDirectoryVenues(activeZone);
 
@@ -3681,7 +3683,7 @@ const SEED_VENUES = [
                 .join(" ");
               const gmapsUrl = buildGoogleMapsUrl(v);
               return `
-                <article class="card venue-card-clickable" onclick="openVenueCardByIndex(${idx})" title="Click to view venue card, map &amp; events">
+                <article class="card venue-card-clickable js-open-venue" data-venue-idx="${idx}" title="Click to view venue card, map &amp; events">
                   <div class="card-body">
                     <div class="card-meta">
                       <span>${escapeHtml(v.zone || "Albufeira")}</span>
@@ -3692,7 +3694,7 @@ const SEED_VENUES = [
                     <div style="display:flex; flex-wrap:wrap; gap:6px;">${eventBadges}</div>
                     <div class="card-footer">
                       <span>GPS: ${Number(v.lat).toFixed(4)}, ${Number(v.lng).toFixed(4)}</span>
-                      <a class="gmaps-link-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Google Maps ↗</a>
+                      <a class="gmaps-link-btn js-stop-prop" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
                     </div>
                   </div>
                 </article>
@@ -3713,16 +3715,17 @@ const SEED_VENUES = [
       grid.innerHTML = classifiedsData
         .map(
           (c) => {
+            const safeClsId = escapeHtml(String(c.id));
             const imgHtml = c.image
-              ? `<img class="card-img" src="${escapeHtml(c.image)}" alt="${escapeHtml(c.title)}" onerror="this.style.display='none'" />`
+              ? `<img class="card-img" src="${escapeHtml(c.image)}" alt="${escapeHtml(c.title)}" data-hide-on-error="true" />`
               : "";
             const canEditCls = canUserEditPost(c);
             const canDelCls = canUserDeletePost(c);
             const editClsBtn = canEditCls
-              ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditClassifiedModal('${escapeHtml(c.id)}')">${t("event.editBtn")}</button>`
+              ? `<button class="btn-edit js-edit-classified" type="button" data-cls-id="${safeClsId}">${t("event.editBtn")}</button>`
               : "";
             const delClsBtn = canDelCls
-              ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteClassifiedById('${escapeHtml(c.id)}')">${t("event.deleteBtn")}</button>`
+              ? `<button class="btn-secondary js-delete-classified" type="button" data-cls-id="${safeClsId}" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;">${t("event.deleteBtn")}</button>`
               : "";
             return `
           <article class="card">
@@ -3748,235 +3751,233 @@ const SEED_VENUES = [
         .join("");
     }
 
-  function formatForumReplyTime(ts) {
-  if (!ts) return "";
-  try {
-    const d = new Date(ts);
-    if (Number.isNaN(d.getTime())) return "";
-    return d.toLocaleString(currentLang === "pt" ? "pt-PT" : "en-GB", {
-      day: "2-digit",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-  } catch (_) {
-    return "";
-  }
-}
-
-async function submitForumReply(threadId) {
-  if (!requireRegisteredUser("reply to a forum post")) return;
-  const input = document.getElementById(`forumReplyInput-${threadId}`);
-  if (!input) return;
-  const text = (input.value || "").trim();
-  if (!text) return;
-
-  const idx = forumData.findIndex((item) => String(item.id) === String(threadId));
-  if (idx === -1) return;
-
-  const thread = forumData[idx];
-  const existingReplies = Array.isArray(thread.replies) ? thread.replies.slice() : [];
-  const newReply = {
-    id: `rep_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-    author: (currentMember && currentMember.name) || "Neighbour",
-    authorEmail: (currentMember && currentMember.email) || "",
-    message: text,
-    createdAt: new Date().toISOString(),
-    editedAt: null
-  };
-
-  existingReplies.push(newReply);
-  forumData[idx] = { ...thread, replies: existingReplies };
-
-  if (typeof saveLocalForumThreads === "function") {
-    saveLocalForumThreads(forumData);
-  }
-  renderForum();
-
-  if (supabaseClient && !String(thread.id).startsWith("local_")) {
-    try {
-      await supabaseClient
-        .from("forum_threads")
-        .update({ replies: existingReplies })
-        .eq("id", thread.id);
-    } catch (err) {
-      console.warn("Supabase reply sync skipped:", err);
+    function formatForumReplyTime(ts) {
+      if (!ts) return "";
+      try {
+        const d = new Date(ts);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleString(currentLang === "pt" ? "pt-PT" : "en-GB", {
+          day: "2-digit",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch (_) {
+        return "";
+      }
     }
-  }
-}
 
-async function editForumReply(threadId, replyId) {
-  if (!requireRegisteredUser("edit a reply")) return;
-  const idx = forumData.findIndex((item) => String(item.id) === String(threadId));
-  if (idx === -1) return;
+    async function submitForumReply(threadId) {
+      if (!requireRegisteredUser("reply to a forum post")) return;
+      const input = document.getElementById(`forumReplyInput-${threadId}`);
+      if (!input) return;
+      const text = (input.value || "").trim();
+      if (!text) return;
 
-  const thread = forumData[idx];
-  const existingReplies = Array.isArray(thread.replies) ? thread.replies.slice() : [];
-  const rIdx = existingReplies.findIndex((r) => String(r.id) === String(replyId));
-  if (rIdx === -1) return;
+      const idx = forumData.findIndex((item) => String(item.id) === String(threadId));
+      if (idx === -1) return;
 
-  const reply = existingReplies[rIdx];
-  if (!isAdminUser() && !isPostOwner(reply)) {
-    alert("You can only edit your own replies.");
-    return;
-  }
+      const thread = forumData[idx];
+      const existingReplies = Array.isArray(thread.replies) ? thread.replies.slice() : [];
+      const newReply = {
+        id: `rep_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        author: (currentMember && currentMember.name) || "Neighbour",
+        authorEmail: (currentMember && currentMember.email) || "",
+        message: text,
+        createdAt: new Date().toISOString(),
+        editedAt: null
+      };
 
-  const updatedText = prompt("Edit your reply:", reply.message || "");
-  if (updatedText === null) return;
-  const trimmed = updatedText.trim();
-  if (!trimmed || trimmed === reply.message) return;
+      existingReplies.push(newReply);
+      forumData[idx] = { ...thread, replies: existingReplies };
 
-  existingReplies[rIdx] = {
-    ...reply,
-    message: trimmed,
-    editedAt: new Date().toISOString()
-  };
+      if (typeof saveLocalForumThreads === "function") {
+        saveLocalForumThreads(forumData);
+      }
+      renderForum();
 
-  forumData[idx] = { ...thread, replies: existingReplies };
-  if (typeof saveLocalForumThreads === "function") {
-    saveLocalForumThreads(forumData);
-  }
-  renderForum();
-
-  if (supabaseClient && !String(thread.id).startsWith("local_")) {
-    try {
-      await supabaseClient
-        .from("forum_threads")
-        .update({ replies: existingReplies })
-        .eq("id", thread.id);
-    } catch (err) {
-      console.warn("Supabase reply edit sync skipped:", err);
+      if (supabaseClient && !String(thread.id).startsWith("local_")) {
+        const { error } = await supabaseClient
+          .from("forum_threads")
+          .update({ replies: existingReplies })
+          .eq("id", thread.id);
+        if (error) {
+          alert("Could not save reply: " + error.message);
+        }
+      }
     }
-  }
-}
 
-async function deleteForumReply(threadId, replyId) {
-  if (!requireRegisteredUser("delete a reply")) return;
-  const idx = forumData.findIndex((item) => String(item.id) === String(threadId));
-  if (idx === -1) return;
+    async function editForumReply(threadId, replyId) {
+      if (!requireRegisteredUser("edit a reply")) return;
+      const idx = forumData.findIndex((item) => String(item.id) === String(threadId));
+      if (idx === -1) return;
 
-  const thread = forumData[idx];
-  const existingReplies = Array.isArray(thread.replies) ? thread.replies : [];
-  const target = existingReplies.find((r) => String(r.id) === String(replyId));
-  if (!target) return;
-  if (!isAdminUser() && !isPostOwner(target)) {
-    alert("You can only delete your own replies.");
-    return;
-  }
+      const thread = forumData[idx];
+      const existingReplies = Array.isArray(thread.replies) ? thread.replies.slice() : [];
+      const rIdx = existingReplies.findIndex((r) => String(r.id) === String(replyId));
+      if (rIdx === -1) return;
 
-  const nextReplies = existingReplies.filter((r) => String(r.id) !== String(replyId));
-  forumData[idx] = { ...thread, replies: nextReplies };
+      const reply = existingReplies[rIdx];
+      if (!isAdminUser() && !isPostOwner(reply)) {
+        alert("You can only edit your own replies.");
+        return;
+      }
 
-  if (typeof saveLocalForumThreads === "function") {
-    saveLocalForumThreads(forumData);
-  }
-  renderForum();
+      const updatedText = prompt("Edit your reply:", reply.message || "");
+      if (updatedText === null) return;
+      const trimmed = updatedText.trim();
+      if (!trimmed || trimmed === reply.message) return;
 
-  if (supabaseClient && !String(thread.id).startsWith("local_")) {
-    try {
-      await supabaseClient
-        .from("forum_threads")
-        .update({ replies: nextReplies })
-        .eq("id", thread.id);
-    } catch (err) {
-      console.warn("Supabase reply delete sync skipped:", err);
+      existingReplies[rIdx] = {
+        ...reply,
+        message: trimmed,
+        editedAt: new Date().toISOString()
+      };
+
+      forumData[idx] = { ...thread, replies: existingReplies };
+      if (typeof saveLocalForumThreads === "function") {
+        saveLocalForumThreads(forumData);
+      }
+      renderForum();
+
+      if (supabaseClient && !String(thread.id).startsWith("local_")) {
+        const { error } = await supabaseClient
+          .from("forum_threads")
+          .update({ replies: existingReplies })
+          .eq("id", thread.id);
+        if (error) {
+          alert("Could not update reply: " + error.message);
+        }
+      }
     }
-  }
-}
 
-function renderForum() {
-  const grid = document.getElementById("forumGrid");
-  if (!grid) return;
-  if (!forumData.length) {
-    grid.innerHTML = `<div class="empty-state">No forum threads yet. Log in to start a discussion!</div>`;
-    return;
-  }
-  grid.innerHTML = forumData
-    .map((f) => {
-      const safeId = escapeHtml(String(f.id));
-      const canEditFrm = canUserEditPost(f);
-      const canDelFrm = canUserDeletePost(f);
-      const editFrmBtn = canEditFrm
-        ? `<button class="btn-edit" type="button" onclick="event.stopPropagation(); openEditForumModal('${safeId}')">${t("event.editBtn")}</button>`
-        : "";
-      const delFrmBtn = canDelFrm
-        ? `<button class="btn-secondary" type="button" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;" onclick="event.stopPropagation(); deleteForumById('${safeId}')">${t("event.deleteBtn")}</button>`
-        : "";
+    async function deleteForumReply(threadId, replyId) {
+      if (!requireRegisteredUser("delete a reply")) return;
+      const idx = forumData.findIndex((item) => String(item.id) === String(threadId));
+      if (idx === -1) return;
 
-      const isPostEdited = Boolean(f.editedAt || f.edited || (f.updatedAt && f.createdAt && f.updatedAt !== f.createdAt));
-      const editedTag = isPostEdited
-        ? ` <span style="font-size:0.75rem; color:var(--text-muted, #a3b1c6); font-style:italic;">(${currentLang === "pt" ? "editado" : "edited"})</span>`
-        : "";
+      const thread = forumData[idx];
+      const existingReplies = Array.isArray(thread.replies) ? thread.replies : [];
+      const target = existingReplies.find((r) => String(r.id) === String(replyId));
+      if (!target) return;
+      if (!isAdminUser() && !isPostOwner(target)) {
+        alert("You can only delete your own replies.");
+        return;
+      }
 
-      const replies = Array.isArray(f.replies) ? f.replies : [];
-      const repliesHtml = replies.length
-        ? `<div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; gap:8px;">
-            ${replies
-              .map((r) => {
-                const rId = escapeHtml(String(r.id || ""));
-                const canModifyReply = isAdminUser() || isPostOwner(r);
-                const replyEditedBadge = r.editedAt
-                  ? ` <span style="font-style:italic; opacity:0.8;">(${currentLang === "pt" ? "editado" : "edited"})</span>`
-                  : "";
-                const replyControls = canModifyReply
-                  ? `<button type="button" onclick="event.stopPropagation(); editForumReply('${safeId}', '${rId}')" style="background:none; border:none; color:var(--neon-cyan, #00f0ff); font-size:0.75rem; cursor:pointer; padding:0 4px;" title="Edit reply">✎</button><button type="button" onclick="event.stopPropagation(); deleteForumReply('${safeId}', '${rId}')" style="background:none; border:none; color:#ff7ab2; font-size:0.75rem; cursor:pointer; padding:0 4px;" title="Delete reply">✕</button>`
-                  : "";
-                return `<div style="background:rgba(255,255,255,0.04); border-left:2px solid var(--neon-cyan, #00f0ff); border-radius:8px; padding:8px 10px;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.78rem; color:var(--text-muted, #a3b1c6); margin-bottom:4px;">
-                    <strong style="color:var(--text-main, #f8fafc);">${escapeHtml(r.author || "Neighbour")}</strong>
-                    <span>${escapeHtml(formatForumReplyTime(r.createdAt))}${replyEditedBadge} ${replyControls}</span>
-                  </div>
-                  <div style="font-size:0.9rem; line-height:1.4; color:var(--text-main, #f8fafc);">${escapeHtml(r.message || "")}</div>
-                </div>`;
-              })
-              .join("")}
-          </div>`
-        : "";
+      const nextReplies = existingReplies.filter((r) => String(r.id) !== String(replyId));
+      forumData[idx] = { ...thread, replies: nextReplies };
 
-      const replyBoxHtml = `
-        <div style="margin-top:10px; display:flex; gap:8px; align-items:center;" onclick="event.stopPropagation();">
-          <input
-            id="forumReplyInput-${safeId}"
-            type="text"
-            placeholder="${currentLang === "pt" ? "Escrever uma resposta..." : "Write a reply..."}"
-            onkeydown="if(event.key==='Enter'){event.preventDefault(); submitForumReply('${safeId}');}"
-            style="flex:1; background:rgba(9,11,22,0.75); border:1px solid rgba(255,255,255,0.14); border-radius:999px; padding:8px 14px; color:#f8fafc; font-size:0.86rem;"
-          />
-          <button
-            type="button"
-            class="btn-secondary"
-            onclick="submitForumReply('${safeId}')"
-            style="padding:7px 14px; font-size:0.84rem; white-space:nowrap;"
-          >${currentLang === "pt" ? "Responder" : "Reply"}</button>
-        </div>
-      `;
+      if (typeof saveLocalForumThreads === "function") {
+        saveLocalForumThreads(forumData);
+      }
+      renderForum();
 
-      return `
-        <article class="card">
-          <div class="card-body">
-            <div class="card-meta">
-              <span>${escapeHtml(f.author || "Neighbour")}${editedTag}</span>
-              <span class="vice-sticker sticker-cyan">Forum${replies.length ? ` • ${replies.length}` : ""}</span>
+      if (supabaseClient && !String(thread.id).startsWith("local_")) {
+        const { error } = await supabaseClient
+          .from("forum_threads")
+          .update({ replies: nextReplies })
+          .eq("id", thread.id);
+        if (error) {
+          alert("Could not delete reply: " + error.message);
+        }
+      }
+    }
+
+    function renderForum() {
+      const grid = document.getElementById("forumGrid");
+      if (!grid) return;
+      if (!forumData.length) {
+        grid.innerHTML = `<div class="empty-state">No forum threads yet. Log in to start a discussion!</div>`;
+        return;
+      }
+      grid.innerHTML = forumData
+        .map((f) => {
+          const safeId = escapeHtml(String(f.id));
+          const canEditFrm = canUserEditPost(f);
+          const canDelFrm = canUserDeletePost(f);
+          const editFrmBtn = canEditFrm
+            ? `<button class="btn-edit js-edit-forum" type="button" data-thread-id="${safeId}">${t("event.editBtn")}</button>`
+            : "";
+          const delFrmBtn = canDelFrm
+            ? `<button class="btn-secondary js-delete-forum" type="button" data-thread-id="${safeId}" style="border-color:rgba(255,42,133,0.55);color:#ff7ab2;">${t("event.deleteBtn")}</button>`
+            : "";
+
+          const isPostEdited = Boolean(f.editedAt || f.edited || (f.updatedAt && f.createdAt && f.updatedAt !== f.createdAt));
+          const editedTag = isPostEdited
+            ? ` <span style="font-size:0.75rem; color:var(--text-muted, #a3b1c6); font-style:italic;">(${currentLang === "pt" ? "editado" : "edited"})</span>`
+            : "";
+
+          const replies = Array.isArray(f.replies) ? f.replies : [];
+          const repliesHtml = replies.length
+            ? `<div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; gap:8px;">
+                ${replies
+                  .map((r) => {
+                    const rId = escapeHtml(String(r.id || ""));
+                    const canModifyReply = isAdminUser() || isPostOwner(r);
+                    const replyEditedBadge = r.editedAt
+                      ? ` <span style="font-style:italic; opacity:0.8;">(${currentLang === "pt" ? "editado" : "edited"})</span>`
+                      : "";
+                    const replyControls = canModifyReply
+                      ? `<button type="button" class="js-edit-reply" data-thread-id="${safeId}" data-reply-id="${rId}" style="background:none; border:none; color:var(--neon-cyan, #00f0ff); font-size:0.75rem; cursor:pointer; padding:0 4px;" title="Edit reply">✎</button><button type="button" class="js-delete-reply" data-thread-id="${safeId}" data-reply-id="${rId}" style="background:none; border:none; color:#ff7ab2; font-size:0.75rem; cursor:pointer; padding:0 4px;" title="Delete reply">✕</button>`
+                      : "";
+                    return `<div style="background:rgba(255,255,255,0.04); border-left:2px solid var(--neon-cyan, #00f0ff); border-radius:8px; padding:8px 10px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.78rem; color:var(--text-muted, #a3b1c6); margin-bottom:4px;">
+                        <strong style="color:var(--text-main, #f8fafc);">${escapeHtml(r.author || "Neighbour")}</strong>
+                        <span>${escapeHtml(formatForumReplyTime(r.createdAt))}${replyEditedBadge} ${replyControls}</span>
+                      </div>
+                      <div style="font-size:0.9rem; line-height:1.4; color:var(--text-main, #f8fafc);">${escapeHtml(r.message || "")}</div>
+                    </div>`;
+                  })
+                  .join("")}
+              </div>`
+            : "";
+
+          const replyBoxHtml = `
+            <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+              <input
+                id="forumReplyInput-${safeId}"
+                class="js-reply-input"
+                data-thread-id="${safeId}"
+                type="text"
+                placeholder="${currentLang === "pt" ? "Escrever uma resposta..." : "Write a reply..."}"
+                style="flex:1; background:rgba(9,11,22,0.75); border:1px solid rgba(255,255,255,0.14); border-radius:999px; padding:8px 14px; color:#f8fafc; font-size:0.86rem;"
+              />
+              <button
+                type="button"
+                class="btn-secondary js-submit-reply"
+                data-thread-id="${safeId}"
+                style="padding:7px 14px; font-size:0.84rem; white-space:nowrap;"
+              >${currentLang === "pt" ? "Responder" : "Reply"}</button>
             </div>
-            <h3 class="card-title">${escapeHtml(f.title)}</h3>
-            <p class="card-desc">${escapeHtml(f.message)}</p>
-            ${repliesHtml}
-            ${replyBoxHtml}
-            ${
-              editFrmBtn || delFrmBtn
-                ? `<div class="card-footer" style="justify-content:flex-end;">
-                    <div style="display:flex; align-items:center; gap:6px;">
-                      ${editFrmBtn}${delFrmBtn}
-                    </div>
-                  </div>`
-                : ""
-            }
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-}
+          `;
+
+          return `
+            <article class="card">
+              <div class="card-body">
+                <div class="card-meta">
+                  <span>${escapeHtml(f.author || "Neighbour")}${editedTag}</span>
+                  <span class="vice-sticker sticker-cyan">Forum${replies.length ? ` • ${replies.length}` : ""}</span>
+                </div>
+                <h3 class="card-title">${escapeHtml(f.title)}</h3>
+                <p class="card-desc">${escapeHtml(f.message)}</p>
+                ${repliesHtml}
+                ${replyBoxHtml}
+                ${
+                  editFrmBtn || delFrmBtn
+                    ? `<div class="card-footer" style="justify-content:flex-end;">
+                        <div style="display:flex; align-items:center; gap:6px;">
+                          ${editFrmBtn}${delFrmBtn}
+                        </div>
+                      </div>`
+                    : ""
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
 
     function renderUsefulLinks() {
       const grid = document.getElementById("usefulLinksGrid");
