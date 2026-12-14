@@ -2401,12 +2401,8 @@ const deletedEventIds = new Set();
 function isPostOwner(item) {
   if (!item || !currentMember) return false;
   const myEmail = String(currentMember.email || "").trim().toLowerCase();
-  const myName = String(currentMember.name || "").trim().toLowerCase();
-  const itemEmail = String(item.authorEmail || item.ownerEmail || item.email || "").trim().toLowerCase();
-  const itemAuthor = String(item.author || item.organizer || item.seller || "").trim().toLowerCase();
-  if (myEmail && itemEmail) return myEmail === itemEmail;
-  if (myName && itemAuthor) return myName === itemAuthor;
-  return false;
+  const itemEmail = String(item.authorEmail || item.ownerEmail || item.author_email || item.email || "").trim().toLowerCase();
+  return Boolean(myEmail && itemEmail && myEmail === itemEmail);
 }
 
 function canUserEditEvent(ev) {
@@ -2425,16 +2421,8 @@ function canUserDeletePost(post) {
   return Boolean(post && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(post)));
 }
 
-const ADMIN_EMAILS = [
-  "kristina.kinder@googlemail.com",
-  "alexlockwood78@yahoo.co.uk"
-].map((e) => e.toLowerCase());
-
 function isAdminUser() {
-  if (!currentMember) return false;
-  if (currentMember.isAdmin === true || currentMember.role === "admin") return true;
-  const email = String(currentMember.email || "").trim().toLowerCase();
-  return Boolean(email && ADMIN_EMAILS.includes(email));
+  return Boolean(currentMember && currentMember.appRole === "admin");
 }
 
 function requireAdminUser(actionLabel) {
@@ -4489,10 +4477,19 @@ if (lookupVenueCoordsBtn) {
       classifiedModal.classList.add("open");
     };
 
-    window.deleteClassifiedById = async function (clsId) {
+window.deleteClassifiedById = async function (clsId) {
       if (!requireRegisteredUser("delete classified listings")) return;
+      const target = classifiedsData.find((c) => String(c.id) === String(clsId));
+      if (!target || !canUserDeletePost(target)) {
+        alert("You can only delete your own classified listings.");
+        return;
+      }
       if (supabaseClient) {
-        try { await supabaseClient.from("classifieds").delete().eq("id", clsId); } catch (_) {}
+        const { error } = await supabaseClient.from("classifieds").delete().eq("id", clsId);
+        if (error) {
+          alert("Could not delete listing: " + error.message);
+          return;
+        }
       }
       classifiedsData = classifiedsData.filter((c) => String(c.id) !== String(clsId));
       renderClassifieds();
@@ -4579,8 +4576,17 @@ if (lookupVenueCoordsBtn) {
 
     window.deleteForumById = async function (frmId) {
       if (!requireRegisteredUser("delete forum threads")) return;
-      if (supabaseClient) {
-        try { await supabaseClient.from("forum_threads").delete().eq("id", frmId); } catch (_) {}
+      const target = forumData.find((f) => String(f.id) === String(frmId));
+      if (!target || !canUserDeletePost(target)) {
+        alert("You can only delete your own forum threads.");
+        return;
+      }
+      if (supabaseClient && !String(frmId).startsWith("local_")) {
+        const { error } = await supabaseClient.from("forum_threads").delete().eq("id", frmId);
+        if (error) {
+          alert("Could not delete forum thread: " + error.message);
+          return;
+        }
       }
       forumData = forumData.filter((f) => String(f.id) !== String(frmId));
       saveLocalForumThreads(forumData);
@@ -5030,58 +5036,46 @@ if (brandMascotImg) {
 }
 
 // Member Log In / Create Account (Supabase Auth Only — No Plain-Text LocalStorage Passwords)
-    const ACTIVE_MEMBER_KEY = "albufeira_pulse_active_member_v1";
+   // Member Log In / Create Account (Pure Supabase JWT Session — Zero LocalStorage Auth Cache)
+    try {
+      localStorage.removeItem("albufeira_pulse_members_v1");
+      localStorage.removeItem("albufeira_pulse_active_member_v1");
+      sessionStorage.removeItem("albufeira_pulse_active_member_v1");
+    } catch (_) {}
 
-    // Wipe any legacy plain-text password cache from older builds
-    try { localStorage.removeItem("albufeira_pulse_members_v1"); } catch (_) {}
+    currentMember = null;
 
-    currentMember = (() => {
-      try {
-        const raw = sessionStorage.getItem(ACTIVE_MEMBER_KEY) || localStorage.getItem(ACTIVE_MEMBER_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (_) {
-        return null;
+    function applySupabaseUser(user) {
+      if (user && user.email) {
+        const meta = user.user_metadata || {};
+        const appMeta = user.app_metadata || {};
+        const resolvedUsername = normalizeUsername(meta.username || meta.display_name || user.email.split("@")[0]);
+        currentMember = {
+          email: user.email,
+          name: meta.display_name || resolvedUsername,
+          username: resolvedUsername,
+          usernameLocked: true,
+          zone: meta.zone || "Albufeira",
+          statsType: meta.stats_type || "",
+          statsNote: meta.stats_note || "",
+          appRole: appMeta.role || ""
+        };
+      } else {
+        currentMember = null;
       }
-    })();
-
-    function setCurrentMember(memberObj) {
-      currentMember = memberObj || null;
-      try {
-        if (currentMember) {
-          sessionStorage.setItem(ACTIVE_MEMBER_KEY, JSON.stringify(currentMember));
-          localStorage.setItem(ACTIVE_MEMBER_KEY, JSON.stringify(currentMember));
-        } else {
-          sessionStorage.removeItem(ACTIVE_MEMBER_KEY);
-          localStorage.removeItem(ACTIVE_MEMBER_KEY);
-        }
-      } catch (_) {}
       updateMemberUI();
       updateAdminUI();
     }
 
-    // Restore real Supabase JWT session on page load so RLS policies recognize the user
     if (supabaseClient && supabaseClient.auth) {
       supabaseClient.auth.getSession().then(({ data }) => {
-        const user = data?.session?.user;
-        if (user && user.email) {
-          const meta = user.user_metadata || {};
-          const resolvedUsername = normalizeUsername(meta.username || meta.display_name || user.email.split("@")[0]);
-          setCurrentMember({
-            email: user.email,
-            name: meta.display_name || resolvedUsername,
-            username: resolvedUsername,
-            usernameLocked: true,
-            zone: meta.zone || "Albufeira",
-            statsType: meta.stats_type || "",
-            statsNote: meta.stats_note || ""
-          });
-        } else {
-          setCurrentMember(null);
-        }
+        applySupabaseUser(data?.session?.user || null);
+      });
+
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        applySupabaseUser(session?.user || null);
       });
     }
-
-    function requireRegisteredUser(actionLabel) {
       if (currentMember && currentMember.email) {
         return true;
       }
@@ -5240,7 +5234,7 @@ if (brandMascotImg) {
       if (e.target === memberModal) closeMemberModal();
     });
 
-    memberAuthForm.addEventListener("submit", async (e) => {
+   memberAuthForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("memberEmailInput").value.trim().toLowerCase();
       const password = document.getElementById("memberPasswordInput").value;
@@ -5300,15 +5294,7 @@ if (brandMascotImg) {
           return;
         }
 
-        setCurrentMember({
-          email,
-          name: displayName || cleanUsername || email.split("@")[0],
-          username: cleanUsername,
-          usernameLocked: true,
-          zone: zone || "Albufeira",
-          statsType,
-          statsNote
-        });
+        applySupabaseUser(data?.user || null);
         closeMemberModal();
         return;
       }
@@ -5319,17 +5305,7 @@ if (brandMascotImg) {
         return;
       }
 
-      const meta = data.user.user_metadata || {};
-      const resolvedUsername = normalizeUsername(meta.username || meta.display_name || email.split("@")[0]);
-      setCurrentMember({
-        email: data.user.email || email,
-        name: meta.display_name || resolvedUsername,
-        username: resolvedUsername,
-        usernameLocked: true,
-        zone: meta.zone || "Albufeira",
-        statsType: meta.stats_type || "",
-        statsNote: meta.stats_note || ""
-      });
+      applySupabaseUser(data.user);
       closeMemberModal();
     });
      
