@@ -1851,8 +1851,9 @@
 
           <div class="form-group">
             <label for="eventVenue">Venue *</label>
-            <input id="eventVenue" name="venueName" list="albufeiraVenueList" type="text" required placeholder="Select or type venue..." />
-            <datalist id="albufeiraVenueList"></datalist>
+           <select id="eventVenue" name="venueName" required>
+              <option value="">Select venue...</option>
+            </select>
             <button id="addVenueFirstFromEventBtn" class="btn-secondary" type="button" style="margin-top:4px; align-self:flex-start;">
               + Venue not listed? Add Venue First
             </button>
@@ -1938,6 +1939,8 @@
               <option value="FOOD AND DRINKS">FOOD AND DRINKS</option>
               <option value="HAPPY HOUR">HAPPY HOUR</option>
               <option value="LIVE SPORTS TV">LIVE SPORTS TV</option>
+		<option value="CLASSES &amp; WORKSHOPS">CLASSES &amp; WORKSHOPS</option>
+              <option value="WELLNESS">WELLNESS</option>
             </select>
           </div>
 
@@ -1954,6 +1957,16 @@
           </div>
 
           <div class="form-group full">
+            <label for="eventImageFile">Event Flyer / Picture (optional, JPG/PNG/WebP, max 3 MB)</label>
+            <input id="eventImageFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+            <input id="eventImage" type="hidden" />
+            <div id="eventImagePreviewWrap" style="display:none; margin-top:8px; align-items:center; gap:10px;">
+              <img id="eventImagePreview" alt="Event flyer preview" style="width:68px; height:68px; object-fit:cover; border-radius:8px; border:1px solid var(--border-subtle);" />
+              <span id="eventImageFileName" style="font-size:0.78rem; color:var(--neon-cyan);"></span>
+              <button id="clearEventImageBtn" class="btn-secondary" type="button" style="padding:4px 10px; font-size:0.75rem;">Remove</button>
+            </div>
+          </div>
+	<div class="form-group full">
             <label for="eventDesc">Description</label>
             <textarea id="eventDesc" name="desc" placeholder="Describe the Albufeira event..."></textarea>
           </div>
@@ -1991,6 +2004,17 @@
               <option value="Areias São João / The Strip">The Strip</option>
               <option value="Olhos de Água">Olhos de Água</option>
               <option value="Santa Eulália">Santa Eulália</option>
+            </select>
+          </div>
+	<div class="form-group">
+            <label for="classifiedCategory">Category *</label>
+            <select id="classifiedCategory" name="category" required>
+              <option value="FOR SALE" selected>FOR SALE</option>
+              <option value="HOUSING">HOUSING</option>
+              <option value="JOBS">JOBS</option>
+              <option value="SERVICES">SERVICES</option>
+              <option value="WANTED">WANTED</option>
+              <option value="FREE / GIVEAWAY">FREE / GIVEAWAY</option>
             </select>
           </div>
           <div class="form-group">
@@ -2352,7 +2376,7 @@ function saveActiveTab(tabName) {
   } catch (_) {}
 }
 
-function switchToTab(targetTab) {
+function switchToTab(targetTab, options = {}) {
   const validTab = document.getElementById(`section-${targetTab}`) ? targetTab : "events";
   saveActiveTab(validTab);
 
@@ -2364,8 +2388,8 @@ function switchToTab(targetTab) {
   if (targetSec) targetSec.classList.add("active");
 try {
     sessionStorage.setItem("ap_active_tab", validTab);
-    if (window.location.hash !== `#${validTab}`) {
-      history.replaceState(null, "", `#${validTab}`);
+    if (!options.fromPopState && window.location.hash !== `#${validTab}`) {
+      history.pushState({ tab: validTab }, "", `#${validTab}`);
     }
   } catch (_) {}
 
@@ -2852,6 +2876,7 @@ const SEED_VENUES = [
         id: c.id || idx + 1,
         title: c.title || "",
         zone: c.zone || "Albufeira",
+	category: c.category || "FOR SALE",
         price: c.price || "Contact",
         image: c.image || "",
         author: c.author || c.authorEmail || "",
@@ -3102,16 +3127,39 @@ const SEED_VENUES = [
       await automatePastEventsCleanup();
     }
 
-    function populateVenueDatalist() {
-      const list = document.getElementById("albufeiraVenueList");
-      if (!list) return;
-      list.innerHTML = "";
-      venuesData.forEach((v) => {
-        const opt = document.createElement("option");
-        opt.value = v.name;
-        list.appendChild(opt);
-      });
-    }
+    function dedupeVenuesList(items) {
+  const seen = new Set();
+  const result = [];
+  (items || []).forEach((v) => {
+    if (!v || !v.name) return;
+    const key = typeof normalizeNameKey === "function"
+      ? normalizeNameKey(v.name)
+      : String(v.name).trim().toLowerCase();
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    result.push(v);
+  });
+  return result;
+}
+
+function populateVenueDatalist() {
+  venuesData = dedupeVenuesList(venuesData);
+  const select = document.getElementById("eventVenue");
+  if (!select) return;
+  const previousValue = select.value;
+  select.innerHTML = '<option value="">Select venue...</option>';
+  [...venuesData]
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }))
+    .forEach((v) => {
+      const opt = document.createElement("option");
+      opt.value = v.name;
+      opt.textContent = v.name;
+      select.appendChild(opt);
+    });
+  if (previousValue) {
+    select.value = previousValue;
+  }
+}
 
     function escapeHtml(str) {
   return String(str || "")
@@ -3731,10 +3779,11 @@ const SEED_VENUES = [
           <article class="card">
             ${imgHtml}
             <div class="card-body">
-              <div class="card-meta">
-                <span>${escapeHtml(c.zone || "Albufeira")}</span>
-                <span class="vice-sticker sticker-amber">${escapeHtml(c.price || "Contact")}</span>
-              </div>
+             <div class="card-meta">
+          <span class="vice-sticker sticker-cyan">${escapeHtml(c.category || "FOR SALE")}</span>
+          <span>${escapeHtml(c.zone || "Albufeira")}</span>
+          <span class="vice-sticker sticker-amber">${escapeHtml(c.price || "Contact")}</span>
+        </div>
               <h3 class="card-title">${escapeHtml(c.title)}</h3>
               <p class="card-desc">${escapeHtml(c.desc)}</p>
               <div class="card-footer">
@@ -3953,7 +4002,7 @@ const SEED_VENUES = [
           `;
 
           return `
-            <article class="card">
+            <article class="card" data-forum-card-id="${safeId}">
               <div class="card-body">
                 <div class="card-meta">
                   <span>${escapeHtml(f.author || "Neighbour")}${editedTag}</span>
@@ -4097,7 +4146,15 @@ const SEED_VENUES = [
       document.getElementById("editEventId").value = ev.id;
       document.getElementById("eventTitle").value = ev.title || "";
       document.getElementById("eventZone").value = ev.zone || "Albufeira";
-      document.getElementById("eventVenue").value = ev.venueName || "";
+     const venueSelect = document.getElementById("eventVenue");
+  const targetVenue = ev.venueName || "";
+  if (targetVenue && ![...venueSelect.options].some((o) => o.value === targetVenue)) {
+    const fallbackOpt = document.createElement("option");
+    fallbackOpt.value = targetVenue;
+    fallbackOpt.textContent = targetVenue;
+    venueSelect.appendChild(fallbackOpt);
+  }
+  venueSelect.value = targetVenue;
       document.getElementById("eventDate").value = normalizeDateKey(ev.date) || getLocalTodayIso();
       document.getElementById("eventTime").value = ev.time || "14:00";
       document.getElementById("eventFee").value = ev.fee || "Free";
@@ -4466,6 +4523,7 @@ if (lookupVenueCoordsBtn) {
       document.getElementById("submitClassifiedBtn").textContent = "Save Changes";
       document.getElementById("classifiedTitle").value = item.title || "";
       document.getElementById("classifiedZone").value = item.zone || "Albufeira";
+	document.getElementById("classifiedCategory").value = item.category || "FOR SALE";
       document.getElementById("classifiedPrice").value = item.price || "";
       document.getElementById("classifiedDesc").value = item.desc || "";
       classifiedImageHidden.value = item.image || "";
@@ -4512,6 +4570,7 @@ window.deleteClassifiedById = async function (clsId) {
       const payload = {
         title: document.getElementById("classifiedTitle").value.trim(),
         zone: document.getElementById("classifiedZone").value,
+	category: document.getElementById("classifiedCategory").value || "FOR SALE",
         price: document.getElementById("classifiedPrice").value.trim() || "Contact",
         image: classifiedImageHidden.value || "",
         desc: document.getElementById("classifiedDesc").value.trim(),
@@ -5463,7 +5522,7 @@ if (brandMascotImg) {
           .slice(0, 3)
           .map(
             (f) => `
-            <div class="sidebar-mini-item js-goto-forum">
+          <div class="sidebar-mini-item js-goto-forum" data-thread-id="${escapeHtml(String(f.id || ""))}">
               <div class="sidebar-mini-meta">${escapeHtml(f.author || "Neighbour")}</div>
               <div class="sidebar-mini-title">${escapeHtml(f.title)}</div>
             </div>
@@ -5660,7 +5719,126 @@ if (brandMascotImg) {
       refreshAlbufeiraConditions(selectedDay);
     }, 30 * 60 * 1000);
 
+document.addEventListener("click", (e) => {
+  if (e.target.closest(".js-stop-prop")) {
+    e.stopPropagation();
+    return;
+  }
 
+  const editReplyBtn = e.target.closest(".js-edit-reply");
+  if (editReplyBtn) {
+    e.stopPropagation();
+    editForumReply(editReplyBtn.dataset.threadId, editReplyBtn.dataset.replyId);
+    return;
+  }
+
+  const delReplyBtn = e.target.closest(".js-delete-reply");
+  if (delReplyBtn) {
+    e.stopPropagation();
+    deleteForumReply(delReplyBtn.dataset.threadId, delReplyBtn.dataset.replyId);
+    return;
+  }
+
+  const submitReplyBtn = e.target.closest(".js-submit-reply");
+  if (submitReplyBtn) {
+    e.stopPropagation();
+    submitForumReply(submitReplyBtn.dataset.threadId);
+    return;
+  }
+
+  const editForumBtn = e.target.closest(".js-edit-forum");
+  if (editForumBtn) {
+    e.stopPropagation();
+    window.openEditForumModal(editForumBtn.dataset.threadId);
+    return;
+  }
+
+  const delForumBtn = e.target.closest(".js-delete-forum");
+  if (delForumBtn) {
+    e.stopPropagation();
+    window.deleteForumById(delForumBtn.dataset.threadId);
+    return;
+  }
+
+  const editClsBtn = e.target.closest(".js-edit-classified");
+  if (editClsBtn) {
+    e.stopPropagation();
+    window.openEditClassifiedModal(editClsBtn.dataset.clsId);
+    return;
+  }
+
+  const delClsBtn = e.target.closest(".js-delete-classified");
+  if (delClsBtn) {
+    e.stopPropagation();
+    window.deleteClassifiedById(delClsBtn.dataset.clsId);
+    return;
+  }
+
+  const editEvBtn = e.target.closest(".js-edit-event");
+  if (editEvBtn) {
+    e.stopPropagation();
+    window.openEditEventModal(editEvBtn.dataset.eventId);
+    return;
+  }
+
+  const delEvBtn = e.target.closest(".js-delete-event");
+  if (delEvBtn) {
+    e.stopPropagation();
+    window.deleteEventById(delEvBtn.dataset.eventId);
+    return;
+  }
+
+  const venueModalEv = e.target.closest(".js-venue-modal-event");
+  if (venueModalEv) {
+    closeVenueDetailModal();
+    window.openEventDetailModal(venueModalEv.dataset.eventId);
+    return;
+  }
+
+  const openEv = e.target.closest(".js-open-event");
+  if (openEv) {
+    window.openEventDetailModal(openEv.dataset.eventId);
+    return;
+  }
+
+  const openVenue = e.target.closest(".js-open-venue");
+  if (openVenue) {
+    window.openVenueCardByIndex(Number(openVenue.dataset.venueIdx));
+    return;
+  }
+
+  const gotoForum = e.target.closest(".js-goto-forum");
+  if (gotoForum) {
+    const threadId = gotoForum.dataset.threadId;
+    switchToTab("forum");
+    if (threadId) {
+      setTimeout(() => {
+        const card = document.querySelector(`[data-forum-card-id="${CSS.escape(threadId)}"]`);
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          card.style.boxShadow = "0 0 0 2px var(--neon-cyan), 0 0 24px rgba(56, 189, 248, 0.35)";
+          setTimeout(() => { card.style.boxShadow = ""; }, 2200);
+        }
+      }, 120);
+    }
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.classList && e.target.classList.contains("js-reply-input")) {
+    e.preventDefault();
+    submitForumReply(e.target.dataset.threadId);
+  }
+});
+
+window.addEventListener("popstate", () => {
+  const validTabs = ["events", "venues", "classifieds", "forum", "links", "emergency"];
+  const rawHash = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
+  const baseTab = rawHash.split("/")[0];
+  if (validTabs.includes(baseTab) && typeof switchToTab === "function") {
+    switchToTab(baseTab, { fromPopState: true });
+  }
+});
 (function restoreActiveTabOnLoad() {
   const validTabs = ["events", "venues", "classifieds", "forum", "links", "emergency"];
   const hashTab = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
@@ -5674,7 +5852,7 @@ if (brandMascotImg) {
       ? savedTab
       : "events";
   if (initialTab !== "events" && typeof switchToTab === "function") {
-    switchToTab(initialTab);
+  switchToTab(initialTab, { fromPopState: true });
   }
 })();
   </script>
