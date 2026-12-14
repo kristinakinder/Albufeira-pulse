@@ -4989,25 +4989,11 @@ if (brandMascotImg) {
   });
 }
 
-    // Member Log In / Create Account (8+ chars + special character + statistics type)
-    const MEMBER_USERS_KEY = "albufeira_pulse_members_v1";
+// Member Log In / Create Account (Supabase Auth Only — No Plain-Text LocalStorage Passwords)
     const ACTIVE_MEMBER_KEY = "albufeira_pulse_active_member_v1";
 
-    function loadMemberAccounts() {
-      try {
-        const raw = localStorage.getItem(MEMBER_USERS_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveMemberAccounts(list) {
-      try {
-        localStorage.setItem(MEMBER_USERS_KEY, JSON.stringify(list));
-      } catch (_) {}
-    }
+    // Wipe any legacy plain-text password cache from older builds
+    try { localStorage.removeItem("albufeira_pulse_members_v1"); } catch (_) {}
 
     currentMember = (() => {
       try {
@@ -5032,13 +5018,36 @@ if (brandMascotImg) {
       updateMemberUI();
       updateAdminUI();
     }
-function requireRegisteredUser(actionLabel) {
-  if (currentMember && currentMember.email) {
-    return true;
-  }
-  openMemberModal("login");
-  return false;
-}
+
+    // Restore real Supabase JWT session on page load so RLS policies recognize the user
+    if (supabaseClient && supabaseClient.auth) {
+      supabaseClient.auth.getSession().then(({ data }) => {
+        const user = data?.session?.user;
+        if (user && user.email) {
+          const meta = user.user_metadata || {};
+          const resolvedUsername = normalizeUsername(meta.username || meta.display_name || user.email.split("@")[0]);
+          setCurrentMember({
+            email: user.email,
+            name: meta.display_name || resolvedUsername,
+            username: resolvedUsername,
+            usernameLocked: true,
+            zone: meta.zone || "Albufeira",
+            statsType: meta.stats_type || "",
+            statsNote: meta.stats_note || ""
+          });
+        } else {
+          setCurrentMember(null);
+        }
+      });
+    }
+
+    function requireRegisteredUser(actionLabel) {
+      if (currentMember && currentMember.email) {
+        return true;
+      }
+      openMemberModal("login");
+      return false;
+    }
 
     function updateMemberUI() {
       const badge = document.getElementById("memberStatusBadge");
@@ -5105,74 +5114,40 @@ function requireRegisteredUser(actionLabel) {
     }
 
     function normalizeUsername(raw) {
-  return String(raw || "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]/g, "_")
-    .replace(/_+/g, "_")
-    .replace(/^[_.-]+|[_.-]+$/g, "");
-}
+      return String(raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]/g, "_")
+        .replace(/_+/g, "_")
+        .replace(/^[_.-]+|[_.-]+$/g, "");
+    }
 
-function getLockedUsernameState(email, existingAccount) {
-  const savedUsername = normalizeUsername(existingAccount?.username || "");
-  const isLocked = Boolean(existingAccount?.usernameLocked && savedUsername);
-  return { savedUsername, isLocked };
-}
+    function setMemberAuthMode(mode) {
+      memberAuthMode = mode === "signup" ? "signup" : "login";
+      const isSignup = memberAuthMode === "signup";
+      const memberUsernameGroup = document.getElementById("memberUsernameGroup");
+      const memberTermsGroup = document.getElementById("memberTermsGroup");
+      const memberTermsCheckbox = document.getElementById("memberTermsCheckbox");
 
-function syncUsernameFieldState(email) {
-  const usernameInput = document.getElementById("memberUsernameInput");
-  const lockNote = document.getElementById("memberUsernameLockNote");
-  if (!usernameInput) return;
+      memberModeLoginBtn.classList.toggle("active", !isSignup);
+      memberModeSignupBtn.classList.toggle("active", isSignup);
+      memberNameGroup.style.display = isSignup ? "flex" : "none";
+      if (memberUsernameGroup) memberUsernameGroup.style.display = isSignup ? "flex" : "none";
+      memberZoneGroup.style.display = isSignup ? "flex" : "none";
+      if (memberStatsTypeGroup) memberStatsTypeGroup.style.display = isSignup ? "flex" : "none";
+      if (memberStatsNoteGroup) memberStatsNoteGroup.style.display = isSignup ? "flex" : "none";
+      if (memberTermsGroup) memberTermsGroup.style.display = isSignup ? "flex" : "none";
+      if (forgotMemberPasswordBtn) forgotMemberPasswordBtn.style.display = isSignup ? "none" : "inline";
 
-  const accounts = loadMemberAccounts();
-  const cleanEmail = String(email || "").trim().toLowerCase();
-  const matched =
-    accounts.find((u) => u.email === cleanEmail) ||
-    (currentMember && currentMember.email === cleanEmail ? currentMember : null);
+      document.getElementById("memberDisplayNameInput").required = isSignup;
+      if (memberTermsCheckbox) memberTermsCheckbox.checked = false;
 
-  const { savedUsername, isLocked } = getLockedUsernameState(cleanEmail, matched);
-  if (isLocked) {
-    usernameInput.value = savedUsername;
-    usernameInput.disabled = true;
-    if (lockNote) lockNote.textContent = "Username is locked (one-time username rule applied).";
-  } else {
-    usernameInput.disabled = false;
-    if (lockNote) lockNote.textContent = "You can set or change your username once.";
-  }
-}
-
-function setMemberAuthMode(mode) {
-  memberAuthMode = mode === "signup" ? "signup" : "login";
-  const isSignup = memberAuthMode === "signup";
-  const memberUsernameGroup = document.getElementById("memberUsernameGroup");
-  const memberTermsGroup = document.getElementById("memberTermsGroup");
-  const memberTermsCheckbox = document.getElementById("memberTermsCheckbox");
-  const memberEmailInput = document.getElementById("memberEmailInput");
-
-  memberModeLoginBtn.classList.toggle("active", !isSignup);
-  memberModeSignupBtn.classList.toggle("active", isSignup);
-  memberNameGroup.style.display = isSignup ? "flex" : "none";
-  if (memberUsernameGroup) memberUsernameGroup.style.display = isSignup ? "flex" : "none";
-  memberZoneGroup.style.display = isSignup ? "flex" : "none";
-  if (memberStatsTypeGroup) memberStatsTypeGroup.style.display = isSignup ? "flex" : "none";
-  if (memberStatsNoteGroup) memberStatsNoteGroup.style.display = isSignup ? "flex" : "none";
-  if (memberTermsGroup) memberTermsGroup.style.display = isSignup ? "flex" : "none";
-  if (forgotMemberPasswordBtn) forgotMemberPasswordBtn.style.display = isSignup ? "none" : "inline";
-
-  document.getElementById("memberDisplayNameInput").required = isSignup;
-  if (memberTermsCheckbox) memberTermsCheckbox.checked = false;
-
-  if (isSignup) {
-    syncUsernameFieldState(memberEmailInput ? memberEmailInput.value : "");
-  }
-
-  document.getElementById("memberModalTitle").textContent = isSignup ? "Create Member Account" : "Member Log In";
-  submitMemberAuthBtn.textContent = isSignup ? "Create Account" : "Log In";
-  memberAuthHint.textContent = isSignup
-    ? "Create a free registered account to add, edit, or delete events, venues, classifieds, and forum threads."
-    : "Guests can only look. Sign in to add, edit, or delete events and community posts.";
-}
-    
+      document.getElementById("memberModalTitle").textContent = isSignup ? "Create Member Account" : "Member Log In";
+      submitMemberAuthBtn.textContent = isSignup ? "Create Account" : "Log In";
+      memberAuthHint.textContent = isSignup
+        ? "Create a free registered account to add, edit, or delete events, venues, classifieds, and forum threads."
+        : "Guests can only look. Sign in to add, edit, or delete events and community posts.";
+    }
 
     function openMemberModal(defaultMode = "login") {
       setMemberAuthMode(defaultMode);
@@ -5194,35 +5169,14 @@ function setMemberAuthMode(mode) {
           if (statusEl) statusEl.textContent = "Please enter your email address first, then click Forgot password?.";
           return;
         }
-
-        if (supabaseClient && supabaseClient.auth && typeof supabaseClient.auth.resetPasswordForEmail === "function") {
-          try {
-            const redirectTo = `${window.location.origin}${window.location.pathname}`;
-            const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
-            if (!error) {
-              if (statusEl) statusEl.textContent = `Password reset link sent to ${email}. Check your inbox and spam folder.`;
-              return;
-            }
-          } catch (_) {}
-        }
-
-        const accounts = loadMemberAccounts();
-        const existingIdx = accounts.findIndex((u) => u.email === email);
-        if (existingIdx !== -1) {
-          const newPw = prompt(`Enter a new password for ${email} (8+ chars + special character):`);
-          if (!newPw) return;
-          if (!isStrongMemberPassword(newPw)) {
-            if (statusEl) statusEl.textContent = "Password must be at least 8 characters and include at least one special character.";
+        if (supabaseClient && supabaseClient.auth) {
+          const redirectTo = `${window.location.origin}${window.location.pathname}`;
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+          if (!error) {
+            if (statusEl) statusEl.textContent = `Password reset link sent to ${email}. Check your inbox and spam folder.`;
             return;
           }
-          accounts[existingIdx].password = newPw;
-          saveMemberAccounts(accounts);
-          if (statusEl) statusEl.textContent = `Password updated for ${email}. You can log in now.`;
-          return;
-        }
-
-        if (statusEl) {
-          statusEl.textContent = `If ${email} is registered in Supabase Auth, use Supabase Authentication -> Users -> Send password recovery.`;
+          if (statusEl) statusEl.textContent = "Could not send reset email: " + error.message;
         }
       });
     }
@@ -5246,126 +5200,98 @@ function setMemberAuthMode(mode) {
       if (e.target === memberModal) closeMemberModal();
     });
 
-   memberAuthForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const email = document.getElementById("memberEmailInput").value.trim().toLowerCase();
-  const password = document.getElementById("memberPasswordInput").value;
-  const displayName = document.getElementById("memberDisplayNameInput").value.trim();
-  const zone = document.getElementById("memberZoneInput").value;
-  const statsType = document.getElementById("memberStatsTypeInput")?.value || "Regular";
-  const statsNote = document.getElementById("memberStatsNoteInput")?.value.trim() || "";
-  const statusEl = document.getElementById("memberAuthStatus");
-  const rawUsername = document.getElementById("memberUsernameInput")?.value || "";
-  const cleanUsername = normalizeUsername(rawUsername);
-  const agreedTerms = Boolean(document.getElementById("memberTermsCheckbox")?.checked);
+    memberAuthForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("memberEmailInput").value.trim().toLowerCase();
+      const password = document.getElementById("memberPasswordInput").value;
+      const displayName = document.getElementById("memberDisplayNameInput").value.trim();
+      const zone = document.getElementById("memberZoneInput").value;
+      const statsType = document.getElementById("memberStatsTypeInput")?.value || "Regular";
+      const statsNote = document.getElementById("memberStatsNoteInput")?.value.trim() || "";
+      const statusEl = document.getElementById("memberAuthStatus");
+      const rawUsername = document.getElementById("memberUsernameInput")?.value || "";
+      const cleanUsername = normalizeUsername(rawUsername);
+      const agreedTerms = Boolean(document.getElementById("memberTermsCheckbox")?.checked);
 
-  if (!email || !isStrongMemberPassword(password)) {
-    alert("Please enter a valid email and a password of at least 8 characters including a special character.");
-    return;
-  }
+      if (!email || !isStrongMemberPassword(password)) {
+        alert("Please enter a valid email and a password of at least 8 characters including a special character.");
+        return;
+      }
 
-  const accounts = loadMemberAccounts();
-  const existingAccount = accounts.find((u) => u.email === email) || null;
-  const { savedUsername, isLocked } = getLockedUsernameState(email, existingAccount);
+      if (!supabaseClient || !supabaseClient.auth) {
+        alert("Authentication service is unavailable right now.");
+        return;
+      }
 
-  if (memberAuthMode === "signup") {
-    if (!agreedTerms) {
-      if (statusEl) statusEl.textContent = "Please tick the box to agree to the Terms of Use and Forum Rules.";
-      alert("Please agree to the Terms of Use and Forum Rules before creating an account.");
-      return;
-    }
+      if (memberAuthMode === "signup") {
+        if (!agreedTerms) {
+          if (statusEl) statusEl.textContent = "Please tick the box to agree to the Terms of Use and Forum Rules.";
+          alert("Please agree to the Terms of Use and Forum Rules before creating an account.");
+          return;
+        }
+        if (!cleanUsername || cleanUsername.length < 3) {
+          if (statusEl) statusEl.textContent = "Please choose a username of at least 3 characters.";
+          alert("Please choose a username of at least 3 characters.");
+          return;
+        }
 
-    const finalUsername = isLocked ? savedUsername : cleanUsername;
-    if (!finalUsername || finalUsername.length < 3) {
-      if (statusEl) statusEl.textContent = "Please choose a username of at least 3 characters.";
-      alert("Please choose a username of at least 3 characters.");
-      return;
-    }
-
-    if (existingAccount) {
-      alert("An account with this email already exists on this browser. Switching to Log In.");
-      setMemberAuthMode("login");
-      return;
-    }
-
-    const newAccount = {
-      email,
-      password,
-      name: displayName || finalUsername || email.split("@")[0],
-      username: finalUsername,
-      usernameLocked: true,
-      zone: zone || "Albufeira",
-      statsType,
-      statsNote,
-      agreedTerms: true
-    };
-    accounts.push(newAccount);
-    saveMemberAccounts(accounts);
-
-    if (supabaseClient && supabaseClient.auth) {
-      try {
-        await supabaseClient.auth.signUp({
+        const { data, error } = await supabaseClient.auth.signUp({
           email,
           password,
           options: {
             data: {
-              display_name: newAccount.name,
-              username: newAccount.username,
+              display_name: displayName || cleanUsername || email.split("@")[0],
+              username: cleanUsername,
               username_locked: true,
-              zone: newAccount.zone,
+              zone: zone || "Albufeira",
               stats_type: statsType,
               stats_note: statsNote
             }
           }
         });
-      } catch (_) {}
-    }
 
-    setCurrentMember(newAccount);
-    closeMemberModal();
-    return;
-  }
+        if (error) {
+          alert("Sign up failed: " + error.message);
+          return;
+        }
 
-  if (supabaseClient && supabaseClient.auth) {
-    try {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (!error && data && data.user) {
-        const meta = data.user.user_metadata || {};
-        const resolvedUsername = normalizeUsername(
-          savedUsername || meta.username || meta.display_name || email.split("@")[0]
-        );
+        if (data?.user && !data?.session) {
+          if (statusEl) statusEl.textContent = "Account created! Check your email to confirm your address before logging in.";
+          return;
+        }
+
         setCurrentMember({
-          email: data.user.email || email,
-          name: displayName || existingAccount?.name || meta.display_name || resolvedUsername,
-          username: resolvedUsername,
+          email,
+          name: displayName || cleanUsername || email.split("@")[0],
+          username: cleanUsername,
           usernameLocked: true,
-          zone: existingAccount?.zone || meta.zone || "Albufeira",
-          statsType: existingAccount?.statsType || meta.stats_type || "",
-          statsNote: existingAccount?.statsNote || meta.stats_note || ""
+          zone: zone || "Albufeira",
+          statsType,
+          statsNote
         });
         closeMemberModal();
         return;
       }
-    } catch (_) {}
-  }
 
-  const matched = accounts.find((u) => u.email === email && u.password === password);
-  if (matched) {
-    const resolvedUsername = normalizeUsername(matched.username || matched.name || email.split("@")[0]);
-    setCurrentMember({
-      email: matched.email,
-      name: matched.name,
-      username: resolvedUsername,
-      usernameLocked: true,
-      zone: matched.zone,
-      statsType: matched.statsType || "",
-      statsNote: matched.statsNote || ""
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error || !data?.user) {
+        alert("Login failed: " + (error?.message || "Invalid email or password."));
+        return;
+      }
+
+      const meta = data.user.user_metadata || {};
+      const resolvedUsername = normalizeUsername(meta.username || meta.display_name || email.split("@")[0]);
+      setCurrentMember({
+        email: data.user.email || email,
+        name: meta.display_name || resolvedUsername,
+        username: resolvedUsername,
+        usernameLocked: true,
+        zone: meta.zone || "Albufeira",
+        statsType: meta.stats_type || "",
+        statsNote: meta.stats_note || ""
+      });
+      closeMemberModal();
     });
-    closeMemberModal();
-  } else {
-    alert("No matching member account found. Try Create Account if you are new here.");
-  }
-});
      
 
     // Calendar & Sidebar Widgets
