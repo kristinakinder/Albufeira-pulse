@@ -3941,39 +3941,6 @@ const venueSearchInput = document.getElementById("venueDirectorySearchInput");
     }
   }
 }
-      const directoryVenues = getAlphabeticalDirectoryVenues(activeZone);
-
-      if (grid) {
-        if (!directoryVenues.length) {
-          grid.innerHTML = `<div class="empty-state">${t("venue.empty")}</div>`;
-        } else {
-          grid.innerHTML = directoryVenues
-            .map((v, idx) => {
-              const eventBadges = v.events
-                .map((e) => `<span class="vice-sticker sticker-amber">${escapeHtml(e.title)}</span>`)
-                .join(" ");
-              const gmapsUrl = buildGoogleMapsUrl(v);
-              return `
-                <article class="card venue-card-clickable js-open-venue" data-venue-idx="${idx}" title="Click to view venue card, map &amp; events">
-                  <div class="card-body">
-                    <div class="card-meta">
-                      <span>${escapeHtml(v.zone || "Albufeira")}</span>
-                      <span class="vice-sticker sticker-cyan">${escapeHtml(v.category || "Venue")}</span>
-                    </div>
-                    <h3 class="card-title">${escapeHtml(v.name)}</h3>
-                    <p class="card-desc">${escapeHtml(v.address || "Albufeira, Portugal")}</p>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px;">${eventBadges}</div>
-                    <div class="card-footer">
-                      <span>GPS: ${Number(v.lat).toFixed(4)}, ${Number(v.lng).toFixed(4)}</span>
-                      <a class="gmaps-link-btn js-stop-prop" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
-                    </div>
-                  </div>
-                </article>
-              `;
-            })
-            .join("");
-        }
-      }
     
 
     function renderClassifieds() {
