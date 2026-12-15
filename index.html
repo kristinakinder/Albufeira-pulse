@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Albufeira Pulse — Local Events, Venues & Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />Emergency Directory</title>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="./Nelson-christmas-favicon.png" />
+<link rel="shortcut icon" href="./Nelson-christmas-favicon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -3707,7 +3708,7 @@ opt.textContent = v.zone ? `${v.name} (${v.zone})` : v.name;
     };
 
    function getAlphabeticalDirectoryVenues(zoneFilter) {
-      const filtered =
+      let filtered =
         !zoneFilter || zoneFilter === "ALL"
           ? venuesData.slice()
           : venuesData.filter((v) => normalizeNameKey(v.zone) === normalizeNameKey(zoneFilter));
@@ -3742,20 +3743,53 @@ const venueSearchInput = document.getElementById("venueDirectorySearchInput");
       }
     };
 
-   function renderVenues() {
-      const grid = document.getElementById("venuesGrid");
-if (grid && grid.parentElement && !document.getElementById("venueDirectorySearchWrap")) {
+  function renderVenues() {
+  const grid = document.getElementById("venuesGrid");
+
+  function triggerAddVenueWithName(prefillName) {
+    const addBtn =
+      document.getElementById("openAddVenueBtn") ||
+      Array.from(document.querySelectorAll("button")).find((b) =>
+        /add venue/i.test(b.textContent || "")
+      );
+    if (addBtn) {
+      addBtn.click();
+      setTimeout(() => {
+        const modal =
+          document.getElementById("addVenueModal") ||
+          document.querySelector('[id*="venueModal" i], [id*="addVenue" i]');
+        const nameInput = modal
+          ? modal.querySelector('input[type="text"], input:not([type="hidden"])')
+          : document.querySelector('#venueName, input[name*="name" i]');
+        if (nameInput && prefillName) {
+          nameInput.value = prefillName;
+          nameInput.dispatchEvent(new Event("input", { bubbles: true }));
+          nameInput.focus();
+        }
+      }, 60);
+    }
+  }
+
+  if (grid && grid.parentElement && !document.getElementById("venueDirectorySearchWrap")) {
     const wrap = document.createElement("div");
     wrap.id = "venueDirectorySearchWrap";
-    wrap.style.cssText = "display:flex; gap:10px; align-items:center; margin:12px 0 16px; flex-wrap:wrap;";
+    wrap.style.cssText =
+      "position:relative; display:flex; gap:10px; align-items:center; margin:12px 0 16px; flex-wrap:wrap;";
     wrap.innerHTML = `
-      <input
-        id="venueDirectorySearchInput"
-        type="search"
-        placeholder="Search venues by name, area, or type..."
-        aria-label="Search venues"
-        style="flex:1; min-width:240px; padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:#fff; font-size:0.95rem; outline:none;"
-      />
+      <div style="position:relative; flex:1; min-width:240px;">
+        <input
+          id="venueDirectorySearchInput"
+          type="search"
+          autocomplete="off"
+          placeholder="Search venues by name, area, or type..."
+          aria-label="Search venues"
+          style="width:100%; box-sizing:border-box; padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:#fff; font-size:0.95rem; outline:none;"
+        />
+        <div
+          id="venueSearchSuggestions"
+          style="display:none; position:absolute; top:calc(100% + 6px); left:0; right:0; max-height:260px; overflow-y:auto; background:#121629; border:1px solid rgba(255,255,255,0.18); border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,0.45); z-index:999;"
+        ></div>
+      </div>
       <button
         id="venueDirectorySearchClear"
         type="button"
@@ -3765,14 +3799,148 @@ if (grid && grid.parentElement && !document.getElementById("venueDirectorySearch
     grid.parentElement.insertBefore(wrap, grid);
 
     const inputEl = document.getElementById("venueDirectorySearchInput");
+    const suggestEl = document.getElementById("venueSearchSuggestions");
     const clearBtn = document.getElementById("venueDirectorySearchClear");
-    inputEl.addEventListener("input", () => renderVenues());
+
+    function updateVenueSuggestions() {
+      const rawQuery = inputEl.value.trim();
+      const q = rawQuery.toLowerCase();
+      if (!q) {
+        suggestEl.style.display = "none";
+        suggestEl.innerHTML = "";
+        return;
+      }
+
+      const matches = (typeof venuesData !== "undefined" ? venuesData : [])
+        .filter((v) =>
+          [v.name, v.zone, v.category, v.address]
+            .filter(Boolean)
+            .some((f) => String(f).toLowerCase().includes(q))
+        )
+        .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")))
+        .slice(0, 12);
+
+      if (!matches.length) {
+        suggestEl.innerHTML = `
+          <div style="padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="color:rgba(255,255,255,0.75); font-size:0.9rem;">No venue matching "${escapeHtml(rawQuery)}"</span>
+            <button
+              type="button"
+              id="venueSuggestAddBtn"
+              style="padding:6px 12px; border-radius:8px; border:none; background:#ff2a85; color:#fff; font-weight:600; cursor:pointer; font-size:0.85rem;"
+            >+ Add "${escapeHtml(rawQuery)}"</button>
+          </div>
+        `;
+        suggestEl.style.display = "block";
+        const addQuickBtn = document.getElementById("venueSuggestAddBtn");
+        if (addQuickBtn) {
+          addQuickBtn.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            suggestEl.style.display = "none";
+            triggerAddVenueWithName(rawQuery);
+          });
+        }
+        return;
+      }
+
+      suggestEl.innerHTML = matches
+        .map(
+          (v) => `
+          <div
+            class="venue-suggest-item"
+            data-venue-name="${escapeHtml(v.name || "")}"
+            style="padding:9px 14px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid rgba(255,255,255,0.07);"
+          >
+            <span style="color:#fff; font-weight:600;">${escapeHtml(v.name || "")}</span>
+            <span style="color:rgba(255,255,255,0.6); font-size:0.82rem;">${escapeHtml(v.zone || "Albufeira")}${v.category ? " • " + escapeHtml(v.category) : ""}</span>
+          </div>`
+        )
+        .join("");
+      suggestEl.style.display = "block";
+
+      suggestEl.querySelectorAll(".venue-suggest-item").forEach((item) => {
+        item.addEventListener("mouseenter", () => (item.style.background = "rgba(255,255,255,0.09)"));
+        item.addEventListener("mouseleave", () => (item.style.background = "transparent"));
+        item.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          inputEl.value = item.dataset.venueName;
+          suggestEl.style.display = "none";
+          renderVenues();
+        });
+      });
+    }
+
+    inputEl.addEventListener("input", () => {
+      updateVenueSuggestions();
+      renderVenues();
+    });
+    inputEl.addEventListener("focus", updateVenueSuggestions);
+    inputEl.addEventListener("blur", () => {
+      setTimeout(() => (suggestEl.style.display = "none"), 150);
+    });
     clearBtn.addEventListener("click", () => {
       inputEl.value = "";
+      suggestEl.style.display = "none";
       renderVenues();
       inputEl.focus();
     });
   }
+
+  const directoryVenues = getAlphabeticalDirectoryVenues(activeZone);
+  const currentSearch = (
+    document.getElementById("venueDirectorySearchInput")?.value || ""
+  ).trim();
+
+  if (grid) {
+    if (!directoryVenues.length) {
+      if (currentSearch) {
+        grid.innerHTML = `
+          <div class="empty-state" style="display:flex; flex-direction:column; align-items:center; gap:12px; padding:24px;">
+            <div>No venues found matching <strong>"${escapeHtml(currentSearch)}"</strong>.</div>
+            <button
+              type="button"
+              id="venueEmptyAddBtn"
+              style="padding:10px 16px; border-radius:10px; border:none; background:#ff2a85; color:#fff; font-weight:600; cursor:pointer; font-size:0.92rem;"
+            >+ Add "${escapeHtml(currentSearch)}" to Venues</button>
+          </div>
+        `;
+        const emptyAddBtn = document.getElementById("venueEmptyAddBtn");
+        if (emptyAddBtn) {
+          emptyAddBtn.addEventListener("click", () => triggerAddVenueWithName(currentSearch));
+        }
+      } else {
+        grid.innerHTML = `<div class="empty-state">${t("venue.empty")}</div>`;
+      }
+    } else {
+      grid.innerHTML = directoryVenues
+        .map((v, idx) => {
+          const eventBadges = v.events
+            .map((e) => `<span class="vice-sticker sticker-amber">${escapeHtml(e.title)}</span>`)
+            .join(" ");
+          const gmapsUrl = buildGoogleMapsUrl(v);
+          return `
+            <article class="card venue-card-clickable js-open-venue" data-venue-idx="${idx}" title="Click to view venue card, map &amp; events">
+              <div class="card-body">
+                <div class="card-meta">
+                  <span>${escapeHtml(v.zone || "Albufeira")}</span>
+                  <span class="badge">${escapeHtml(v.category || "Venue")}</span>
+                </div>
+                <h3 class="card-title">${escapeHtml(v.name)}</h3>
+                <p class="card-text">${escapeHtml(v.address || "")}</p>
+                ${v.description ? `<p class="card-text">${escapeHtml(v.description)}</p>` : ""}
+                ${eventBadges ? `<div class="card-tags">${eventBadges}</div>` : ""}
+                <div class="card-actions">
+                  <span class="coords-tag">GPS: ${v.lat.toFixed(4)}, ${v.lng.toFixed(4)}</span>
+                  <a class="link-btn js-stop-prop" href="${gmapsUrl}" target="_blank" rel="noopener">Google Maps ↗</a>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+  }
+}
       const directoryVenues = getAlphabeticalDirectoryVenues(activeZone);
 
       if (grid) {
