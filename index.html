@@ -3711,7 +3711,15 @@ opt.textContent = v.zone ? `${v.name} (${v.zone})` : v.name;
         !zoneFilter || zoneFilter === "ALL"
           ? venuesData.slice()
           : venuesData.filter((v) => normalizeNameKey(v.zone) === normalizeNameKey(zoneFilter));
-
+const venueSearchInput = document.getElementById("venueDirectorySearchInput");
+  const venueSearchTerm = (venueSearchInput ? venueSearchInput.value : "").trim().toLowerCase();
+  if (venueSearchTerm) {
+    filtered = filtered.filter((v) =>
+      [v.name, v.zone, v.category, v.address, v.description, v.notes]
+        .filter(Boolean)
+        .some((field) => String(field).toLowerCase().includes(venueSearchTerm))
+    );
+  }
       return filtered
         .map((v) => {
           const matchingEvents = eventsData.filter((ev) => eventsMatchVenue(ev, v));
@@ -3736,6 +3744,35 @@ opt.textContent = v.zone ? `${v.name} (${v.zone})` : v.name;
 
    function renderVenues() {
       const grid = document.getElementById("venuesGrid");
+if (grid && grid.parentElement && !document.getElementById("venueDirectorySearchWrap")) {
+    const wrap = document.createElement("div");
+    wrap.id = "venueDirectorySearchWrap";
+    wrap.style.cssText = "display:flex; gap:10px; align-items:center; margin:12px 0 16px; flex-wrap:wrap;";
+    wrap.innerHTML = `
+      <input
+        id="venueDirectorySearchInput"
+        type="search"
+        placeholder="Search venues by name, area, or type..."
+        aria-label="Search venues"
+        style="flex:1; min-width:240px; padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:#fff; font-size:0.95rem; outline:none;"
+      />
+      <button
+        id="venueDirectorySearchClear"
+        type="button"
+        style="padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.08); color:#fff; cursor:pointer; font-size:0.9rem;"
+      >Clear</button>
+    `;
+    grid.parentElement.insertBefore(wrap, grid);
+
+    const inputEl = document.getElementById("venueDirectorySearchInput");
+    const clearBtn = document.getElementById("venueDirectorySearchClear");
+    inputEl.addEventListener("input", () => renderVenues());
+    clearBtn.addEventListener("click", () => {
+      inputEl.value = "";
+      renderVenues();
+      inputEl.focus();
+    });
+  }
       const directoryVenues = getAlphabeticalDirectoryVenues(activeZone);
 
       if (grid) {
