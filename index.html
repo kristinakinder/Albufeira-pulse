@@ -4,11 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="./Nelson-christmas-favicon.png" />
-<link rel="shortcut icon" href="./Nelson-christmas-favicon.png" />
+  <link rel="shortcut icon" href="./Nelson-christmas-favicon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1355,11 +1354,10 @@
     }
   }
   </script>
-<script>
+  <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
-</head>
 </head>
 <body>
   <header>
@@ -1397,7 +1395,7 @@
           <button class="nav-btn" data-tab="classifieds" data-i18n="nav.classifieds">Classifieds</button>
           <button class="nav-btn" data-tab="forum" data-i18n="nav.forum">Forum</button>
           <button class="nav-btn" data-tab="links" data-i18n="nav.links">Useful Links</button>
-	  <button class="nav-btn" data-tab="faq">FAQ</button>
+          <button class="nav-btn" data-tab="faq">FAQ</button>
           <button class="nav-btn" data-tab="emergency" data-i18n="nav.emergency">Emergency</button>
         </nav>
       </div>
@@ -1463,8 +1461,8 @@
             <option value="ALL">All Locations</option>
             <option value="Albufeira">Albufeira</option>
             <option value="Central / Lidl">Central / Lidl</option>
-	<option value="Marina">Marina</option>
-	<option value="Guia">Guia</option>
+            <option value="Marina">Marina</option>
+            <option value="Guia">Guia</option>
             <option value="Old Town">Old Town</option>
             <option value="Areias São João / The Strip">The Strip</option>
             <option value="Olhos de Água">Olhos de Água</option>
@@ -1580,7 +1578,7 @@
           <button class="pill-btn" data-zone="Santa Eulália">Santa Eulália</button>
           <button class="pill-btn" data-zone="Olhos de Água">Olhos de Água</button>
           <button class="pill-btn" data-zone="Central / Lidl">Central / Lidl</button>
-<button class="pill-btn" data-zone="Marina">Marina</button>
+          <button class="pill-btn" data-zone="Marina">Marina</button>
           <button class="pill-btn" data-zone="Guia">Guia</button>
           <button class="pill-btn" data-zone="Albufeira">Albufeira</button>
         </div>
@@ -1621,7 +1619,7 @@
         </div>
         <button id="openAddThreadBtn" class="action-btn" type="button" data-i18n="btn.newThread">+ New Thread</button>
       </div>
-   <div id="forumGrid" class="grid-cards" style="align-items:start;"></div>
+      <div id="forumGrid" class="grid-cards" style="align-items:start;"></div>
     </section>
 
     <!-- USEFUL LINKS SECTION -->
@@ -1635,8 +1633,8 @@
       </div>
       <div id="usefulLinksGrid" class="grid-cards"></div>
     </section>
-	<!-- FAQ TAB -->
-   <!-- FAQ TAB -->
+
+    <!-- FAQ TAB -->
     <section id="section-faq" class="section-view">
       <div class="section-header" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
         <div>
@@ -1657,6 +1655,7 @@
 
       <div id="faqList" style="display:flex; flex-direction:column; gap:10px;"></div>
     </section>
+
     <!-- EMERGENCY SECTION -->
     <section id="section-emergency" class="section-view">
       <div class="emergency-banner">
@@ -1688,13 +1687,12 @@
     </section>
   </main>
 
-  <!-- ADD VENUE MODAL -->
-<!-- ADD / EDIT FAQ MODAL -->
+  <!-- ADD / EDIT FAQ MODAL -->
   <div id="faqModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="faqModalTitle">
- <div class="modal-box" style="max-width:540px;">
+    <div class="modal-box" style="max-width:540px;">
       <div class="modal-header">
         <h3 id="faqModalTitle">Add FAQ Entry</h3>
-       <button id="closeFaqModalBtn" class="btn-secondary" type="button" aria-label="Close">✕</button>
+        <button id="closeFaqModalBtn" class="btn-secondary" type="button" aria-label="Close">✕</button>
       </div>
       <form id="faqForm" class="modal-form">
         <input id="editFaqId" type="hidden" value="" />
@@ -1713,6 +1711,8 @@
       </form>
     </div>
   </div>
+
+  <!-- ADD VENUE MODAL -->
   <div id="venueModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="venueModalTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -1721,7 +1721,7 @@
       </div>
 
       <form id="venueForm">
-<input type="hidden" id="editVenueId" />
+        <input type="hidden" id="editVenueId" />
         <div class="form-grid">
           <div class="form-group full">
             <label for="venueNameInput">Venue Name *</label>
@@ -1733,15 +1733,15 @@
             <select id="venueZoneInput" required>
               <option value="Albufeira" selected>Albufeira</option>
               <option value="Central / Lidl">Central / Lidl</option>
-		<option value="Marina">Marina</option>
-            <option value="Guia">Guia</option>
+              <option value="Marina">Marina</option>
+              <option value="Guia">Guia</option>
               <option value="Old Town">Old Town</option>
               <option value="Areias São João / The Strip">The Strip</option>
               <option value="Olhos de Água">Olhos de Água</option>
               <option value="Santa Eulália">Santa Eulália</option>
             </select>
           </div>
-<div class="form-group">
+          <div class="form-group">
             <label for="venueCategoryInput">Category</label>
             <select id="venueCategoryInput">
               <option value="Bar" selected>Bar</option>
@@ -1751,7 +1751,7 @@
               <option value="Live Music Venue">Live Music Venue</option>
               <option value="Beach Club">Beach Club</option>
               <option value="Sports & Golf">Sports &amp; Golf</option>
-		<option value="Markets & Public Spaces">Markets &amp; Public Spaces</option>
+              <option value="Markets & Public Spaces">Markets &amp; Public Spaces</option>
               <option value="Square">Square</option>
               <option value="Hall">Hall</option>
               <option value="Arts & Culture">Arts &amp; Culture</option>
@@ -1776,7 +1776,7 @@
             <label for="venueLngInput">Longitude</label>
             <input id="venueLngInput" type="number" step="any" value="-8.2505" />
           </div>
-<div class="form-group full">
+          <div class="form-group full">
             <label for="venueWebsiteInput">Website or Facebook / Instagram Link (optional)</label>
             <input id="venueWebsiteInput" type="url" placeholder="https://www.facebook.com/..." />
           </div>
@@ -1858,7 +1858,7 @@
         <a id="venueDetailGmapsLink" class="gmaps-link-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">
           Open in Google Maps (Directions) ↗
         </a>
-<a id="venueDetailWebsiteLink" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">
+        <a id="venueDetailWebsiteLink" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">
           Website ↗
         </a>
         <button id="venueDetailShowOnMainMapBtn" class="btn-secondary" type="button">
@@ -1876,7 +1876,8 @@
       </div>
 
       <div class="modal-actions">
-       <button id="venueDetailEditBtn" class="btn-edit" type="button" style="display:none; padding:7px 14px; font-size:0.82rem;">Edit Venue</button> <button id="closeVenueDetailBtn" class="btn-secondary" type="button">Close</button>
+        <button id="venueDetailEditBtn" class="btn-edit" type="button" style="display:none; padding:7px 14px; font-size:0.82rem;">Edit Venue</button>
+        <button id="closeVenueDetailBtn" class="btn-secondary" type="button">Close</button>
       </div>
     </div>
   </div>
@@ -1905,19 +1906,18 @@
             <select id="eventZone" name="zone" required>
               <option value="Albufeira" selected>Albufeira</option>
               <option value="Central / Lidl">Central / Lidl</option>
-		<option value="Marina">Marina</option>
-		<option value="Guia">Guia</option>
+              <option value="Marina">Marina</option>
+              <option value="Guia">Guia</option>
               <option value="Old Town">Old Town</option>
               <option value="Areias São João / The Strip">The Strip</option>
               <option value="Olhos de Água">Olhos de Água</option>
               <option value="Santa Eulália">Santa Eulália</option>
-
             </select>
           </div>
 
           <div class="form-group">
             <label for="eventVenue">Venue *</label>
-           <select id="eventVenue" name="venueName" required>
+            <select id="eventVenue" name="venueName" required>
               <option value="">Select venue...</option>
             </select>
             <button id="addVenueFirstFromEventBtn" class="btn-secondary" type="button" style="margin-top:4px; align-self:flex-start;">
@@ -2005,7 +2005,7 @@
               <option value="FOOD AND DRINKS">FOOD AND DRINKS</option>
               <option value="HAPPY HOUR">HAPPY HOUR</option>
               <option value="LIVE SPORTS TV">LIVE SPORTS TV</option>
-		<option value="CLASSES &amp; WORKSHOPS">CLASSES &amp; WORKSHOPS</option>
+              <option value="CLASSES & WORKSHOPS">CLASSES &amp; WORKSHOPS</option>
               <option value="WELLNESS">WELLNESS</option>
             </select>
           </div>
@@ -2032,7 +2032,7 @@
               <button id="clearEventImageBtn" class="btn-secondary" type="button" style="padding:4px 10px; font-size:0.75rem;">Remove</button>
             </div>
           </div>
-	<div class="form-group full">
+          <div class="form-group full">
             <label for="eventDesc">Description</label>
             <textarea id="eventDesc" name="desc" placeholder="Describe the Albufeira event..."></textarea>
           </div>
@@ -2064,15 +2064,15 @@
             <select id="classifiedZone">
               <option value="Albufeira" selected>Albufeira</option>
               <option value="Central / Lidl">Central / Lidl</option>
-		<option value="Marina">Marina</option>
-		<option value="Guia">Guia</option>
+              <option value="Marina">Marina</option>
+              <option value="Guia">Guia</option>
               <option value="Old Town">Old Town</option>
               <option value="Areias São João / The Strip">The Strip</option>
               <option value="Olhos de Água">Olhos de Água</option>
               <option value="Santa Eulália">Santa Eulália</option>
             </select>
           </div>
-	<div class="form-group">
+          <div class="form-group">
             <label for="classifiedCategory">Category *</label>
             <select id="classifiedCategory" name="category" required>
               <option value="FOR SALE" selected>FOR SALE</option>
@@ -2187,11 +2187,11 @@
             <label for="memberDisplayNameInput">Display Name *</label>
             <input id="memberDisplayNameInput" type="text" placeholder="e.g., Clara in Old Town" />
           </div>
-	<div class="form-group full" id="memberUsernameGroup" style="display:none;">
- 	 <label for="memberUsernameInput">Username (can only be set/changed once) *</label>
- 	 <input id="memberUsernameInput" type="text" placeholder="e.g., clara_albufeira" />
- 	 <small id="memberUsernameLockNote" style="font-size:0.74rem; color:var(--neon-amber);"></small>
-	</div>
+          <div class="form-group full" id="memberUsernameGroup" style="display:none;">
+            <label for="memberUsernameInput">Username (can only be set/changed once) *</label>
+            <input id="memberUsernameInput" type="text" placeholder="e.g., clara_albufeira" />
+            <small id="memberUsernameLockNote" style="font-size:0.74rem; color:var(--neon-amber);"></small>
+          </div>
 
           <div class="form-group full">
             <label for="memberEmailInput">Email *</label>
@@ -2228,8 +2228,8 @@
               <option value="Santa Eulália">Santa Eulália</option>
               <option value="Olhos de Água">Olhos de Água</option>
               <option value="Central / Lidl">Central / Lidl</option>
-		<option value="Marina">Marina</option>
-		<option value="Guia">Guia</option>
+              <option value="Marina">Marina</option>
+              <option value="Guia">Guia</option>
             </select>
           </div>
 
@@ -2248,12 +2248,12 @@
             <input id="memberStatsNoteInput" type="text" placeholder="Write a quick note about yourself (optional)" />
           </div>
         </div>
-	<div class="form-group full" id="memberTermsGroup" style="display:none;">
-  	<label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; color:var(--text-main);">
-    	<input id="memberTermsCheckbox" type="checkbox" style="width:auto; margin-top:3px;" />
-    	<span>I agree to the Terms of Use and Forum Rules (friendly, respectful local posts; no spam or political lecturing).</span>
- 	 </label>
-	</div>
+        <div class="form-group full" id="memberTermsGroup" style="display:none;">
+          <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; color:var(--text-main);">
+            <input id="memberTermsCheckbox" type="checkbox" style="width:auto; margin-top:3px;" />
+            <span>I agree to the Terms of Use and Forum Rules (friendly, respectful local posts; no spam or political lecturing).</span>
+          </label>
+        </div>
 
         <p id="memberAuthHint" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 10px;">
           Guests can browse freely. Log in or create a free account to add, edit, or delete events and posts.
@@ -2415,7 +2415,11 @@
       renderClassifieds();
       renderForum();
       renderUsefulLinks();
-// --- SUPABASE ALPHABETICAL A-Z FAQ + COMMENTS ---
+      renderFaq();
+      renderSidebarWidgets();
+    }
+
+    // --- SUPABASE ALPHABETICAL A-Z FAQ + COMMENTS ---
     let faqItemsData = [];
     let faqCommentsData = [];
     let activeFaqLetter = "ALL";
@@ -2473,7 +2477,6 @@
         return;
       }
 
-      const currentUserId = typeof currentUser !== "undefined" && currentUser ? currentUser.id : null;
       const isAdmin = typeof isAdminUser === "function" && isAdminUser();
 
       listEl.innerHTML = filtered
@@ -2492,7 +2495,7 @@
           const commentsHtml = comments.length
             ? comments
                 .map((c) => {
-                  const canDel = isAdmin || (currentUserId && c.user_id === currentUserId);
+                  const canDel = isAdmin || (currentMember && currentMember.name && c.author_name === currentMember.name);
                   const dateLabel = c.created_at ? new Date(c.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
                   return `
                     <div style="background:rgba(9,11,22,0.65); border:1px solid var(--border-subtle); border-radius:8px; padding:8px 12px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
@@ -2500,7 +2503,7 @@
                         <div style="font-size:0.75rem; color:var(--neon-cyan); font-weight:600;">
                           ${escapeHtml(c.author_name || "Member")} <span style="color:var(--text-muted); font-weight:400;">• ${escapeHtml(dateLabel)}</span>
                         </div>
-                        <div style="font-size:0.86rem; color:var(--text-primary); margin-top:3px; line-height:1.45;">${escapeHtml(c.body)}</div>
+                        <div style="font-size:0.86rem; color:var(--text-main); margin-top:3px; line-height:1.45;">${escapeHtml(c.body)}</div>
                       </div>
                       ${canDel ? `<button type="button" class="btn-secondary js-delete-faq-comment" data-comment-id="${escapeHtml(String(c.id))}" style="padding:2px 7px; font-size:0.72rem; color:#ff7ab2;">✕</button>` : ""}
                     </div>
@@ -2510,8 +2513,8 @@
             : `<div style="font-size:0.8rem; color:var(--text-muted);">No community tips yet—be the first to add one below!</div>`;
 
           return `
-            <details class="js-faq-details" data-faq-id="${escapeHtml(itemIdStr)}" ${isOpen} style="background:var(--card-bg, rgba(15,23,42,0.85)); border:1px solid var(--border-subtle); border-radius:12px; padding:12px 16px;">
-              <summary style="cursor:pointer; font-weight:700; font-size:0.96rem; color:var(--text-primary); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <details class="js-faq-details" data-faq-id="${escapeHtml(itemIdStr)}" ${isOpen} style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:12px; padding:12px 16px;">
+              <summary style="cursor:pointer; font-weight:700; font-size:0.96rem; color:var(--text-main); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px;">
                 <span>${escapeHtml(item.q)}</span>
                 <span style="font-size:0.75rem; color:var(--text-muted); font-weight:500; flex-shrink:0;">
                   ${comments.length ? `💬 ${comments.length} · ` : ""}<span style="color:var(--neon-cyan); font-size:1.05rem;">+</span>
@@ -2521,12 +2524,12 @@
                 <p style="font-size:0.9rem; line-height:1.55; color:var(--text-muted); white-space:pre-line;">${escapeHtml(item.a)}</p>
                 ${adminControls}
                 <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border-subtle);">
-                  <div style="font-size:0.8rem; font-weight:700; color:var(--text-primary); margin-bottom:8px;">Community Tips &amp; Comments (${comments.length})</div>
+                  <div style="font-size:0.8rem; font-weight:700; color:var(--text-main); margin-bottom:8px;">Community Tips &amp; Comments (${comments.length})</div>
                   <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
                     ${commentsHtml}
                   </div>
                   <form class="js-faq-comment-form" data-faq-id="${escapeHtml(itemIdStr)}" style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <input type="text" name="commentBody" required maxlength="500" placeholder="Add a local tip, update, or question..." style="flex:1 1 220px; padding:8px 10px; border-radius:8px; border:1px solid var(--border-subtle); background:#090b16; color:var(--text-primary); font-size:0.85rem;" />
+                    <input type="text" name="commentBody" required maxlength="500" placeholder="Add a local tip, update, or question..." style="flex:1 1 220px; padding:8px 10px; border-radius:8px; border:1px solid var(--border-subtle); background:#090b16; color:var(--text-main); font-size:0.85rem;" />
                     <button type="submit" class="action-btn" style="padding:7px 14px; font-size:0.82rem;">Post</button>
                   </form>
                 </div>
@@ -2537,7 +2540,6 @@
         .join("");
     }
 
-    // FAQ Search & Letter Filter
     document.getElementById("faqSearchInput")?.addEventListener("input", renderFaq);
     document.getElementById("faqLetterBar")?.addEventListener("click", (e) => {
       const btn = e.target.closest(".js-faq-letter");
@@ -2546,7 +2548,6 @@
       renderFaq();
     });
 
-    // Track open/closed accordion state
     document.getElementById("faqList")?.addEventListener("toggle", (e) => {
       const det = e.target.closest(".js-faq-details");
       if (!det) return;
@@ -2555,7 +2556,6 @@
       else openFaqIds.delete(id);
     }, true);
 
-    // Post FAQ Comment
     document.getElementById("faqList")?.addEventListener("submit", async (e) => {
       const form = e.target.closest(".js-faq-comment-form");
       if (!form) return;
@@ -2568,13 +2568,12 @@
       if (!body) return;
 
       const authorName =
-        (typeof currentUser !== "undefined" && (currentUser?.user_metadata?.display_name || currentUser?.user_metadata?.full_name || currentUser?.email?.split("@")[0])) ||
+        (currentMember && (currentMember.name || currentMember.username || currentMember.email?.split("@")[0])) ||
         "Member";
 
       const newComment = {
         faq_id: faqId,
         author_name: authorName,
-        user_id: typeof currentUser !== "undefined" && currentUser ? currentUser.id : null,
         body
       };
 
@@ -2593,7 +2592,6 @@
       renderFaq();
     });
 
-    // Admin Edit/Delete FAQ & Delete Comment clicks
     document.getElementById("faqList")?.addEventListener("click", async (e) => {
       const editBtn = e.target.closest(".js-edit-faq");
       if (editBtn) {
@@ -2642,7 +2640,6 @@
       }
     });
 
-    // Admin Add/Edit FAQ Modal Controls
     const faqModal = document.getElementById("faqModal");
     const faqForm = document.getElementById("faqForm");
     function closeFaqModal() {
@@ -2698,241 +2695,131 @@
       renderFaq();
     });
 
-    loadFaqFromSupabase();
-// --- ALPHABETICAL A-Z FAQ ---
- const FAQ_ITEMS = [
-   {
-     q: "Airport Transfers: How do I get from Faro Airport (FAO) to Albufeira?",
-     a: "Faro Airport is about 35–40 minutes from Albufeira. Options include pre-booked shared or private transfers, Uber/Bolt (usually €30–€45), official airport taxis (~€45–€55), or Vamus Algarve regional buses (Line 56/57 or connecting via Faro Bus Terminal)."
-   },
-   {
-     q: "ATMs & Cash: Which ATMs should I use to avoid high fees?",
-     a: "Look for official Portuguese Multibanco (MB) machines attached to banks—they do not charge extra operator fees. Avoid standalone tourist ATMs (such as Euronet) that add high conversion markups, and always choose to be charged in Euros (EUR) rather than your home currency."
-   },
-   {
-     q: "Beaches: Which beaches are closest to Old Town and The Strip?",
-     a: "Praia dos Pescadores (Fishermen's Beach) and Praia do Túnel sit directly in front of Albufeira Old Town. Further east, Praia da Oura and Praia de Santa Eulália are closest to Areias de São João (The Strip). For dramatic cliffs, head west to Praia de São Rafael or Praia da Galé."
-   },
-   {
-     q: "Buses (GIRO & Vamus): How do local and regional buses work?",
-     a: "GIRO operates the local Albufeira town routes (Blue, Red, Green, and Orange lines) connecting Old Town, The Strip, the Bus Terminal, and shopping areas. Vamus Algarve operates intercity buses across the Algarve (Faro, Vilamoura, Portimão, Lagos). You can pay cash onboard or use the Vamus app/pass."
-   },
-   {
-     q: "Drinking Water: Is tap water safe to drink in Albufeira?",
-     a: "Yes—municipal tap water in Albufeira is treated and safe to drink, though it has a slightly mineral taste in some buildings. Many residents use a simple filter jug or buy bottled water for taste."
-   },
-   {
-     q: "Pharmacies (Farmácias): Where can I find an open or 24-hour pharmacy?",
-     a: "Look for the green illuminated cross sign. Standard hours are roughly 09:00–19:00 (some close for lunch). Every town has a rotating duty pharmacy (Farmácia de Serviço) open overnight—the nearest open duty pharmacy is always posted on the door of every closed pharmacy."
-   },
-   {
-     q: "Supermarkets: Where are the main grocery stores in Albufeira?",
-     a: "Major supermarkets include Pingo Doce (near Avenida dos Descobrimentos and Bela Vista), Continente Modelo (Albufeira Shopping / Modelo), Aldi, and Lidl. Smaller mini-markets (minimercados) are dotted throughout Old Town and Oura."
-   },
-   {
-     q: "Taxis, Uber & Bolt: Do ride-hailing apps work in Albufeira?",
-     a: "Yes—both Uber and Bolt operate widely across Albufeira and the Algarve and are usually cheaper than street-hailed taxis. During peak summer nights or major events, wait times can stretch, so allow extra buffer time."
-   },
-   {
-     q: "Tipping: Is tipping expected in restaurants and bars?",
-     a: "Tipping is appreciated for good service but not mandatory. Rounding up the bill or leaving 5%–10% in sit-down restaurants is standard practice in Portugal."
-   },
-   {
-     q: "Train Station (Albufeira–Ferreiras): How far is it from the beach?",
-     a: "The Albufeira–Ferreiras train station is located about 6 km north of the coast in Ferreiras—not within walking distance of Old Town. Connect from the station via GIRO local bus, taxi, Bolt, or Uber (about 10–12 minutes)."
-   }
- ];
-
- let activeFaqLetter = "ALL";
-
- function renderFaq() {
-   const listEl = document.getElementById("faqList");
-   const letterBarEl = document.getElementById("faqLetterBar");
-   const searchEl = document.getElementById("faqSearchInput");
-   if (!listEl) return;
-
-   const sorted = [...FAQ_ITEMS].sort((a, b) =>
-     a.q.localeCompare(b.q, undefined, { sensitivity: "base" })
-   );
-
-   if (letterBarEl) {
-     const letters = ["ALL", ...new Set(sorted.map((item) => item.q.trim().charAt(0).toUpperCase()))];
-     letterBarEl.innerHTML = letters
-       .map((ltr) => {
-         const isActive = activeFaqLetter === ltr;
-         return `<button type="button" class="btn-secondary js-faq-letter" data-letter="${ltr}" style="padding:4px 10px; font-size:0.78rem; ${isActive ? "border-color:var(--neon-cyan); color:var(--neon-cyan); background:rgba(56,189,248,0.12);" : ""}">${ltr}</button>`;
-       })
-       .join("");
-   }
-
-   const query = (searchEl?.value || "").trim().toLowerCase();
-   const filtered = sorted.filter((item) => {
-     const firstLetter = item.q.trim().charAt(0).toUpperCase();
-     const matchesLetter = activeFaqLetter === "ALL" || firstLetter === activeFaqLetter;
-     const matchesQuery =
-       !query ||
-       item.q.toLowerCase().includes(query) ||
-       item.a.toLowerCase().includes(query);
-     return matchesLetter && matchesQuery;
-   });
-
-   if (!filtered.length) {
-     listEl.innerHTML = `<div class="empty-state">No FAQ entries match your filter.</div>`;
-     return;
-   }
-
-   listEl.innerHTML = filtered
-     .map(
-       (item) => `
-         <details style="background:var(--card-bg, rgba(15,23,42,0.85)); border:1px solid var(--border-subtle); border-radius:12px; padding:12px 16px;">
-           <summary style="cursor:pointer; font-weight:700; font-size:0.96rem; color:var(--text-primary); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px;">
-             <span>${escapeHtml(item.q)}</span>
-             <span style="color:var(--neon-cyan); font-size:1.1rem; flex-shrink:0;">+</span>
-           </summary>
-           <p style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-subtle); font-size:0.9rem; line-height:1.55; color:var(--text-muted);">
-             ${escapeHtml(item.a)}
-           </p>
-         </details>
-       `
-     )
-     .join("");
- }
-
- document.getElementById("faqSearchInput")?.addEventListener("input", renderFaq);
- document.getElementById("faqLetterBar")?.addEventListener("click", (e) => {
-   const btn = e.target.closest(".js-faq-letter");
-   if (!btn) return;
-   activeFaqLetter = btn.dataset.letter || "ALL";
-   renderFaq();
- });
-
- renderFaq();
-      renderSidebarWidgets();
-    }
-
     const ACTIVE_TAB_STORAGE_KEY = "albufeira_pulse_active_tab_v1";
 
-function getSavedTabOrDefault() {
-  try {
-    const saved = (
-      sessionStorage.getItem(ACTIVE_TAB_STORAGE_KEY) ||
-      localStorage.getItem(ACTIVE_TAB_STORAGE_KEY) ||
-      ""
-    ).trim();
-    if (saved && document.getElementById(`section-${saved}`)) {
-      return saved;
+    function getSavedTabOrDefault() {
+      try {
+        const saved = (
+          sessionStorage.getItem(ACTIVE_TAB_STORAGE_KEY) ||
+          localStorage.getItem(ACTIVE_TAB_STORAGE_KEY) ||
+          ""
+        ).trim();
+        if (saved && document.getElementById(`section-${saved}`)) {
+          return saved;
+        }
+      } catch (_) {}
+      return "events";
     }
-  } catch (_) {}
-  return "events";
-}
 
-function saveActiveTab(tabName) {
-  try {
-    if (!tabName) return;
-    sessionStorage.setItem(ACTIVE_TAB_STORAGE_KEY, tabName);
-    localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, tabName);
-  } catch (_) {}
-}
-
-function switchToTab(targetTab, options = {}) {
-  const validTab = document.getElementById(`section-${targetTab}`) ? targetTab : "events";
-  saveActiveTab(validTab);
-
-  document.querySelectorAll(".nav-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.tab === validTab);
-  });
-  document.querySelectorAll(".section-view").forEach((sec) => sec.classList.remove("active"));
-  const targetSec = document.getElementById(`section-${validTab}`);
-  if (targetSec) targetSec.classList.add("active");
-try {
-    sessionStorage.setItem("ap_active_tab", validTab);
-    if (!options.fromPopState && window.location.hash !== `#${validTab}`) {
-      history.pushState({ tab: validTab }, "", `#${validTab}`);
+    function saveActiveTab(tabName) {
+      try {
+        if (!tabName) return;
+        sessionStorage.setItem(ACTIVE_TAB_STORAGE_KEY, tabName);
+        localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, tabName);
+      } catch (_) {}
     }
-  } catch (_) {}
 
-  if (validTab === "venues") {
-    initOrUpdateMap();
-  } else if (validTab === "events") {
-    initHomeMap();
-  }
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-const SUPABASE_URL = window.SUPABASE_URL || "https://ljncrabbelxjnpvmvdau.supabase.co";
-const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "sb_publishable_hINv-8ZsFfgua8csDaTXNQ_8yBE7jb6";
+    function switchToTab(targetTab, options = {}) {
+      const validTab = document.getElementById(`section-${targetTab}`) ? targetTab : "events";
+      saveActiveTab(validTab);
 
-const supabaseClient =
-  window.supabase && !SUPABASE_URL.includes("YOUR_PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_ANON_KEY")
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-    : null;
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === validTab);
+      });
+      document.querySelectorAll(".section-view").forEach((sec) => sec.classList.remove("active"));
+      const targetSec = document.getElementById(`section-${validTab}`);
+      if (targetSec) targetSec.classList.add("active");
+      try {
+        sessionStorage.setItem("ap_active_tab", validTab);
+        if (!options.fromPopState && window.location.hash !== `#${validTab}`) {
+          history.pushState({ tab: validTab }, "", `#${validTab}`);
+        }
+      } catch (_) {}
 
-let currentMember = null;
-let realtimeChannel = null;
-let realtimeFallbackTimer = null;
-let pastEventCleanupTimer = null;
-let isCleaningPastEvents = false;
-const deletedEventIds = new Set();
+      if (validTab === "venues") {
+        initOrUpdateMap();
+      } else if (validTab === "events") {
+        initHomeMap();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const SUPABASE_URL = window.SUPABASE_URL || "https://ljncrabbelxjnpvmvdau.supabase.co";
+    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "sb_publishable_hINv-8ZsFfgua8csDaTXNQ_8yBE7jb6";
+
+    const supabaseClient =
+      window.supabase && !SUPABASE_URL.includes("YOUR_PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_ANON_KEY")
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    let currentMember = null;
+    let realtimeChannel = null;
+    let realtimeFallbackTimer = null;
+    let pastEventCleanupTimer = null;
+    let isCleaningPastEvents = false;
+    const deletedEventIds = new Set();
+
     function canUserManageEvents() {
       return isRegisteredUserLoggedIn();
     }
 
     function isRegisteredUserLoggedIn() {
-  return Boolean(currentMember && (currentMember.email || currentMember.name));
-}
+      return Boolean(currentMember && (currentMember.email || currentMember.name));
+    }
 
-function isPostOwner(item) {
-  if (!item || !currentMember) return false;
-  const myEmail = String(currentMember.email || "").trim().toLowerCase();
-  const itemEmail = String(item.authorEmail || item.ownerEmail || item.author_email || item.email || "").trim().toLowerCase();
-  return Boolean(myEmail && itemEmail && myEmail === itemEmail);
-}
+    function isPostOwner(item) {
+      if (!item || !currentMember) return false;
+      const myEmail = String(currentMember.email || "").trim().toLowerCase();
+      const itemEmail = String(item.authorEmail || item.ownerEmail || item.author_email || item.email || "").trim().toLowerCase();
+      return Boolean(myEmail && itemEmail && myEmail === itemEmail);
+    }
 
-function canUserEditEvent(ev) {
-  return Boolean(ev && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(ev)));
-}
+    function canUserEditEvent(ev) {
+      return Boolean(ev && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(ev)));
+    }
 
-function canUserDeleteEvent(ev) {
-  return Boolean(ev && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(ev)));
-}
+    function canUserDeleteEvent(ev) {
+      return Boolean(ev && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(ev)));
+    }
 
-function canUserEditPost(post) {
-  return Boolean(post && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(post)));
-}
+    function canUserEditPost(post) {
+      return Boolean(post && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(post)));
+    }
 
-function canUserDeletePost(post) {
-  return Boolean(post && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(post)));
-}
+    function canUserDeletePost(post) {
+      return Boolean(post && isRegisteredUserLoggedIn() && (isAdminUser() || isPostOwner(post)));
+    }
 
-function isAdminUser() {
-  return Boolean(currentMember && currentMember.appRole === "admin");
-}
+    function isAdminUser() {
+      return Boolean(currentMember && currentMember.appRole === "admin");
+    }
 
-function requireAdminUser(actionLabel) {
-  if (isAdminUser()) return true;
-  alert(`Only the site admin can ${actionLabel}.`);
-  return false;
-}
+    function requireAdminUser(actionLabel) {
+      if (isAdminUser()) return true;
+      alert(`Only the site admin can ${actionLabel}.`);
+      return false;
+    }
 
-  function updateAdminUI() {
-  const nelsonEditBtn = document.getElementById("openNelsonEditBtn");
-  if (nelsonEditBtn) {
-    nelsonEditBtn.style.display = isAdminUser() ? "inline-block" : "none";
-  }
-  renderEvents();
-renderVenues();
-const addFaqBtn = document.getElementById("openAddFaqBtn");
-  if (addFaqBtn) {
-    addFaqBtn.style.display = isAdminUser() ? "inline-flex" : "none";
-  }
-  if (typeof renderFaq === "function") renderFaq();
-  renderClassifieds();
-  renderForum();
-}
+    function updateAdminUI() {
+      const nelsonEditBtn = document.getElementById("openNelsonEditBtn");
+      if (nelsonEditBtn) {
+        nelsonEditBtn.style.display = isAdminUser() ? "inline-block" : "none";
+      }
+      renderEvents();
+      renderVenues();
+      const addFaqBtn = document.getElementById("openAddFaqBtn");
+      if (addFaqBtn) {
+        addFaqBtn.style.display = isAdminUser() ? "inline-flex" : "none";
+      }
+      if (typeof renderFaq === "function") renderFaq();
+      renderClassifieds();
+      renderForum();
+    }
 
-const SEED_VENUES = [
-  {
-    id: 70,
-    name: "Espaço Multiusos de Albufeira",
+    const SEED_VENUES = [
+      {
+        id: 70,
+        name: "Espaço Multiusos de Albufeira",
         zone: "Central / Lidl",
         address: "Rua Baden-Powell 1, Albufeira",
         lat: 37.0955,
@@ -3055,7 +2942,7 @@ const SEED_VENUES = [
       }
     ];
     const FORUM_STORAGE_KEY = "albufeira_pulse_forum_threads_v1";
-   const DEFAULT_FORUM_THREADS = [];
+    const DEFAULT_FORUM_THREADS = [];
 
     function loadLocalForumThreads() {
       try {
@@ -3340,7 +3227,7 @@ const SEED_VENUES = [
         id: c.id || idx + 1,
         title: c.title || "",
         zone: c.zone || "Albufeira",
-	category: c.category || "FOR SALE",
+        category: c.category || "FOR SALE",
         price: c.price || "Contact",
         image: c.image || "",
         author: c.author || c.authorEmail || "",
@@ -3374,59 +3261,6 @@ const SEED_VENUES = [
         merged.push(mapped);
       });
       return merged;
-    }
-
-    function buildForumCompatiblePayload(rawPayload, missingColName) {
-      const dbRow = { ...rawPayload };
-      if (missingColName === "authorEmail" || Object.prototype.hasOwnProperty.call(dbRow, "authorEmail")) {
-        if (!dbRow.author_email && dbRow.authorEmail) {
-          dbRow.author_email = dbRow.authorEmail;
-        }
-        delete dbRow.authorEmail;
-      }
-      if (missingColName === "title" && dbRow.title) {
-        dbRow.topic = dbRow.title;
-      }
-      if (missingColName === "message" && dbRow.message) {
-        dbRow.content = dbRow.message;
-      }
-      if (missingColName) {
-        delete dbRow[missingColName];
-      }
-      return dbRow;
-    }
-
-    async function saveForumThreadToSupabase(mode, targetId, rawPayload) {
-      if (!supabaseClient) return { ok: false, data: null, error: { message: "Offline mode" } };
-
-      let candidate = { ...rawPayload };
-      for (let attempt = 0; attempt < 6; attempt++) {
-        const query =
-          mode === "update"
-            ? supabaseClient.from("forum_threads").update(candidate).eq("id", targetId).select()
-            : supabaseClient.from("forum_threads").insert([candidate]).select();
-
-        const { data, error } = await query;
-        if (!error) {
-          const row = Array.isArray(data) ? data[0] : data;
-          return { ok: true, data: row || null };
-        }
-
-        const msg = String(error.message || "");
-        const colMatch =
-          msg.match(/Could not find the '([^']+)' column of 'forum_threads'/i) ||
-          msg.match(/column "([^"]+)" of relation "forum_threads" does not exist/i) ||
-          msg.match(/column '([^']+)' does not exist/i);
-
-        if (colMatch && colMatch[1]) {
-          candidate = buildForumCompatiblePayload(candidate, colMatch[1]);
-          continue;
-        }
-
-        return { ok: false, data: null, error };
-      }
-
-      return { ok: false, data: null, error: { message: "Could not align forum payload with table columns." } };
     }
 
     async function refreshClassifiedsFromSupabase() {
@@ -3567,19 +3401,16 @@ const SEED_VENUES = [
               lat: Number(v.lat) || 37.0955,
               lng: Number(v.lng) || -8.2505,
               category: v.category || "Venue",
-lat: Number(v.lat) || 37.0955,
-            lng: Number(v.lng) || -8.2505,
-            category: v.category || "Venue",
-            website: v.website || "",
-            logo_url: v.logo_url || ""
-          }));
+              website: v.website || "",
+              logo_url: v.logo_url || ""
             }));
           }
         } catch (_) {}
 
         await Promise.all([
           refreshClassifiedsFromSupabase(),
-          refreshForumFromSupabase()
+          refreshForumFromSupabase(),
+          loadFaqFromSupabase()
         ]);
         subscribeToRealtimeUpdates();
       }
@@ -3597,66 +3428,66 @@ lat: Number(v.lat) || 37.0955,
       await automatePastEventsCleanup();
     }
 
-   function normalizeVenueDedupeKey(name) {
-    return String(name || "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim();
-  }
+    function normalizeVenueDedupeKey(name) {
+      return String(name || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
 
-  function dedupeVenuesList(items) {
-    const sortedByLongest = [...(items || [])]
-      .filter((v) => v && v.name && normalizeVenueDedupeKey(v.name))
-      .sort((a, b) => normalizeVenueDedupeKey(b.name).length - normalizeVenueDedupeKey(a.name).length);
+    function dedupeVenuesList(items) {
+      const sortedByLongest = [...(items || [])]
+        .filter((v) => v && v.name && normalizeVenueDedupeKey(v.name))
+        .sort((a, b) => normalizeVenueDedupeKey(b.name).length - normalizeVenueDedupeKey(a.name).length);
 
-    const acceptedKeys = [];
-    const result = [];
+      const acceptedKeys = [];
+      const result = [];
 
-    sortedByLongest.forEach((v) => {
-      const key = normalizeVenueDedupeKey(v.name);
-      const isDuplicate = acceptedKeys.some(
-        (existing) =>
-          existing === key ||
-          existing.startsWith(key + " ") ||
-          key.startsWith(existing + " ")
-      );
-      if (isDuplicate) return;
-      acceptedKeys.push(key);
-      result.push(v);
-    });
+      sortedByLongest.forEach((v) => {
+        const key = normalizeVenueDedupeKey(v.name);
+        const isDuplicate = acceptedKeys.some(
+          (existing) =>
+            existing === key ||
+            existing.startsWith(key + " ") ||
+            key.startsWith(existing + " ")
+        );
+        if (isDuplicate) return;
+        acceptedKeys.push(key);
+        result.push(v);
+      });
 
-    return result;
-  }
+      return result;
+    }
 
-function populateVenueDatalist() {
-  venuesData = dedupeVenuesList(venuesData);
-  const select = document.getElementById("eventVenue");
-  if (!select) return;
-  const previousValue = select.value;
-  select.innerHTML = '<option value="">Select venue...</option>';
-  [...venuesData]
-    .sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }))
-    .forEach((v) => {
-      const opt = document.createElement("option");
-     opt.value = v.name;
-opt.textContent = v.zone ? `${v.name} (${v.zone})` : v.name;
-      select.appendChild(opt);
-    });
-  if (previousValue) {
-    select.value = previousValue;
-  }
-}
+    function populateVenueDatalist() {
+      venuesData = dedupeVenuesList(venuesData);
+      const select = document.getElementById("eventVenue");
+      if (!select) return;
+      const previousValue = select.value;
+      select.innerHTML = '<option value="">Select venue...</option>';
+      [...venuesData]
+        .sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }))
+        .forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v.name;
+          opt.textContent = v.zone ? `${v.name} (${v.zone})` : v.name;
+          select.appendChild(opt);
+        });
+      if (previousValue) {
+        select.value = previousValue;
+      }
+    }
 
     function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function addTurquoisePinkCircleMarker(layerGroup, venue, idx) {
       const isPink = idx % 2 === 1;
@@ -3824,7 +3655,6 @@ opt.textContent = v.zone ? `${v.name} (${v.zone})` : v.name;
         return;
       }
 
-      // Group multiple events at the same venue on the same date into a single combined card
       const groupedCards = [];
       const groupIndexByKey = new Map();
 
@@ -4067,24 +3897,24 @@ opt.textContent = v.zone ? `${v.name} (${v.zone})` : v.name;
       document.getElementById("venueDetailTitle").textContent = venueObj.name || "Venue";
       document.getElementById("venueDetailAddress").textContent = venueObj.address || `${venueObj.name}, Albufeira, Portugal`;
       document.getElementById("venueDetailGmapsLink").href = buildGoogleMapsUrl(venueObj);
-const webLinkEl = document.getElementById("venueDetailWebsiteLink");
-   if (webLinkEl) {
-     if (venueObj.website) {
-       webLinkEl.href = venueObj.website;
-       webLinkEl.style.display = "inline-flex";
-     } else {
-       webLinkEl.style.display = "none";
-     }
-   }
-   const detailEditBtn = document.getElementById("venueDetailEditBtn");
-   if (detailEditBtn) {
-     detailEditBtn.style.display = isAdminUser() ? "inline-flex" : "none";
-     detailEditBtn.onclick = () => {
-       const v = currentDetailVenue;
-       closeVenueDetailModal();
-       if (v) window.openEditVenueModal(v.id);
-     };
-   }
+      const webLinkEl = document.getElementById("venueDetailWebsiteLink");
+      if (webLinkEl) {
+        if (venueObj.website) {
+          webLinkEl.href = venueObj.website;
+          webLinkEl.style.display = "inline-flex";
+        } else {
+          webLinkEl.style.display = "none";
+        }
+      }
+      const detailEditBtn = document.getElementById("venueDetailEditBtn");
+      if (detailEditBtn) {
+        detailEditBtn.style.display = isAdminUser() ? "inline-flex" : "none";
+        detailEditBtn.onclick = () => {
+          const v = currentDetailVenue;
+          closeVenueDetailModal();
+          if (v) window.openEditVenueModal(v.id);
+        };
+      }
 
       const eventsListEl = document.getElementById("venueDetailEventsList");
       const vEvents = Array.isArray(venueObj.events) ? venueObj.events : [];
@@ -4194,20 +4024,20 @@ const webLinkEl = document.getElementById("venueDetailWebsiteLink");
       initOrUpdateMap();
     };
 
-   function getAlphabeticalDirectoryVenues(zoneFilter) {
+    function getAlphabeticalDirectoryVenues(zoneFilter) {
       let filtered =
         !zoneFilter || zoneFilter === "ALL"
           ? venuesData.slice()
           : venuesData.filter((v) => normalizeNameKey(v.zone) === normalizeNameKey(zoneFilter));
-const venueSearchInput = document.getElementById("venueDirectorySearchInput");
-  const venueSearchTerm = (venueSearchInput ? venueSearchInput.value : "").trim().toLowerCase();
-  if (venueSearchTerm) {
-    filtered = filtered.filter((v) =>
-      [v.name, v.zone, v.category, v.address, v.description, v.notes]
-        .filter(Boolean)
-        .some((field) => String(field).toLowerCase().includes(venueSearchTerm))
-    );
-  }
+      const venueSearchInput = document.getElementById("venueDirectorySearchInput");
+      const venueSearchTerm = (venueSearchInput ? venueSearchInput.value : "").trim().toLowerCase();
+      if (venueSearchTerm) {
+        filtered = filtered.filter((v) =>
+          [v.name, v.zone, v.category, v.address, v.description, v.notes]
+            .filter(Boolean)
+            .some((field) => String(field).toLowerCase().includes(venueSearchTerm))
+        );
+      }
       return filtered
         .map((v) => {
           const matchingEvents = eventsData.filter((ev) => eventsMatchVenue(ev, v));
@@ -4230,221 +4060,220 @@ const venueSearchInput = document.getElementById("venueDirectorySearchInput");
       }
     };
 
-  function renderVenues() {
-  const grid = document.getElementById("venuesGrid");
+    function renderVenues() {
+      const grid = document.getElementById("venuesGrid");
 
-  function triggerAddVenueWithName(prefillName) {
-    const addBtn =
-      document.getElementById("openAddVenueBtn") ||
-      Array.from(document.querySelectorAll("button")).find((b) =>
-        /add venue/i.test(b.textContent || "")
-      );
-    if (addBtn) {
-      addBtn.click();
-      setTimeout(() => {
-        const modal =
-          document.getElementById("addVenueModal") ||
-          document.querySelector('[id*="venueModal" i], [id*="addVenue" i]');
-        const nameInput = modal
-          ? modal.querySelector('input[type="text"], input:not([type="hidden"])')
-          : document.querySelector('#venueName, input[name*="name" i]');
-        if (nameInput && prefillName) {
-          nameInput.value = prefillName;
-          nameInput.dispatchEvent(new Event("input", { bubbles: true }));
-          nameInput.focus();
+      function triggerAddVenueWithName(prefillName) {
+        const addBtn =
+          document.getElementById("openAddVenueBtn") ||
+          Array.from(document.querySelectorAll("button")).find((b) =>
+            /add venue/i.test(b.textContent || "")
+          );
+        if (addBtn) {
+          addBtn.click();
+          setTimeout(() => {
+            const modal =
+              document.getElementById("addVenueModal") ||
+              document.querySelector('[id*="venueModal" i], [id*="addVenue" i]');
+            const nameInput = modal
+              ? modal.querySelector('input[type="text"], input:not([type="hidden"])')
+              : document.querySelector('#venueName, input[name*="name" i]');
+            if (nameInput && prefillName) {
+              nameInput.value = prefillName;
+              nameInput.dispatchEvent(new Event("input", { bubbles: true }));
+              nameInput.focus();
+            }
+          }, 60);
         }
-      }, 60);
-    }
-  }
-
-  if (grid && grid.parentElement && !document.getElementById("venueDirectorySearchWrap")) {
-    const wrap = document.createElement("div");
-    wrap.id = "venueDirectorySearchWrap";
-    wrap.style.cssText =
-      "position:relative; display:flex; gap:10px; align-items:center; margin:12px 0 16px; flex-wrap:wrap;";
-    wrap.innerHTML = `
-      <div style="position:relative; flex:1; min-width:240px;">
-        <input
-          id="venueDirectorySearchInput"
-          type="search"
-          autocomplete="off"
-          placeholder="Search venues by name, area, or type..."
-          aria-label="Search venues"
-          style="width:100%; box-sizing:border-box; padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:#fff; font-size:0.95rem; outline:none;"
-        />
-        <div
-          id="venueSearchSuggestions"
-          style="display:none; position:absolute; top:calc(100% + 6px); left:0; right:0; max-height:260px; overflow-y:auto; background:#121629; border:1px solid rgba(255,255,255,0.18); border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,0.45); z-index:999;"
-        ></div>
-      </div>
-      <button
-        id="venueDirectorySearchClear"
-        type="button"
-        style="padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.08); color:#fff; cursor:pointer; font-size:0.9rem;"
-      >Clear</button>
-    `;
-    grid.parentElement.insertBefore(wrap, grid);
-
-    const inputEl = document.getElementById("venueDirectorySearchInput");
-    const suggestEl = document.getElementById("venueSearchSuggestions");
-    const clearBtn = document.getElementById("venueDirectorySearchClear");
-
-    function updateVenueSuggestions() {
-      const rawQuery = inputEl.value.trim();
-      const q = rawQuery.toLowerCase();
-      if (!q) {
-        suggestEl.style.display = "none";
-        suggestEl.innerHTML = "";
-        return;
       }
 
-      const matches = (typeof venuesData !== "undefined" ? venuesData : [])
-        .filter((v) =>
-          [v.name, v.zone, v.category, v.address]
-            .filter(Boolean)
-            .some((f) => String(f).toLowerCase().includes(q))
-        )
-        .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")))
-        .slice(0, 12);
-
-      if (!matches.length) {
-        suggestEl.innerHTML = `
-          <div style="padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span style="color:rgba(255,255,255,0.75); font-size:0.9rem;">No venue matching "${escapeHtml(rawQuery)}"</span>
-            <button
-              type="button"
-              id="venueSuggestAddBtn"
-              style="padding:6px 12px; border-radius:8px; border:none; background:#ff2a85; color:#fff; font-weight:600; cursor:pointer; font-size:0.85rem;"
-            >+ Add "${escapeHtml(rawQuery)}"</button>
+      if (grid && grid.parentElement && !document.getElementById("venueDirectorySearchWrap")) {
+        const wrap = document.createElement("div");
+        wrap.id = "venueDirectorySearchWrap";
+        wrap.style.cssText =
+          "position:relative; display:flex; gap:10px; align-items:center; margin:12px 0 16px; flex-wrap:wrap;";
+        wrap.innerHTML = `
+          <div style="position:relative; flex:1; min-width:240px;">
+            <input
+              id="venueDirectorySearchInput"
+              type="search"
+              autocomplete="off"
+              placeholder="Search venues by name, area, or type..."
+              aria-label="Search venues"
+              style="width:100%; box-sizing:border-box; padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:#fff; font-size:0.95rem; outline:none;"
+            />
+            <div
+              id="venueSearchSuggestions"
+              style="display:none; position:absolute; top:calc(100% + 6px); left:0; right:0; max-height:260px; overflow-y:auto; background:#121629; border:1px solid rgba(255,255,255,0.18); border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,0.45); z-index:999;"
+            ></div>
           </div>
+          <button
+            id="venueDirectorySearchClear"
+            type="button"
+            style="padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.08); color:#fff; cursor:pointer; font-size:0.9rem;"
+          >Clear</button>
         `;
-        suggestEl.style.display = "block";
-        const addQuickBtn = document.getElementById("venueSuggestAddBtn");
-        if (addQuickBtn) {
-          addQuickBtn.addEventListener("mousedown", (e) => {
-            e.preventDefault();
+        grid.parentElement.insertBefore(wrap, grid);
+
+        const inputEl = document.getElementById("venueDirectorySearchInput");
+        const suggestEl = document.getElementById("venueSearchSuggestions");
+        const clearBtn = document.getElementById("venueDirectorySearchClear");
+
+        function updateVenueSuggestions() {
+          const rawQuery = inputEl.value.trim();
+          const q = rawQuery.toLowerCase();
+          if (!q) {
             suggestEl.style.display = "none";
-            triggerAddVenueWithName(rawQuery);
+            suggestEl.innerHTML = "";
+            return;
+          }
+
+          const matches = (typeof venuesData !== "undefined" ? venuesData : [])
+            .filter((v) =>
+              [v.name, v.zone, v.category, v.address]
+                .filter(Boolean)
+                .some((f) => String(f).toLowerCase().includes(q))
+            )
+            .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")))
+            .slice(0, 12);
+
+          if (!matches.length) {
+            suggestEl.innerHTML = `
+              <div style="padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span style="color:rgba(255,255,255,0.75); font-size:0.9rem;">No venue matching "${escapeHtml(rawQuery)}"</span>
+                <button
+                  type="button"
+                  id="venueSuggestAddBtn"
+                  style="padding:6px 12px; border-radius:8px; border:none; background:#ff2a85; color:#fff; font-weight:600; cursor:pointer; font-size:0.85rem;"
+                >+ Add "${escapeHtml(rawQuery)}"</button>
+              </div>
+            `;
+            suggestEl.style.display = "block";
+            const addQuickBtn = document.getElementById("venueSuggestAddBtn");
+            if (addQuickBtn) {
+              addQuickBtn.addEventListener("mousedown", (e) => {
+                e.preventDefault();
+                suggestEl.style.display = "none";
+                triggerAddVenueWithName(rawQuery);
+              });
+            }
+            return;
+          }
+
+          suggestEl.innerHTML = matches
+            .map(
+              (v) => `
+              <div
+                class="venue-suggest-item"
+                data-venue-name="${escapeHtml(v.name || "")}"
+                style="padding:9px 14px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid rgba(255,255,255,0.07);"
+              >
+                <span style="color:#fff; font-weight:600;">${escapeHtml(v.name || "")}</span>
+                <span style="color:rgba(255,255,255,0.6); font-size:0.82rem;">${escapeHtml(v.zone || "Albufeira")}${v.category ? " • " + escapeHtml(v.category) : ""}</span>
+              </div>`
+            )
+            .join("");
+          suggestEl.style.display = "block";
+
+          suggestEl.querySelectorAll(".venue-suggest-item").forEach((item) => {
+            item.addEventListener("mouseenter", () => (item.style.background = "rgba(255,255,255,0.09)"));
+            item.addEventListener("mouseleave", () => (item.style.background = "transparent"));
+            item.addEventListener("mousedown", (e) => {
+              e.preventDefault();
+              inputEl.value = item.dataset.venueName;
+              suggestEl.style.display = "none";
+              renderVenues();
+            });
           });
         }
-        return;
-      }
 
-      suggestEl.innerHTML = matches
-        .map(
-          (v) => `
-          <div
-            class="venue-suggest-item"
-            data-venue-name="${escapeHtml(v.name || "")}"
-            style="padding:9px 14px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid rgba(255,255,255,0.07);"
-          >
-            <span style="color:#fff; font-weight:600;">${escapeHtml(v.name || "")}</span>
-            <span style="color:rgba(255,255,255,0.6); font-size:0.82rem;">${escapeHtml(v.zone || "Albufeira")}${v.category ? " • " + escapeHtml(v.category) : ""}</span>
-          </div>`
-        )
-        .join("");
-      suggestEl.style.display = "block";
-
-      suggestEl.querySelectorAll(".venue-suggest-item").forEach((item) => {
-        item.addEventListener("mouseenter", () => (item.style.background = "rgba(255,255,255,0.09)"));
-        item.addEventListener("mouseleave", () => (item.style.background = "transparent"));
-        item.addEventListener("mousedown", (e) => {
-          e.preventDefault();
-          inputEl.value = item.dataset.venueName;
-          suggestEl.style.display = "none";
+        inputEl.addEventListener("input", () => {
+          updateVenueSuggestions();
           renderVenues();
         });
-      });
-    }
-
-    inputEl.addEventListener("input", () => {
-      updateVenueSuggestions();
-      renderVenues();
-    });
-    inputEl.addEventListener("focus", updateVenueSuggestions);
-    inputEl.addEventListener("blur", () => {
-      setTimeout(() => (suggestEl.style.display = "none"), 150);
-    });
-    clearBtn.addEventListener("click", () => {
-      inputEl.value = "";
-      suggestEl.style.display = "none";
-      renderVenues();
-      inputEl.focus();
-    });
-  }
-
-  const directoryVenues = getAlphabeticalDirectoryVenues(activeZone);
-  const currentSearch = (
-    document.getElementById("venueDirectorySearchInput")?.value || ""
-  ).trim();
-
-  if (grid) {
-    if (!directoryVenues.length) {
-      if (currentSearch) {
-        grid.innerHTML = `
-          <div class="empty-state" style="display:flex; flex-direction:column; align-items:center; gap:12px; padding:24px;">
-            <div>No venues found matching <strong>"${escapeHtml(currentSearch)}"</strong>.</div>
-            <button
-              type="button"
-              id="venueEmptyAddBtn"
-              style="padding:10px 16px; border-radius:10px; border:none; background:#ff2a85; color:#fff; font-weight:600; cursor:pointer; font-size:0.92rem;"
-            >+ Add "${escapeHtml(currentSearch)}" to Venues</button>
-          </div>
-        `;
-        const emptyAddBtn = document.getElementById("venueEmptyAddBtn");
-        if (emptyAddBtn) {
-          emptyAddBtn.addEventListener("click", () => triggerAddVenueWithName(currentSearch));
-        }
-      } else {
-        grid.innerHTML = `<div class="empty-state">${t("venue.empty")}</div>`;
+        inputEl.addEventListener("focus", updateVenueSuggestions);
+        inputEl.addEventListener("blur", () => {
+          setTimeout(() => (suggestEl.style.display = "none"), 150);
+        });
+        clearBtn.addEventListener("click", () => {
+          inputEl.value = "";
+          suggestEl.style.display = "none";
+          renderVenues();
+          inputEl.focus();
+        });
       }
-    } else {
-      grid.innerHTML = directoryVenues
-        .map((v, idx) => {
-          const eventBadges = v.events
-            .map((e) => `<span class="vice-sticker sticker-amber">${escapeHtml(e.title)}</span>`)
-            .join(" ");
-      const gmapsUrl = buildGoogleMapsUrl(v);
-          const logoHtml = v.logo_url
-            ? `<img src="${escapeHtml(v.logo_url)}" alt="${escapeHtml(v.name)} logo" style="width:44px; height:44px; object-fit:contain; border-radius:9px; background:#090b16; border:1px solid var(--border-subtle); flex-shrink:0;" />`
-            : "";
-          const websiteBtnHtml = v.website
-            ? `<a class="btn-secondary js-stop-prop" href="${escapeHtml(v.website)}" target="_blank" rel="noopener noreferrer">Website ↗</a>`
-            : "";
-          const editVenueBtnHtml = isAdminUser()
-            ? `<button class="btn-edit js-edit-venue js-stop-prop" type="button" data-venue-id="${escapeHtml(String(v.id))}">${t("event.editBtn")}</button>`
-            : "";
-          return `
-            <article class="card venue-card-clickable js-open-venue" data-venue-idx="${idx}" title="Click to view venue card, map &amp; events">
-              <div class="card-body">
-                <div class="card-meta">
-                  <span>${escapeHtml(v.zone || "Albufeira")}</span>
-                  <span class="badge">${escapeHtml(v.category || "Venue")}</span>
-                </div>
-                <div style="display:flex; align-items:center; gap:10px;">
-                  ${logoHtml}
-                  <h3 class="card-title" style="margin:0;">${escapeHtml(v.name)}</h3>
-                </div>
-                <p class="card-text">${escapeHtml(v.address || "")}</p>
-                ${v.description ? `<p class="card-text">${escapeHtml(v.description)}</p>` : ""}
-                ${eventBadges ? `<div class="card-tags">${eventBadges}</div>` : ""}
-                <div class="card-actions" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-top:auto; padding-top:8px;">
-                  <span class="coords-tag">GPS: ${v.lat.toFixed(4)}, ${v.lng.toFixed(4)}</span>
-                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    ${websiteBtnHtml}
-                    <a class="link-btn js-stop-prop" href="${gmapsUrl}" target="_blank" rel="noopener">Google Maps ↗</a>
-                    ${editVenueBtnHtml}
-                  </div>
-                </div>
+
+      const directoryVenues = getAlphabeticalDirectoryVenues(activeZone);
+      const currentSearch = (
+        document.getElementById("venueDirectorySearchInput")?.value || ""
+      ).trim();
+
+      if (grid) {
+        if (!directoryVenues.length) {
+          if (currentSearch) {
+            grid.innerHTML = `
+              <div class="empty-state" style="display:flex; flex-direction:column; align-items:center; gap:12px; padding:24px;">
+                <div>No venues found matching <strong>"${escapeHtml(currentSearch)}"</strong>.</div>
+                <button
+                  type="button"
+                  id="venueEmptyAddBtn"
+                  style="padding:10px 16px; border-radius:10px; border:none; background:#ff2a85; color:#fff; font-weight:600; cursor:pointer; font-size:0.92rem;"
+                >+ Add "${escapeHtml(currentSearch)}" to Venues</button>
               </div>
-            </article>
-          `;
-        })
-        .join("");
+            `;
+            const emptyAddBtn = document.getElementById("venueEmptyAddBtn");
+            if (emptyAddBtn) {
+              emptyAddBtn.addEventListener("click", () => triggerAddVenueWithName(currentSearch));
+            }
+          } else {
+            grid.innerHTML = `<div class="empty-state">${t("venue.empty")}</div>`;
+          }
+        } else {
+          grid.innerHTML = directoryVenues
+            .map((v, idx) => {
+              const eventBadges = v.events
+                .map((e) => `<span class="vice-sticker sticker-amber">${escapeHtml(e.title)}</span>`)
+                .join(" ");
+              const gmapsUrl = buildGoogleMapsUrl(v);
+              const logoHtml = v.logo_url
+                ? `<img src="${escapeHtml(v.logo_url)}" alt="${escapeHtml(v.name)} logo" style="width:44px; height:44px; object-fit:contain; border-radius:9px; background:#090b16; border:1px solid var(--border-subtle); flex-shrink:0;" />`
+                : "";
+              const websiteBtnHtml = v.website
+                ? `<a class="btn-secondary js-stop-prop" href="${escapeHtml(v.website)}" target="_blank" rel="noopener noreferrer">Website ↗</a>`
+                : "";
+              const editVenueBtnHtml = isAdminUser()
+                ? `<button class="btn-edit js-edit-venue js-stop-prop" type="button" data-venue-id="${escapeHtml(String(v.id))}">${t("event.editBtn")}</button>`
+                : "";
+              return `
+                <article class="card venue-card-clickable js-open-venue" data-venue-idx="${idx}" title="Click to view venue card, map &amp; events">
+                  <div class="card-body">
+                    <div class="card-meta">
+                      <span>${escapeHtml(v.zone || "Albufeira")}</span>
+                      <span class="badge">${escapeHtml(v.category || "Venue")}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      ${logoHtml}
+                      <h3 class="card-title" style="margin:0;">${escapeHtml(v.name)}</h3>
+                    </div>
+                    <p class="card-text">${escapeHtml(v.address || "")}</p>
+                    ${v.description ? `<p class="card-text">${escapeHtml(v.description)}</p>` : ""}
+                    ${eventBadges ? `<div class="card-tags">${eventBadges}</div>` : ""}
+                    <div class="card-actions" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-top:auto; padding-top:8px;">
+                      <span class="coords-tag">GPS: ${v.lat.toFixed(4)}, ${v.lng.toFixed(4)}</span>
+                      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        ${websiteBtnHtml}
+                        <a class="link-btn js-stop-prop" href="${gmapsUrl}" target="_blank" rel="noopener">Google Maps ↗</a>
+                        ${editVenueBtnHtml}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join("");
+        }
+      }
     }
-  }
-}
-    
 
     function renderClassifieds() {
       const grid = document.getElementById("classifiedsGrid");
@@ -4472,11 +4301,11 @@ const venueSearchInput = document.getElementById("venueDirectorySearchInput");
           <article class="card">
             ${imgHtml}
             <div class="card-body">
-             <div class="card-meta">
-          <span class="vice-sticker sticker-cyan">${escapeHtml(c.category || "FOR SALE")}</span>
-          <span>${escapeHtml(c.zone || "Albufeira")}</span>
-          <span class="vice-sticker sticker-amber">${escapeHtml(c.price || "Contact")}</span>
-        </div>
+              <div class="card-meta">
+                <span class="vice-sticker sticker-cyan">${escapeHtml(c.category || "FOR SALE")}</span>
+                <span>${escapeHtml(c.zone || "Albufeira")}</span>
+                <span class="vice-sticker sticker-amber">${escapeHtml(c.price || "Contact")}</span>
+              </div>
               <h3 class="card-title">${escapeHtml(c.title)}</h3>
               <p class="card-desc">${escapeHtml(c.desc)}</p>
               <div class="card-footer">
@@ -4839,15 +4668,15 @@ const venueSearchInput = document.getElementById("venueDirectorySearchInput");
       document.getElementById("editEventId").value = ev.id;
       document.getElementById("eventTitle").value = ev.title || "";
       document.getElementById("eventZone").value = ev.zone || "Albufeira";
-     const venueSelect = document.getElementById("eventVenue");
-  const targetVenue = ev.venueName || "";
-  if (targetVenue && ![...venueSelect.options].some((o) => o.value === targetVenue)) {
-    const fallbackOpt = document.createElement("option");
-    fallbackOpt.value = targetVenue;
-    fallbackOpt.textContent = targetVenue;
-    venueSelect.appendChild(fallbackOpt);
-  }
-  venueSelect.value = targetVenue;
+      const venueSelect = document.getElementById("eventVenue");
+      const targetVenue = ev.venueName || "";
+      if (targetVenue && ![...venueSelect.options].some((o) => o.value === targetVenue)) {
+        const fallbackOpt = document.createElement("option");
+        fallbackOpt.value = targetVenue;
+        fallbackOpt.textContent = targetVenue;
+        venueSelect.appendChild(fallbackOpt);
+      }
+      venueSelect.value = targetVenue;
       document.getElementById("eventDate").value = normalizeDateKey(ev.date) || getLocalTodayIso();
       document.getElementById("eventTime").value = ev.time || "14:00";
       document.getElementById("eventFee").value = ev.fee || "Free";
@@ -4891,67 +4720,66 @@ const venueSearchInput = document.getElementById("venueDirectorySearchInput");
     quickAddChooserModal?.addEventListener("click", (e) => {
       if (e.target === quickAddChooserModal) quickAddChooserModal.classList.remove("open");
     });
-  document.getElementById("chooserAddEventBtn")?.addEventListener("click", () => {
-    quickAddChooserModal.classList.remove("open");
-    openAddEventModal();
-  });
-  document.getElementById("chooserAddVenueBtn")?.addEventListener("click", () => {
-    quickAddChooserModal.classList.remove("open");
-    openVenueModal();
-  });
-  document.getElementById("addVenueFirstFromEventBtn")?.addEventListener("click", () => {
-    closeEventModal();
-    openVenueModal();
-  });
+    document.getElementById("chooserAddEventBtn")?.addEventListener("click", () => {
+      quickAddChooserModal.classList.remove("open");
+      openAddEventModal();
+    });
+    document.getElementById("chooserAddVenueBtn")?.addEventListener("click", () => {
+      quickAddChooserModal.classList.remove("open");
+      openVenueModal();
+    });
+    document.getElementById("addVenueFirstFromEventBtn")?.addEventListener("click", () => {
+      closeEventModal();
+      openVenueModal();
+    });
 
-const lookupVenueCoordsBtn = document.getElementById("lookupVenueCoordsBtn");
-if (lookupVenueCoordsBtn) {
-  lookupVenueCoordsBtn.addEventListener("click", async function () {
-    const addrInput = document.getElementById("venueAddressInput");
-    const latInput = document.getElementById("venueLatInput");
-    const lngInput = document.getElementById("venueLngInput");
-    const rawAddress = (addrInput?.value || "").trim();
-    if (!rawAddress) {
-      alert("Please type a street address first.");
-      return;
+    const lookupVenueCoordsBtn = document.getElementById("lookupVenueCoordsBtn");
+    if (lookupVenueCoordsBtn) {
+      lookupVenueCoordsBtn.addEventListener("click", async function () {
+        const addrInput = document.getElementById("venueAddressInput");
+        const latInput = document.getElementById("venueLatInput");
+        const lngInput = document.getElementById("venueLngInput");
+        const rawAddress = (addrInput?.value || "").trim();
+        if (!rawAddress) {
+          alert("Please type a street address first.");
+          return;
+        }
+
+        const cleaned = rawAddress
+          .replace(/\b(loja|r\/c|rc|cave|andar|dto|esq|frac[cç][aã]o|bloco|lote)\b[^,]*/gi, "")
+          .replace(/\b\d{4}-\d{3}\b/g, "")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+
+        const query = /albufeira/i.test(cleaned) ? cleaned : `${cleaned}, Albufeira, Portugal`;
+        const originalText = lookupVenueCoordsBtn.textContent;
+        lookupVenueCoordsBtn.disabled = true;
+        lookupVenueCoordsBtn.textContent = "Searching...";
+
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pt&q=${encodeURIComponent(query)}`;
+          const res = await fetch(url, { headers: { "Accept-Language": "en,pt" } });
+          const data = await res.json();
+
+          if (Array.isArray(data) && data.length > 0) {
+            if (latInput) latInput.value = Number(data[0].lat).toFixed(6);
+            if (lngInput) lngInput.value = Number(data[0].lon).toFixed(6);
+            lookupVenueCoordsBtn.textContent = "GPS Found ✓";
+          } else {
+            lookupVenueCoordsBtn.textContent = "Not Found";
+            alert("Address not found — try just the street name and building number (e.g., Rua Fernão de Magalhães 21, Albufeira).");
+          }
+        } catch (err) {
+          lookupVenueCoordsBtn.textContent = "Error";
+          alert("Could not look up GPS coordinates right now.");
+        } finally {
+          lookupVenueCoordsBtn.disabled = false;
+          setTimeout(() => {
+            lookupVenueCoordsBtn.textContent = originalText;
+          }, 2500);
+        }
+      });
     }
-
-    // Strip Portuguese unit/suite tags (Loja E/D, R/C, 1º Esq) & postal codes so Nominatim finds the street
-    const cleaned = rawAddress
-      .replace(/\b(loja|r\/c|rc|cave|andar|dto|esq|frac[cç][aã]o|bloco|lote)\b[^,]*/gi, "")
-      .replace(/\b\d{4}-\d{3}\b/g, "")
-      .replace(/\s{2,}/g, " ")
-      .trim();
-
-    const query = /albufeira/i.test(cleaned) ? cleaned : `${cleaned}, Albufeira, Portugal`;
-    const originalText = lookupVenueCoordsBtn.textContent;
-    lookupVenueCoordsBtn.disabled = true;
-    lookupVenueCoordsBtn.textContent = "Searching...";
-
-    try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pt&q=${encodeURIComponent(query)}`;
-      const res = await fetch(url, { headers: { "Accept-Language": "en,pt" } });
-      const data = await res.json();
-
-      if (Array.isArray(data) && data.length > 0) {
-        if (latInput) latInput.value = Number(data[0].lat).toFixed(6);
-        if (lngInput) lngInput.value = Number(data[0].lon).toFixed(6);
-        lookupVenueCoordsBtn.textContent = "GPS Found ✓";
-      } else {
-        lookupVenueCoordsBtn.textContent = "Not Found";
-        alert("Address not found — try just the street name and building number (e.g., Rua Fernão de Magalhães 21, Albufeira).");
-      }
-    } catch (err) {
-      lookupVenueCoordsBtn.textContent = "Error";
-      alert("Could not look up GPS coordinates right now.");
-    } finally {
-      lookupVenueCoordsBtn.disabled = false;
-      setTimeout(() => {
-        lookupVenueCoordsBtn.textContent = originalText;
-      }, 2500);
-    }
-  });
-}
 
     eventForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -5000,7 +4828,6 @@ if (lookupVenueCoordsBtn) {
         authorEmail: creatorEmail
       };
 
-      // Helper to retry Supabase writes if a camelCase column is missing from the events table
       function buildDbCompatiblePayload(rawPayload, missingColName) {
         const dbRow = { ...rawPayload };
         if (missingColName === "authorEmail" || Object.prototype.hasOwnProperty.call(dbRow, "authorEmail")) {
@@ -5099,7 +4926,7 @@ if (lookupVenueCoordsBtn) {
     const venueModal = document.getElementById("venueModal");
     const venueForm = document.getElementById("venueForm");
 
-   const venueLogoFileInput = document.getElementById("venueLogoFileInput");
+    const venueLogoFileInput = document.getElementById("venueLogoFileInput");
     const venueLogoUrlInput = document.getElementById("venueLogoUrlInput");
     const venueLogoPreviewWrap = document.getElementById("venueLogoPreviewWrap");
     const venueLogoPreview = document.getElementById("venueLogoPreview");
@@ -5306,7 +5133,7 @@ if (lookupVenueCoordsBtn) {
       document.getElementById("submitClassifiedBtn").textContent = "Save Changes";
       document.getElementById("classifiedTitle").value = item.title || "";
       document.getElementById("classifiedZone").value = item.zone || "Albufeira";
-	document.getElementById("classifiedCategory").value = item.category || "FOR SALE";
+      document.getElementById("classifiedCategory").value = item.category || "FOR SALE";
       document.getElementById("classifiedPrice").value = item.price || "";
       document.getElementById("classifiedDesc").value = item.desc || "";
       classifiedImageHidden.value = item.image || "";
@@ -5320,7 +5147,7 @@ if (lookupVenueCoordsBtn) {
       classifiedModal.classList.add("open");
     };
 
-window.deleteClassifiedById = async function (clsId) {
+    window.deleteClassifiedById = async function (clsId) {
       if (!requireRegisteredUser("delete classified listings")) return;
       const target = classifiedsData.find((c) => String(c.id) === String(clsId));
       if (!target || !canUserDeletePost(target)) {
@@ -5353,7 +5180,7 @@ window.deleteClassifiedById = async function (clsId) {
       const payload = {
         title: document.getElementById("classifiedTitle").value.trim(),
         zone: document.getElementById("classifiedZone").value,
-	category: document.getElementById("classifiedCategory").value || "FOR SALE",
+        category: document.getElementById("classifiedCategory").value || "FOR SALE",
         price: document.getElementById("classifiedPrice").value.trim() || "Contact",
         image: classifiedImageHidden.value || "",
         desc: document.getElementById("classifiedDesc").value.trim(),
@@ -5443,133 +5270,128 @@ window.deleteClassifiedById = async function (clsId) {
     forumModal.addEventListener("click", (e) => {
       if (e.target === forumModal) forumModal.classList.remove("open");
     });
-    forumModal.addEventListener("click", (e) => {
-    if (e.target === forumModal) forumModal.classList.remove("open");
-  });
 
-  forumForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!requireRegisteredUser("post or edit a forum thread")) return;
+    forumForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!requireRegisteredUser("post or edit a forum thread")) return;
 
-    const editId = document.getElementById("editForumId").value.trim();
-    const title = document.getElementById("forumTopic").value.trim();
-    const author =
-      document.getElementById("forumAuthor").value.trim() ||
-      currentMember?.name ||
-      currentMember?.email ||
-      "Neighbour";
-    const message = document.getElementById("forumMessage").value.trim();
-    const authorEmail = currentMember?.email || "";
-    const nowIso = new Date().toISOString();
+      const editId = document.getElementById("editForumId").value.trim();
+      const title = document.getElementById("forumTopic").value.trim();
+      const author =
+        document.getElementById("forumAuthor").value.trim() ||
+        currentMember?.name ||
+        currentMember?.email ||
+        "Neighbour";
+      const message = document.getElementById("forumMessage").value.trim();
+      const authorEmail = currentMember?.email || "";
+      const nowIso = new Date().toISOString();
 
-    if (!title || !message) {
-      alert("Please fill in both topic and message.");
-      return;
-    }
+      if (!title || !message) {
+        alert("Please fill in both topic and message.");
+        return;
+      }
 
-    const submitBtn = document.getElementById("submitForumBtn");
-    if (submitBtn) submitBtn.disabled = true;
+      const submitBtn = document.getElementById("submitForumBtn");
+      if (submitBtn) submitBtn.disabled = true;
 
-    try {
-      if (editId) {
-        const idx = forumData.findIndex((item) => String(item.id) === String(editId));
-        if (idx === -1) return;
-        const existing = forumData[idx];
-        if (!canUserEditPost(existing)) {
-          openMemberModal("login");
-          return;
-        }
-
-        const updatedThread = {
-          ...existing,
-          title,
-          author,
-          message,
-          updatedAt: nowIso,
-          editedAt: nowIso,
-          edited: true,
-        };
-
-        if (supabaseClient && !String(editId).startsWith("local_")) {
-          const { error } = await supabaseClient
-            .from("forum_threads")
-            .update({
-              title,
-              author,
-		body: message,
-              message,
-              updated_at: nowIso,
-            })
-            .eq("id", editId);
-
-          if (error) {
-            alert("Could not update thread in Supabase: " + error.message);
+      try {
+        if (editId) {
+          const idx = forumData.findIndex((item) => String(item.id) === String(editId));
+          if (idx === -1) return;
+          const existing = forumData[idx];
+          if (!canUserEditPost(existing)) {
+            openMemberModal("login");
             return;
           }
-        }
 
-        forumData[idx] = updatedThread;
-      } else {
-        let savedRow = null;
+          const updatedThread = {
+            ...existing,
+            title,
+            author,
+            message,
+            updatedAt: nowIso,
+            editedAt: nowIso,
+            edited: true
+          };
 
-        if (supabaseClient) {
-          const { data, error } = await supabaseClient
-            .from("forum_threads")
-            .insert([
-              {
+          if (supabaseClient && !String(editId).startsWith("local_")) {
+            const { error } = await supabaseClient
+              .from("forum_threads")
+              .update({
                 title,
                 author,
-                author_email: authorEmail,
-		body: message,
+                body: message,
                 message,
-                replies: [],
-              },
-            ])
-            .select()
-            .single();
+                updated_at: nowIso
+              })
+              .eq("id", editId);
 
-          if (error) {
-            alert("Could not save forum thread to Supabase: " + error.message);
-            return;
+            if (error) {
+              alert("Could not update thread in Supabase: " + error.message);
+              return;
+            }
           }
-          savedRow = data;
+
+          forumData[idx] = updatedThread;
+        } else {
+          let savedRow = null;
+
+          if (supabaseClient) {
+            const { data, error } = await supabaseClient
+              .from("forum_threads")
+              .insert([
+                {
+                  title,
+                  author,
+                  author_email: authorEmail,
+                  body: message,
+                  message,
+                  replies: []
+                }
+              ])
+              .select()
+              .single();
+
+            if (error) {
+              alert("Could not save forum thread to Supabase: " + error.message);
+              return;
+            }
+            savedRow = data;
+          }
+
+          const newThread = savedRow
+            ? {
+                ...savedRow,
+                authorEmail: savedRow.author_email || authorEmail,
+                createdAt: savedRow.created_at || nowIso,
+                replies: Array.isArray(savedRow.replies) ? savedRow.replies : []
+              }
+            : {
+                id: "local_" + Date.now(),
+                title,
+                author,
+                authorEmail,
+                message,
+                createdAt: nowIso,
+                replies: []
+              };
+
+          forumData.unshift(newThread);
         }
 
-        const newThread = savedRow
-          ? {
-              ...savedRow,
-              authorEmail: savedRow.author_email || authorEmail,
-              createdAt: savedRow.created_at || nowIso,
-              replies: Array.isArray(savedRow.replies) ? savedRow.replies : [],
-            }
-          : {
-              id: "local_" + Date.now(),
-              title,
-              author,
-              authorEmail,
-              message,
-              createdAt: nowIso,
-              replies: [],
-            };
-
-        forumData.unshift(newThread);
+        if (typeof saveLocalForumThreads === "function") {
+          saveLocalForumThreads(forumData);
+        }
+        renderForum();
+        if (typeof renderSidebarWidgets === "function") {
+          renderSidebarWidgets();
+        }
+        forumModal.classList.remove("open");
+        forumForm.reset();
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
-
-      if (typeof saveLocalForumThreads === "function") {
-        saveLocalForumThreads(forumData);
-      }
-      renderForum();
-      if (typeof renderSidebarWidgets === "function") {
-        renderSidebarWidgets();
-      }
-      forumModal.classList.remove("open");
-      forumForm.reset();
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
-    }
-  });
-
-  // Navigation, Filters & Mascot Interactions
+    });
 
     // Navigation, Filters & Mascot Interactions
     document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -5739,23 +5561,23 @@ window.deleteClassifiedById = async function (clsId) {
     let draftNelsonTips = [];
 
     function showNelsonTip() {
-  if (!nelsonBubble || !nelsonSpeechText) return;
-  if (!nelsonTips.length) nelsonTips = DEFAULT_NELSON_TIPS.slice();
-  nelsonSpeechText.textContent = nelsonTips[nelsonTipIdx % nelsonTips.length];
-  nelsonTipIdx += 1;
+      if (!nelsonBubble || !nelsonSpeechText) return;
+      if (!nelsonTips.length) nelsonTips = DEFAULT_NELSON_TIPS.slice();
+      nelsonSpeechText.textContent = nelsonTips[nelsonTipIdx % nelsonTips.length];
+      nelsonTipIdx += 1;
 
-  const editBtn = document.getElementById("openNelsonEditBtn");
-  if (editBtn) {
-    editBtn.style.display = isAdminUser() ? "inline-block" : "none";
-  }
+      const editBtn = document.getElementById("openNelsonEditBtn");
+      if (editBtn) {
+        editBtn.style.display = isAdminUser() ? "inline-block" : "none";
+      }
 
-  nelsonBubble.classList.add("visible");
-  if (brandMascotImg) {
-    brandMascotImg.classList.remove("waving");
-    void brandMascotImg.offsetWidth;
-    brandMascotImg.classList.add("waving");
-  }
-}
+      nelsonBubble.classList.add("visible");
+      if (brandMascotImg) {
+        brandMascotImg.classList.remove("waving");
+        void brandMascotImg.offsetWidth;
+        brandMascotImg.classList.add("waving");
+      }
+    }
 
     function renderNelsonTipsEditor() {
       if (!nelsonTipsEditorList) return;
@@ -5786,13 +5608,13 @@ window.deleteClassifiedById = async function (clsId) {
       });
     }
 
-   function openNelsonEditorModal() {
-  if (!requireAdminUser("edit Nelson")) return;
-  draftNelsonTips = nelsonTips.slice();
-  if (newNelsonTipInput) newNelsonTipInput.value = "";
-  renderNelsonTipsEditor();
-  nelsonEditorModal.classList.add("open");
-}
+    function openNelsonEditorModal() {
+      if (!requireAdminUser("edit Nelson")) return;
+      draftNelsonTips = nelsonTips.slice();
+      if (newNelsonTipInput) newNelsonTipInput.value = "";
+      renderNelsonTipsEditor();
+      nelsonEditorModal.classList.add("open");
+    }
 
     function closeNelsonEditorModal() {
       nelsonEditorModal.classList.remove("open");
@@ -5818,64 +5640,61 @@ window.deleteClassifiedById = async function (clsId) {
       renderNelsonTipsEditor();
     });
 
- document.getElementById("saveNelsonTipsBtn").addEventListener("click", async () => {
-  if (!requireAdminUser("save Nelson changes")) return;
-  const previousCount = nelsonTips.length;
-  const pending = (newNelsonTipInput.value || "").trim();
-  if (pending) {
-    draftNelsonTips.push(pending);
-    newNelsonTipInput.value = "";
-  }
-  const cleaned = draftNelsonTips.map((s) => String(s || "").trim()).filter(Boolean);
-  nelsonTips = cleaned.length > 0 ? cleaned : DEFAULT_NELSON_TIPS.slice();
-  saveNelsonTips(nelsonTips);
+    document.getElementById("saveNelsonTipsBtn").addEventListener("click", async () => {
+      if (!requireAdminUser("save Nelson changes")) return;
+      const previousCount = nelsonTips.length;
+      const pending = (newNelsonTipInput.value || "").trim();
+      if (pending) {
+        draftNelsonTips.push(pending);
+        newNelsonTipInput.value = "";
+      }
+      const cleaned = draftNelsonTips.map((s) => String(s || "").trim()).filter(Boolean);
+      nelsonTips = cleaned.length > 0 ? cleaned : DEFAULT_NELSON_TIPS.slice();
+      saveNelsonTips(nelsonTips);
 
-  // Jump directly to the newly added tip if one was added, otherwise start at 0
-  nelsonTipIdx = nelsonTips.length > previousCount ? nelsonTips.length - 1 : 0;
+      nelsonTipIdx = nelsonTips.length > previousCount ? nelsonTips.length - 1 : 0;
 
-  closeNelsonEditorModal();
-  showNelsonTip();
+      closeNelsonEditorModal();
+      showNelsonTip();
 
-  // Sync to Supabase so your husband and all visitors see the new tip too
-  if (supabaseClient) {
-    try {
-      await supabaseClient
-        .from("app_settings")
-        .upsert({ key: "nelson_tips", value: nelsonTips }, { onConflict: "key" });
-    } catch (err) {
-      console.warn("Supabase Nelson tips sync skipped:", err);
-    }
-  }
-});
-   
+      if (supabaseClient) {
+        try {
+          await supabaseClient
+            .from("app_settings")
+            .upsert({ key: "nelson_tips", value: nelsonTips }, { onConflict: "key" });
+        } catch (err) {
+          console.warn("Supabase Nelson tips sync skipped:", err);
+        }
+      }
+    });
 
     document.getElementById("nelsonBubbleCloseBtn").addEventListener("click", () => {
       nelsonBubble.classList.remove("visible");
     });
-if (brandMascotImg) {
-  brandMascotImg.style.cursor = "pointer";
-  brandMascotImg.addEventListener("click", (e) => {
-    e.stopPropagation();
-    activeCategory = "ALL";
-    activeCalendarDate = "";
-    activeMapDate = "ALL";
-    searchVenueQuery = "";
-    searchDateFilter = "";
-    searchCategoryFilter = "ALL";
-    searchLocationFilter = "ALL";
-    document.querySelectorAll("#eventCategoryFilters .pill-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.category === "ALL");
-    });
-    if (typeof syncMapDateInputs === "function") syncMapDateInputs();
-    if (typeof renderSidebarCalendar === "function") renderSidebarCalendar();
-    switchToTab("events");
-    renderEvents();
-    showNelsonTip();
-  });
-}
 
-// Member Log In / Create Account (Supabase Auth Only — No Plain-Text LocalStorage Passwords)
-   // Member Log In / Create Account (Pure Supabase JWT Session — Zero LocalStorage Auth Cache)
+    if (brandMascotImg) {
+      brandMascotImg.style.cursor = "pointer";
+      brandMascotImg.addEventListener("click", (e) => {
+        e.stopPropagation();
+        activeCategory = "ALL";
+        activeCalendarDate = "";
+        activeMapDate = "ALL";
+        searchVenueQuery = "";
+        searchDateFilter = "";
+        searchCategoryFilter = "ALL";
+        searchLocationFilter = "ALL";
+        document.querySelectorAll("#eventCategoryFilters .pill-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.category === "ALL");
+        });
+        if (typeof syncMapDateInputs === "function") syncMapDateInputs();
+        if (typeof renderSidebarCalendar === "function") renderSidebarCalendar();
+        switchToTab("events");
+        renderEvents();
+        showNelsonTip();
+      });
+    }
+
+    // Member Log In / Create Account (Pure Supabase JWT Session — Zero LocalStorage Auth Cache)
     try {
       localStorage.removeItem("albufeira_pulse_members_v1");
       localStorage.removeItem("albufeira_pulse_active_member_v1");
@@ -5916,7 +5735,7 @@ if (brandMascotImg) {
       });
     }
 
-	function requireRegisteredUser(actionLabel) {
+    function requireRegisteredUser(actionLabel) {
       if (currentMember && currentMember.email) {
         return true;
       }
@@ -6075,7 +5894,7 @@ if (brandMascotImg) {
       if (e.target === memberModal) closeMemberModal();
     });
 
-   memberAuthForm.addEventListener("submit", async (e) => {
+    memberAuthForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("memberEmailInput").value.trim().toLowerCase();
       const password = document.getElementById("memberPasswordInput").value;
@@ -6130,7 +5949,7 @@ if (brandMascotImg) {
           return;
         }
 
-      if (data?.user && !data?.session) {
+        if (data?.user && !data?.session) {
           if (statusEl) statusEl.textContent = "";
           closeMemberModal();
           alert("Success! Please check your email to confirm your account.");
@@ -6151,7 +5970,6 @@ if (brandMascotImg) {
       applySupabaseUser(data.user);
       closeMemberModal();
     });
-     
 
     // Calendar & Sidebar Widgets
     function formatMonthYearLabel(year, monthIdx) {
@@ -6276,32 +6094,32 @@ if (brandMascotImg) {
 
     function renderSidebarWidgets() {
       renderSidebarCalendar();
-const upcomingEl = document.getElementById("sidebarUpcomingList");
+      const upcomingEl = document.getElementById("sidebarUpcomingList");
 
-const nelsonWidgetId = "sidebarYogaNelsonWidget";
-  if (upcomingEl && upcomingEl.parentElement && !document.getElementById(nelsonWidgetId)) {
-    const card = document.createElement("div");
-    card.id = nelsonWidgetId;
-    card.style.marginBottom = "14px";
-    card.style.borderRadius = "12px";
-    card.style.overflow = "hidden";
-    card.style.border = "1px solid rgba(255,255,255,0.12)";
-    card.style.background = "rgba(255,255,255,0.03)";
-    card.innerHTML = `
-      <img
-        src="Yoga%20Nelson.jpeg"
-        alt="Yoga Nelson on Albufeira beach at sunrise"
-        loading="lazy"
-        style="width:100%; height:auto; display:block;"
-      />
-      <div style="padding:10px 12px; font-size:0.88rem; line-height:1.4; color:rgba(255,255,255,0.88);">
-        <strong style="display:block; margin-bottom:2px; font-size:0.92rem;">Nelson's 2027 Resolution</strong>
-        Inner peace at sunrise. Still stealing unattended pastéis de nata by 10 am.
-      </div>
-    `;
-    upcomingEl.parentElement.insertBefore(card, upcomingEl);
-  }
-      
+      const nelsonWidgetId = "sidebarYogaNelsonWidget";
+      if (upcomingEl && upcomingEl.parentElement && !document.getElementById(nelsonWidgetId)) {
+        const card = document.createElement("div");
+        card.id = nelsonWidgetId;
+        card.style.marginBottom = "14px";
+        card.style.borderRadius = "12px";
+        card.style.overflow = "hidden";
+        card.style.border = "1px solid rgba(255,255,255,0.12)";
+        card.style.background = "rgba(255,255,255,0.03)";
+        card.innerHTML = `
+          <img
+            src="Yoga%20Nelson.jpeg"
+            alt="Yoga Nelson on Albufeira beach at sunrise"
+            loading="lazy"
+            style="width:100%; height:auto; display:block;"
+          />
+          <div style="padding:10px 12px; font-size:0.88rem; line-height:1.4; color:rgba(255,255,255,0.88);">
+            <strong style="display:block; margin-bottom:2px; font-size:0.92rem;">Nelson's 2027 Resolution</strong>
+            Inner peace at sunrise. Still stealing unattended pastéis de nata by 10 am.
+          </div>
+        `;
+        upcomingEl.parentElement.insertBefore(card, upcomingEl);
+      }
+
       if (upcomingEl) {
         const todayIso = getLocalTodayIso();
         const sorted = eventsData
@@ -6501,7 +6319,6 @@ const nelsonWidgetId = "sidebarYogaNelsonWidget";
       if (venueDetailLeafletMap) venueDetailLeafletMap.invalidateSize();
     });
 
-    // Self-check / verification suite for core flows
     window.runAlbufeiraPulseSelfCheck = function () {
       const results = [];
       results.push({ check: "Guest read-only (not logged in cannot edit/delete)", pass: !isRegisteredUserLoggedIn() });
@@ -6509,7 +6326,7 @@ const nelsonWidgetId = "sidebarYogaNelsonWidget";
       results.push({ check: "Classifieds edit & picture input present", pass: Boolean(document.getElementById("classifiedImageFile") && document.getElementById("editClassifiedId")) });
       results.push({ check: "Forum edit input present", pass: Boolean(document.getElementById("editForumId")) });
       results.push({ check: "Nelson speech bubble editor present", pass: Boolean(document.getElementById("openNelsonEditBtn") && document.getElementById("nelsonEditorModal")) });
-      results.push({ check: "Events, Venues, Classifieds, Forum & Emergency tabs", pass: document.querySelectorAll(".nav-btn").length >= 6 });
+      results.push({ check: "Events, Venues, Classifieds, Forum, FAQ & Emergency tabs", pass: document.querySelectorAll(".nav-btn").length >= 7 });
       console.table(results);
       return results;
     };
@@ -6528,215 +6345,217 @@ const nelsonWidgetId = "sidebarYogaNelsonWidget";
       refreshAlbufeiraConditions(selectedDay);
     }, 30 * 60 * 1000);
 
-document.addEventListener("click", (e) => {
-  if (e.target.closest(".js-stop-prop")) {
-    e.stopPropagation();
-    return;
-  }
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".js-stop-prop")) {
+        e.stopPropagation();
+        return;
+      }
 
-  const editReplyBtn = e.target.closest(".js-edit-reply");
-  if (editReplyBtn) {
-    e.stopPropagation();
-    editForumReply(editReplyBtn.dataset.threadId, editReplyBtn.dataset.replyId);
-    return;
-  }
+      const editReplyBtn = e.target.closest(".js-edit-reply");
+      if (editReplyBtn) {
+        e.stopPropagation();
+        editForumReply(editReplyBtn.dataset.threadId, editReplyBtn.dataset.replyId);
+        return;
+      }
 
-  const delReplyBtn = e.target.closest(".js-delete-reply");
-  if (delReplyBtn) {
-    e.stopPropagation();
-    deleteForumReply(delReplyBtn.dataset.threadId, delReplyBtn.dataset.replyId);
-    return;
-  }
+      const delReplyBtn = e.target.closest(".js-delete-reply");
+      if (delReplyBtn) {
+        e.stopPropagation();
+        deleteForumReply(delReplyBtn.dataset.threadId, delReplyBtn.dataset.replyId);
+        return;
+      }
 
-  const submitReplyBtn = e.target.closest(".js-submit-reply");
-  if (submitReplyBtn) {
-    e.stopPropagation();
-    submitForumReply(submitReplyBtn.dataset.threadId);
-    return;
-  }
+      const submitReplyBtn = e.target.closest(".js-submit-reply");
+      if (submitReplyBtn) {
+        e.stopPropagation();
+        submitForumReply(submitReplyBtn.dataset.threadId);
+        return;
+      }
 
-  const editForumBtn = e.target.closest(".js-edit-forum");
-  if (editForumBtn) {
-    e.stopPropagation();
-    window.openEditForumModal(editForumBtn.dataset.threadId);
-    return;
-  }
+      const editForumBtn = e.target.closest(".js-edit-forum");
+      if (editForumBtn) {
+        e.stopPropagation();
+        window.openEditForumModal(editForumBtn.dataset.threadId);
+        return;
+      }
 
-  const delForumBtn = e.target.closest(".js-delete-forum");
-  if (delForumBtn) {
-    e.stopPropagation();
-    window.deleteForumById(delForumBtn.dataset.threadId);
-    return;
-  }
+      const delForumBtn = e.target.closest(".js-delete-forum");
+      if (delForumBtn) {
+        e.stopPropagation();
+        window.deleteForumById(delForumBtn.dataset.threadId);
+        return;
+      }
 
-  const editClsBtn = e.target.closest(".js-edit-classified");
-  if (editClsBtn) {
-    e.stopPropagation();
-    window.openEditClassifiedModal(editClsBtn.dataset.clsId);
-    return;
-  }
+      const editClsBtn = e.target.closest(".js-edit-classified");
+      if (editClsBtn) {
+        e.stopPropagation();
+        window.openEditClassifiedModal(editClsBtn.dataset.clsId);
+        return;
+      }
 
-  const delClsBtn = e.target.closest(".js-delete-classified");
-  if (delClsBtn) {
-    e.stopPropagation();
-    window.deleteClassifiedById(delClsBtn.dataset.clsId);
-    return;
-  }
+      const delClsBtn = e.target.closest(".js-delete-classified");
+      if (delClsBtn) {
+        e.stopPropagation();
+        window.deleteClassifiedById(delClsBtn.dataset.clsId);
+        return;
+      }
 
-  const editEvBtn = e.target.closest(".js-edit-event");
-  if (editEvBtn) {
-    e.stopPropagation();
-    window.openEditEventModal(editEvBtn.dataset.eventId);
-    return;
-  }
+      const editEvBtn = e.target.closest(".js-edit-event");
+      if (editEvBtn) {
+        e.stopPropagation();
+        window.openEditEventModal(editEvBtn.dataset.eventId);
+        return;
+      }
 
-  const delEvBtn = e.target.closest(".js-delete-event");
-  if (delEvBtn) {
-    e.stopPropagation();
-    window.deleteEventById(delEvBtn.dataset.eventId);
-    return;
-  }
+      const delEvBtn = e.target.closest(".js-delete-event");
+      if (delEvBtn) {
+        e.stopPropagation();
+        window.deleteEventById(delEvBtn.dataset.eventId);
+        return;
+      }
 
-  const venueModalEv = e.target.closest(".js-venue-modal-event");
-  if (venueModalEv) {
-    closeVenueDetailModal();
-    window.openEventDetailModal(venueModalEv.dataset.eventId);
-    return;
-  }
+      const venueModalEv = e.target.closest(".js-venue-modal-event");
+      if (venueModalEv) {
+        closeVenueDetailModal();
+        window.openEventDetailModal(venueModalEv.dataset.eventId);
+        return;
+      }
 
-  const openEv = e.target.closest(".js-open-event");
-  if (openEv) {
-    window.openEventDetailModal(openEv.dataset.eventId);
-    return;
-  }
+      const openEv = e.target.closest(".js-open-event");
+      if (openEv) {
+        window.openEventDetailModal(openEv.dataset.eventId);
+        return;
+      }
 
-const editVenueBtn = e.target.closest(".js-edit-venue");
-  if (editVenueBtn) {
-    e.stopPropagation();
-    window.openEditVenueModal(editVenueBtn.dataset.venueId);
-    return;
-  }
-  const openVenue = e.target.closest(".js-open-venue");
-  if (openVenue) {
-    window.openVenueCardByIndex(Number(openVenue.dataset.venueIdx));
-    return;
-  }
+      const editVenueBtn = e.target.closest(".js-edit-venue");
+      if (editVenueBtn) {
+        e.stopPropagation();
+        window.openEditVenueModal(editVenueBtn.dataset.venueId);
+        return;
+      }
+      const openVenue = e.target.closest(".js-open-venue");
+      if (openVenue) {
+        window.openVenueCardByIndex(Number(openVenue.dataset.venueIdx));
+        return;
+      }
 
-  const gotoForum = e.target.closest(".js-goto-forum");
-  if (gotoForum) {
-    const threadId = gotoForum.dataset.threadId;
-    switchToTab("forum");
-    if (threadId) {
-      setTimeout(() => {
-        const card = document.querySelector(`[data-forum-card-id="${CSS.escape(threadId)}"]`);
-        if (card) {
-          card.scrollIntoView({ behavior: "smooth", block: "center" });
-          card.style.boxShadow = "0 0 0 2px var(--neon-cyan), 0 0 24px rgba(56, 189, 248, 0.35)";
-          setTimeout(() => { card.style.boxShadow = ""; }, 2200);
+      const gotoForum = e.target.closest(".js-goto-forum");
+      if (gotoForum) {
+        const threadId = gotoForum.dataset.threadId;
+        switchToTab("forum");
+        if (threadId) {
+          setTimeout(() => {
+            const card = document.querySelector(`[data-forum-card-id="${CSS.escape(threadId)}"]`);
+            if (card) {
+              card.scrollIntoView({ behavior: "smooth", block: "center" });
+              card.style.boxShadow = "0 0 0 2px var(--neon-cyan), 0 0 24px rgba(56, 189, 248, 0.35)";
+              setTimeout(() => { card.style.boxShadow = ""; }, 2200);
+            }
+          }, 120);
         }
-      }, 120);
-    }
-  }
-});
+      }
+    });
 
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && e.target.classList && e.target.classList.contains("js-reply-input")) {
-    e.preventDefault();
-    submitForumReply(e.target.dataset.threadId);
-  }
-});
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.classList && e.target.classList.contains("js-reply-input")) {
+        e.preventDefault();
+        submitForumReply(e.target.dataset.threadId);
+      }
+    });
 
-window.addEventListener("popstate", () => {
-  const validTabs = ["events", "venues", "classifieds", "forum", "links", "emergency"];
-  const rawHash = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
-  const baseTab = rawHash.split("/")[0];
-  if (validTabs.includes(baseTab) && typeof switchToTab === "function") {
-    switchToTab(baseTab, { fromPopState: true });
-  }
-});
-(function restoreActiveTabOnLoad() {
-  const validTabs = ["events", "venues", "classifieds", "forum", "links", "emergency"];
-  const hashTab = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
-  let savedTab = "";
-  try {
-    savedTab = (sessionStorage.getItem("ap_active_tab") || "").trim().toLowerCase();
-  } catch (_) {}
-  const initialTab = validTabs.includes(hashTab)
-    ? hashTab
-    : validTabs.includes(savedTab)
-      ? savedTab
-      : "events";
-  if (initialTab !== "events" && typeof switchToTab === "function") {
-  switchToTab(initialTab, { fromPopState: true });
-  }
-})();
+    window.addEventListener("popstate", () => {
+      const validTabs = ["events", "venues", "classifieds", "forum", "links", "faq", "emergency"];
+      const rawHash = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
+      const baseTab = rawHash.split("/")[0];
+      if (validTabs.includes(baseTab) && typeof switchToTab === "function") {
+        switchToTab(baseTab, { fromPopState: true });
+      }
+    });
+
+    (function restoreActiveTabOnLoad() {
+      const validTabs = ["events", "venues", "classifieds", "forum", "links", "faq", "emergency"];
+      const hashTab = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
+      let savedTab = "";
+      try {
+        savedTab = (sessionStorage.getItem("ap_active_tab") || "").trim().toLowerCase();
+      } catch (_) {}
+      const initialTab = validTabs.includes(hashTab)
+        ? hashTab
+        : validTabs.includes(savedTab)
+          ? savedTab
+          : "events";
+      if (initialTab !== "events" && typeof switchToTab === "function") {
+        switchToTab(initialTab, { fromPopState: true });
+      }
+    })();
   </script>
-<!-- COMMUNITY RULES & TERMS OF SERVICE -->
-<div id="apLegalModal" style="display:none; position:fixed; inset:0; background:rgba(5,10,20,0.85); z-index:9999; align-items:center; justify-content:center; padding:16px;">
-  <div style="background:#0f172a; border:1px solid #1e293b; border-radius:16px; max-width:680px; width:100%; max-height:85vh; overflow-y:auto; padding:24px; color:#e2e8f0; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:16px;">
-      <h2 style="margin:0; font-size:1.25rem; color:#38bdf8;">Albufeira Pulse — Rules & Terms / Regras e Termos</h2>
-      <button type="button" onclick="document.getElementById('apLegalModal').style.display='none'" style="background:#1e293b; border:1px solid #334155; color:#fff; border-radius:8px; padding:4px 10px; cursor:pointer; font-size:1rem;">✕</button>
-    </div>
 
-    <div style="line-height:1.6; font-size:0.95rem;">
-      <h3 style="color:#f43f5e; margin-top:0;">Community & Forum Rules (English)</h3>
-      <p>Welcome to <strong>Albufeira Pulse</strong> — a friendly local guide and community space made by and for neighbours in Albufeira! To keep this space helpful and welcoming:</p>
-      <ul style="padding-left:20px;">
-        <li><strong>Be neighbourly:</strong> Friendly banter is welcome; personal attacks, harassment, hate speech, or bullying are not.</li>
-        <li><strong>No politics or religion:</strong> Keep threads focused on Albufeira, events, local tips, and everyday life.</li>
-        <li><strong>Nothing illegal or dodgy:</strong> Strictly no drugs, counterfeit goods, weapons, pyramid/crypto "get-rich-quick" schemes, or anything illegal under Portuguese law.</li>
-        <li><strong>No spam:</strong> Local businesses are welcome to share genuine events in the right section, without repetitive ads.</li>
-        <li><strong>Respect privacy & honest classifieds:</strong> Don't share private phone numbers, addresses, or photos of others without permission, and list only genuine local items.</li>
-      </ul>
+  <!-- COMMUNITY RULES & TERMS OF SERVICE -->
+  <div id="apLegalModal" style="display:none; position:fixed; inset:0; background:rgba(5,10,20,0.85); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#0f172a; border:1px solid #1e293b; border-radius:16px; max-width:680px; width:100%; max-height:85vh; overflow-y:auto; padding:24px; color:#e2e8f0; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:16px;">
+        <h2 style="margin:0; font-size:1.25rem; color:#38bdf8;">Albufeira Pulse — Rules & Terms / Regras e Termos</h2>
+        <button type="button" onclick="document.getElementById('apLegalModal').style.display='none'" style="background:#1e293b; border:1px solid #334155; color:#fff; border-radius:8px; padding:4px 10px; cursor:pointer; font-size:1rem;">✕</button>
+      </div>
 
-      <h3 style="color:#38bdf8;">Terms of Use (Summary)</h3>
-      <ul style="padding-left:20px;">
-        <li>Your posts remain yours, and you grant Albufeira Pulse permission to display them on the site.</li>
-        <li>Event times, venue hours, and prices can change—always double-check directly with the venue or organiser.</li>
-        <li>Private sales or meetups arranged via the forum or classifieds are strictly between the people involved; meet in public places and never send money upfront to strangers.</li>
-        <li>Admins may edit or remove any post or account that breaks these rules or Portuguese law.</li>
-      </ul>
+      <div style="line-height:1.6; font-size:0.95rem;">
+        <h3 style="color:#f43f5e; margin-top:0;">Community & Forum Rules (English)</h3>
+        <p>Welcome to <strong>Albufeira Pulse</strong> — a friendly local guide and community space made by and for neighbours in Albufeira! To keep this space helpful and welcoming:</p>
+        <ul style="padding-left:20px;">
+          <li><strong>Be neighbourly:</strong> Friendly banter is welcome; personal attacks, harassment, hate speech, or bullying are not.</li>
+          <li><strong>No politics or religion:</strong> Keep threads focused on Albufeira, events, local tips, and everyday life.</li>
+          <li><strong>Nothing illegal or dodgy:</strong> Strictly no drugs, counterfeit goods, weapons, pyramid/crypto "get-rich-quick" schemes, or anything illegal under Portuguese law.</li>
+          <li><strong>No spam:</strong> Local businesses are welcome to share genuine events in the right section, without repetitive ads.</li>
+          <li><strong>Respect privacy & honest classifieds:</strong> Don't share private phone numbers, addresses, or photos of others without permission, and list only genuine local items.</li>
+        </ul>
 
-      <hr style="border:0; border-top:1px solid #1e293b; margin:20px 0;" />
+        <h3 style="color:#38bdf8;">Terms of Use (Summary)</h3>
+        <ul style="padding-left:20px;">
+          <li>Your posts remain yours, and you grant Albufeira Pulse permission to display them on the site.</li>
+          <li>Event times, venue hours, and prices can change—always double-check directly with the venue or organiser.</li>
+          <li>Private sales or meetups arranged via the forum or classifieds are strictly between the people involved; meet in public places and never send money upfront to strangers.</li>
+          <li>Admins may edit or remove any post or account that breaks these rules or Portuguese law.</li>
+        </ul>
 
-      <h3 style="color:#f43f5e;">Regras da Comunidade e do Fórum (Português)</h3>
-      <p>Bem-vindo ao <strong>Albufeira Pulse</strong> — um guia e espaço comunitário local, feito pela e para a comunidade de Albufeira! Para manter este espaço útil e acolhedor:</p>
-      <ul style="padding-left:20px;">
-        <li><strong>Espírito de boa vizinhança:</strong> Boa disposição é bem-vinda; ataques pessoais, assédio, discurso de ódio ou intimidação não são permitidos.</li>
-        <li><strong>Sem política nem religião:</strong> Mantém os tópicos focados em Albufeira, eventos, dicas locais e no dia a dia.</li>
-        <li><strong>Nada ilegal ou duvidoso:</strong> São estritamente proibidas drogas, artigos contrafeitos, armas, esquemas em pirâmide ou promessas de dinheiro fácil, ou qualquer atividade ilegal ao abrigo da lei portuguesa.</li>
-        <li><strong>Sem spam:</strong> Negócios locais são bem-vindos para partilhar eventos genuínos nas secções adequadas, sem inundar o fórum.</li>
-        <li><strong>Privacidade e classificados honestos:</strong> Não publiques contactos, moradas ou fotos de terceiros sem autorização, e anuncia apenas artigos reais.</li>
-      </ul>
+        <hr style="border:0; border-top:1px solid #1e293b; margin:20px 0;" />
 
-      <h3 style="color:#38bdf8;">Termos de Utilização (Resumo)</h3>
-      <ul style="padding-left:20px;">
-        <li>As tuas publicações são tuas, concedendo autorização ao Albufeira Pulse para as apresentar no site.</li>
-        <li>Horários, eventos e preços podem mudar sem aviso—confirma sempre diretamente com o espaço ou organizador.</li>
-        <li>Vendas ou encontros combinados através do fórum ou classificados dizem respeito apenas aos envolvidos; combina em locais públicos e nunca envies dinheiro antecipadamente.</li>
-        <li>A administração pode editar ou remover qualquer publicação ou conta que viole estas regras ou a lei portuguesa.</li>
-      </ul>
+        <h3 style="color:#f43f5e;">Regras da Comunidade e do Fórum (Português)</h3>
+        <p>Bem-vindo ao <strong>Albufeira Pulse</strong> — um guia e espaço comunitário local, feito pela e para a comunidade de Albufeira! Para manter este espaço útil e acolhedor:</p>
+        <ul style="padding-left:20px;">
+          <li><strong>Espírito de boa vizinhança:</strong> Boa disposição é bem-vinda; ataques pessoais, assédio, discurso de ódio ou intimidação não são permitidos.</li>
+          <li><strong>Sem política nem religião:</strong> Mantém os tópicos focados em Albufeira, eventos, dicas locais e no dia a dia.</li>
+          <li><strong>Nada ilegal ou duvidoso:</strong> São estritamente proibidas drogas, artigos contrafeitos, armas, esquemas em pirâmide ou promessas de dinheiro fácil, ou qualquer atividade ilegal ao abrigo da lei portuguesa.</li>
+          <li><strong>Sem spam:</strong> Negócios locais são bem-vindos para partilhar eventos genuínos nas secções adequadas, sem inundar o fórum.</li>
+          <li><strong>Privacidade e classificados honestos:</strong> Não publiques contactos, moradas ou fotos de terceiros sem autorização, e anuncia apenas artigos reais.</li>
+        </ul>
+
+        <h3 style="color:#38bdf8;">Termos de Utilização (Resumo)</h3>
+        <ul style="padding-left:20px;">
+          <li>As tuas publicações são tuas, concedendo autorização ao Albufeira Pulse para as apresentar no site.</li>
+          <li>Horários, eventos e preços podem mudar sem aviso—confirma sempre diretamente com o espaço ou organizador.</li>
+          <li>Vendas ou encontros combinados através do fórum ou classificados dizem respeito apenas aos envolvidos; combina em locais públicos e nunca envies dinheiro antecipadamente.</li>
+          <li>A administração pode editar ou remover qualquer publicação ou conta que viole estas regras ou a lei portuguesa.</li>
+        </ul>
+      </div>
     </div>
   </div>
-</div>
 
-<footer style="text-align:center; padding:24px 16px; margin-top:32px; border-top:1px solid rgba(148,163,184,0.15); color:#94a3b8; font-size:0.88rem;">
-  <span>Albufeira Pulse • Local Community & Events</span> &nbsp;•&nbsp;
-  <a href="javascript:void(0)" onclick="document.getElementById('apLegalModal').style.display='flex'" style="color:#38bdf8; text-decoration:underline; font-weight:600;">Community Rules & Terms / Regras e Termos</a>
-</footer>
+  <footer style="text-align:center; padding:24px 16px; margin-top:32px; border-top:1px solid rgba(148,163,184,0.15); color:#94a3b8; font-size:0.88rem;">
+    <span>Albufeira Pulse • Local Community & Events</span> &nbsp;•&nbsp;
+    <a href="javascript:void(0)" onclick="document.getElementById('apLegalModal').style.display='flex'" style="color:#38bdf8; text-decoration:underline; font-weight:600;">Community Rules & Terms / Regras e Termos</a>
+  </footer>
 
-<script>
-(function injectForumRulesBanner() {
-  const forumSection = document.getElementById("section-forum");
-  if (!forumSection || document.getElementById("apForumRulesBanner")) return;
-  const banner = document.createElement("div");
-  banner.id = "apForumRulesBanner";
-  banner.style.cssText = "background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; color:#e2e8f0; font-size:0.9rem;";
-  banner.innerHTML = '<span> <strong>Be neighbourly:</strong> Keep it friendly & local — no politics, religion, spam, or sketchy stuff. / <em>Mantém o espírito de boa vizinhança!</em></span>' +
-    '<button type="button" onclick="document.getElementById(\'apLegalModal\').style.display=\'flex\'" style="background:#1e293b; border:1px solid #38bdf8; color:#38bdf8; border-radius:8px; padding:5px 12px; cursor:pointer; font-weight:600; font-size:0.85rem;">Read Rules & Terms</button>';
-  forumSection.insertBefore(banner, forumSection.firstChild);
-})();
-</script>
+  <script>
+  (function injectForumRulesBanner() {
+    const forumSection = document.getElementById("section-forum");
+    if (!forumSection || document.getElementById("apForumRulesBanner")) return;
+    const banner = document.createElement("div");
+    banner.id = "apForumRulesBanner";
+    banner.style.cssText = "background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; color:#e2e8f0; font-size:0.9rem;";
+    banner.innerHTML = '<span> <strong>Be neighbourly:</strong> Keep it friendly & local — no politics, religion, spam, or sketchy stuff. / <em>Mantém o espírito de boa vizinhança!</em></span>' +
+      '<button type="button" onclick="document.getElementById(\'apLegalModal\').style.display=\'flex\'" style="background:#1e293b; border:1px solid #38bdf8; color:#38bdf8; border-radius:8px; padding:5px 12px; cursor:pointer; font-weight:600; font-size:0.85rem;">Read Rules & Terms</button>';
+    forumSection.insertBefore(banner, forumSection.firstChild);
+  })();
+  </script>
 </body>
 </html>
