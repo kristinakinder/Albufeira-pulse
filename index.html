@@ -1397,6 +1397,7 @@
           <button class="nav-btn" data-tab="classifieds" data-i18n="nav.classifieds">Classifieds</button>
           <button class="nav-btn" data-tab="forum" data-i18n="nav.forum">Forum</button>
           <button class="nav-btn" data-tab="links" data-i18n="nav.links">Useful Links</button>
+	  <button class="nav-btn" data-tab="faq">FAQ</button>
           <button class="nav-btn" data-tab="emergency" data-i18n="nav.emergency">Emergency</button>
         </nav>
       </div>
@@ -1634,7 +1635,28 @@
       </div>
       <div id="usefulLinksGrid" class="grid-cards"></div>
     </section>
+	<!-- FAQ TAB -->
+   <!-- FAQ TAB -->
+    <section id="section-faq" class="section-view">
+      <div class="section-header" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+        <div>
+          <h2 class="section-title">Albufeira A–Z FAQ</h2>
+          <p class="section-subtitle">Quick, practical local answers sorted alphabetically from A to Z.</p>
+        </div>
+        <button id="openAddFaqBtn" class="action-btn" type="button" style="display:none;">+ Add FAQ</button>
+      </div>
 
+      <div class="filter-bar" style="margin-bottom:12px;">
+        <div class="filter-group" style="flex:1 1 260px;">
+          <label for="faqSearchInput">Search FAQ</label>
+          <input id="faqSearchInput" type="search" placeholder="Type a keyword (e.g. airport, bus, pharmacy, taxi, tipping)..." />
+        </div>
+      </div>
+
+      <div id="faqLetterBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;"></div>
+
+      <div id="faqList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </section>
     <!-- EMERGENCY SECTION -->
     <section id="section-emergency" class="section-view">
       <div class="emergency-banner">
@@ -1667,6 +1689,30 @@
   </main>
 
   <!-- ADD VENUE MODAL -->
+<!-- ADD / EDIT FAQ MODAL -->
+  <div id="faqModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="faqModalTitle">
+ <div class="modal-box" style="max-width:540px;">
+      <div class="modal-header">
+        <h3 id="faqModalTitle">Add FAQ Entry</h3>
+       <button id="closeFaqModalBtn" class="btn-secondary" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="faqForm" class="modal-form">
+        <input id="editFaqId" type="hidden" value="" />
+        <div class="form-group">
+          <label for="faqQuestionInput">Question / Topic (starts with letter for A–Z sort)</label>
+          <input id="faqQuestionInput" type="text" required placeholder="e.g. Parking: Where can I park near Old Town?" />
+        </div>
+        <div class="form-group">
+          <label for="faqAnswerInput">Answer</label>
+          <textarea id="faqAnswerInput" rows="5" required placeholder="Write a clear, helpful local answer..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button id="cancelFaqBtn" class="btn-secondary" type="button">Cancel</button>
+          <button id="submitFaqBtn" class="action-btn" type="submit">Save FAQ</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <div id="venueModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="venueModalTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -1675,6 +1721,7 @@
       </div>
 
       <form id="venueForm">
+<input type="hidden" id="editVenueId" />
         <div class="form-grid">
           <div class="form-group full">
             <label for="venueNameInput">Venue Name *</label>
@@ -1728,6 +1775,21 @@
           <div class="form-group">
             <label for="venueLngInput">Longitude</label>
             <input id="venueLngInput" type="number" step="any" value="-8.2505" />
+          </div>
+<div class="form-group full">
+            <label for="venueWebsiteInput">Website or Facebook / Instagram Link (optional)</label>
+            <input id="venueWebsiteInput" type="url" placeholder="https://www.facebook.com/..." />
+          </div>
+
+          <div class="form-group full">
+            <label for="venueLogoFileInput">Venue Logo (optional, JPG/PNG/WebP, max 2 MB)</label>
+            <input id="venueLogoFileInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+            <input id="venueLogoUrlInput" type="hidden" />
+            <div id="venueLogoPreviewWrap" style="display:none; margin-top:8px; align-items:center; gap:10px;">
+              <img id="venueLogoPreview" alt="Venue logo preview" style="width:56px; height:56px; object-fit:contain; border-radius:8px; background:#090b16; border:1px solid var(--border-subtle);" />
+              <span id="venueLogoFileName" style="font-size:0.78rem; color:var(--neon-cyan);"></span>
+              <button id="clearVenueLogoBtn" class="btn-secondary" type="button" style="padding:4px 10px; font-size:0.75rem;">Remove</button>
+            </div>
           </div>
         </div>
 
@@ -1796,6 +1858,9 @@
         <a id="venueDetailGmapsLink" class="gmaps-link-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">
           Open in Google Maps (Directions) ↗
         </a>
+<a id="venueDetailWebsiteLink" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">
+          Website ↗
+        </a>
         <button id="venueDetailShowOnMainMapBtn" class="btn-secondary" type="button">
           Show on Venues Map
         </button>
@@ -1811,7 +1876,7 @@
       </div>
 
       <div class="modal-actions">
-        <button id="closeVenueDetailBtn" class="btn-secondary" type="button">Close</button>
+       <button id="venueDetailEditBtn" class="btn-edit" type="button" style="display:none; padding:7px 14px; font-size:0.82rem;">Edit Venue</button> <button id="closeVenueDetailBtn" class="btn-secondary" type="button">Close</button>
       </div>
     </div>
   </div>
@@ -2350,6 +2415,398 @@
       renderClassifieds();
       renderForum();
       renderUsefulLinks();
+// --- SUPABASE ALPHABETICAL A-Z FAQ + COMMENTS ---
+    let faqItemsData = [];
+    let faqCommentsData = [];
+    let activeFaqLetter = "ALL";
+    const openFaqIds = new Set();
+
+    async function loadFaqFromSupabase() {
+      if (!supabaseClient) {
+        renderFaq();
+        return;
+      }
+      try {
+        const [{ data: items, error: itemsErr }, { data: comments, error: comErr }] = await Promise.all([
+          supabaseClient.from("faq_items").select("*").order("q", { ascending: true }),
+          supabaseClient.from("faq_comments").select("*").order("created_at", { ascending: true })
+        ]);
+        if (!itemsErr && Array.isArray(items)) faqItemsData = items;
+        if (!comErr && Array.isArray(comments)) faqCommentsData = comments;
+      } catch (_) {}
+      renderFaq();
+    }
+
+    function renderFaq() {
+      const listEl = document.getElementById("faqList");
+      const letterBarEl = document.getElementById("faqLetterBar");
+      const searchEl = document.getElementById("faqSearchInput");
+      if (!listEl) return;
+
+      const sorted = [...faqItemsData].sort((a, b) =>
+        (a.q || "").localeCompare(b.q || "", undefined, { sensitivity: "base" })
+      );
+
+      if (letterBarEl) {
+        const letters = ["ALL", ...new Set(sorted.map((item) => (item.q || "").trim().charAt(0).toUpperCase()).filter(Boolean))];
+        letterBarEl.innerHTML = letters
+          .map((ltr) => {
+            const isActive = activeFaqLetter === ltr;
+            return `<button type="button" class="btn-secondary js-faq-letter" data-letter="${ltr}" style="padding:4px 10px; font-size:0.78rem; ${isActive ? "border-color:var(--neon-cyan); color:var(--neon-cyan); background:rgba(56,189,248,0.12);" : ""}">${ltr}</button>`;
+          })
+          .join("");
+      }
+
+      const query = (searchEl?.value || "").trim().toLowerCase();
+      const filtered = sorted.filter((item) => {
+        const firstLetter = (item.q || "").trim().charAt(0).toUpperCase();
+        const matchesLetter = activeFaqLetter === "ALL" || firstLetter === activeFaqLetter;
+        const matchesQuery =
+          !query ||
+          (item.q || "").toLowerCase().includes(query) ||
+          (item.a || "").toLowerCase().includes(query);
+        return matchesLetter && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">No FAQ entries match your filter.</div>`;
+        return;
+      }
+
+      const currentUserId = typeof currentUser !== "undefined" && currentUser ? currentUser.id : null;
+      const isAdmin = typeof isAdminUser === "function" && isAdminUser();
+
+      listEl.innerHTML = filtered
+        .map((item) => {
+          const itemIdStr = String(item.id);
+          const isOpen = openFaqIds.has(itemIdStr) ? "open" : "";
+          const comments = faqCommentsData.filter((c) => String(c.faq_id) === itemIdStr);
+
+          const adminControls = isAdmin
+            ? `<div style="display:flex; gap:6px; margin-top:10px;">
+                 <button type="button" class="btn-edit js-edit-faq" data-faq-id="${escapeHtml(itemIdStr)}">Edit FAQ</button>
+                 <button type="button" class="btn-secondary js-delete-faq" data-faq-id="${escapeHtml(itemIdStr)}" style="border-color:rgba(255,42,133,0.55); color:#ff7ab2;">Delete</button>
+               </div>`
+            : "";
+
+          const commentsHtml = comments.length
+            ? comments
+                .map((c) => {
+                  const canDel = isAdmin || (currentUserId && c.user_id === currentUserId);
+                  const dateLabel = c.created_at ? new Date(c.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+                  return `
+                    <div style="background:rgba(9,11,22,0.65); border:1px solid var(--border-subtle); border-radius:8px; padding:8px 12px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                      <div>
+                        <div style="font-size:0.75rem; color:var(--neon-cyan); font-weight:600;">
+                          ${escapeHtml(c.author_name || "Member")} <span style="color:var(--text-muted); font-weight:400;">• ${escapeHtml(dateLabel)}</span>
+                        </div>
+                        <div style="font-size:0.86rem; color:var(--text-primary); margin-top:3px; line-height:1.45;">${escapeHtml(c.body)}</div>
+                      </div>
+                      ${canDel ? `<button type="button" class="btn-secondary js-delete-faq-comment" data-comment-id="${escapeHtml(String(c.id))}" style="padding:2px 7px; font-size:0.72rem; color:#ff7ab2;">✕</button>` : ""}
+                    </div>
+                  `;
+                })
+                .join("")
+            : `<div style="font-size:0.8rem; color:var(--text-muted);">No community tips yet—be the first to add one below!</div>`;
+
+          return `
+            <details class="js-faq-details" data-faq-id="${escapeHtml(itemIdStr)}" ${isOpen} style="background:var(--card-bg, rgba(15,23,42,0.85)); border:1px solid var(--border-subtle); border-radius:12px; padding:12px 16px;">
+              <summary style="cursor:pointer; font-weight:700; font-size:0.96rem; color:var(--text-primary); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <span>${escapeHtml(item.q)}</span>
+                <span style="font-size:0.75rem; color:var(--text-muted); font-weight:500; flex-shrink:0;">
+                  ${comments.length ? `💬 ${comments.length} · ` : ""}<span style="color:var(--neon-cyan); font-size:1.05rem;">+</span>
+                </span>
+              </summary>
+              <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-subtle);">
+                <p style="font-size:0.9rem; line-height:1.55; color:var(--text-muted); white-space:pre-line;">${escapeHtml(item.a)}</p>
+                ${adminControls}
+                <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border-subtle);">
+                  <div style="font-size:0.8rem; font-weight:700; color:var(--text-primary); margin-bottom:8px;">Community Tips &amp; Comments (${comments.length})</div>
+                  <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
+                    ${commentsHtml}
+                  </div>
+                  <form class="js-faq-comment-form" data-faq-id="${escapeHtml(itemIdStr)}" style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <input type="text" name="commentBody" required maxlength="500" placeholder="Add a local tip, update, or question..." style="flex:1 1 220px; padding:8px 10px; border-radius:8px; border:1px solid var(--border-subtle); background:#090b16; color:var(--text-primary); font-size:0.85rem;" />
+                    <button type="submit" class="action-btn" style="padding:7px 14px; font-size:0.82rem;">Post</button>
+                  </form>
+                </div>
+              </div>
+            </details>
+          `;
+        })
+        .join("");
+    }
+
+    // FAQ Search & Letter Filter
+    document.getElementById("faqSearchInput")?.addEventListener("input", renderFaq);
+    document.getElementById("faqLetterBar")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".js-faq-letter");
+      if (!btn) return;
+      activeFaqLetter = btn.dataset.letter || "ALL";
+      renderFaq();
+    });
+
+    // Track open/closed accordion state
+    document.getElementById("faqList")?.addEventListener("toggle", (e) => {
+      const det = e.target.closest(".js-faq-details");
+      if (!det) return;
+      const id = det.dataset.faqId;
+      if (det.open) openFaqIds.add(id);
+      else openFaqIds.delete(id);
+    }, true);
+
+    // Post FAQ Comment
+    document.getElementById("faqList")?.addEventListener("submit", async (e) => {
+      const form = e.target.closest(".js-faq-comment-form");
+      if (!form) return;
+      e.preventDefault();
+      if (!requireRegisteredUser("comment on an FAQ")) return;
+
+      const faqId = Number(form.dataset.faqId);
+      const input = form.querySelector('input[name="commentBody"]');
+      const body = (input?.value || "").trim();
+      if (!body) return;
+
+      const authorName =
+        (typeof currentUser !== "undefined" && (currentUser?.user_metadata?.display_name || currentUser?.user_metadata?.full_name || currentUser?.email?.split("@")[0])) ||
+        "Member";
+
+      const newComment = {
+        faq_id: faqId,
+        author_name: authorName,
+        user_id: typeof currentUser !== "undefined" && currentUser ? currentUser.id : null,
+        body
+      };
+
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.from("faq_comments").insert([newComment]).select().single();
+        if (error) {
+          alert("Could not post comment: " + error.message);
+          return;
+        }
+        faqCommentsData.push(data || { id: Date.now(), created_at: new Date().toISOString(), ...newComment });
+      } else {
+        faqCommentsData.push({ id: Date.now(), created_at: new Date().toISOString(), ...newComment });
+      }
+
+      openFaqIds.add(String(faqId));
+      renderFaq();
+    });
+
+    // Admin Edit/Delete FAQ & Delete Comment clicks
+    document.getElementById("faqList")?.addEventListener("click", async (e) => {
+      const editBtn = e.target.closest(".js-edit-faq");
+      if (editBtn) {
+        if (!requireAdminUser("edit FAQs")) return;
+        const item = faqItemsData.find((x) => String(x.id) === String(editBtn.dataset.faqId));
+        if (!item) return;
+        document.getElementById("editFaqId").value = item.id;
+        document.getElementById("faqModalTitle").textContent = "Edit FAQ Entry";
+        document.getElementById("submitFaqBtn").textContent = "Save Changes";
+        document.getElementById("faqQuestionInput").value = item.q || "";
+        document.getElementById("faqAnswerInput").value = item.a || "";
+        document.getElementById("faqModal")?.classList.add("open");
+        return;
+      }
+
+      const delFaqBtn = e.target.closest(".js-delete-faq");
+      if (delFaqBtn) {
+        if (!requireAdminUser("delete FAQs")) return;
+        if (!confirm("Delete this FAQ entry and its comments?")) return;
+        const id = delFaqBtn.dataset.faqId;
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from("faq_items").delete().eq("id", id);
+          if (error) {
+            alert("Could not delete FAQ: " + error.message);
+            return;
+          }
+        }
+        faqItemsData = faqItemsData.filter((x) => String(x.id) !== String(id));
+        faqCommentsData = faqCommentsData.filter((c) => String(c.faq_id) !== String(id));
+        renderFaq();
+        return;
+      }
+
+      const delComBtn = e.target.closest(".js-delete-faq-comment");
+      if (delComBtn) {
+        const cid = delComBtn.dataset.commentId;
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from("faq_comments").delete().eq("id", cid);
+          if (error) {
+            alert("Could not delete comment: " + error.message);
+            return;
+          }
+        }
+        faqCommentsData = faqCommentsData.filter((c) => String(c.id) !== String(cid));
+        renderFaq();
+      }
+    });
+
+    // Admin Add/Edit FAQ Modal Controls
+    const faqModal = document.getElementById("faqModal");
+    const faqForm = document.getElementById("faqForm");
+    function closeFaqModal() {
+      faqModal?.classList.remove("open");
+    }
+
+    document.getElementById("openAddFaqBtn")?.addEventListener("click", () => {
+      if (!requireAdminUser("add FAQs")) return;
+      faqForm?.reset();
+      document.getElementById("editFaqId").value = "";
+      document.getElementById("faqModalTitle").textContent = "Add FAQ Entry";
+      document.getElementById("submitFaqBtn").textContent = "Save FAQ";
+      faqModal?.classList.add("open");
+    });
+    document.getElementById("closeFaqModalBtn")?.addEventListener("click", closeFaqModal);
+    document.getElementById("cancelFaqBtn")?.addEventListener("click", closeFaqModal);
+    faqModal?.addEventListener("click", (e) => {
+      if (e.target === faqModal) closeFaqModal();
+    });
+
+    faqForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!requireAdminUser("save FAQs")) return;
+      const editId = document.getElementById("editFaqId").value.trim();
+      const payload = {
+        q: document.getElementById("faqQuestionInput").value.trim(),
+        a: document.getElementById("faqAnswerInput").value.trim()
+      };
+
+      if (editId) {
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from("faq_items").update(payload).eq("id", editId);
+          if (error) {
+            alert("Could not update FAQ: " + error.message);
+            return;
+          }
+        }
+        faqItemsData = faqItemsData.map((x) => (String(x.id) === String(editId) ? { ...x, ...payload } : x));
+      } else {
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient.from("faq_items").insert([payload]).select().single();
+          if (error) {
+            alert("Could not save FAQ: " + error.message);
+            return;
+          }
+          faqItemsData.push(data || { id: Date.now(), ...payload });
+        } else {
+          faqItemsData.push({ id: Date.now(), ...payload });
+        }
+      }
+
+      closeFaqModal();
+      renderFaq();
+    });
+
+    loadFaqFromSupabase();
+// --- ALPHABETICAL A-Z FAQ ---
+ const FAQ_ITEMS = [
+   {
+     q: "Airport Transfers: How do I get from Faro Airport (FAO) to Albufeira?",
+     a: "Faro Airport is about 35–40 minutes from Albufeira. Options include pre-booked shared or private transfers, Uber/Bolt (usually €30–€45), official airport taxis (~€45–€55), or Vamus Algarve regional buses (Line 56/57 or connecting via Faro Bus Terminal)."
+   },
+   {
+     q: "ATMs & Cash: Which ATMs should I use to avoid high fees?",
+     a: "Look for official Portuguese Multibanco (MB) machines attached to banks—they do not charge extra operator fees. Avoid standalone tourist ATMs (such as Euronet) that add high conversion markups, and always choose to be charged in Euros (EUR) rather than your home currency."
+   },
+   {
+     q: "Beaches: Which beaches are closest to Old Town and The Strip?",
+     a: "Praia dos Pescadores (Fishermen's Beach) and Praia do Túnel sit directly in front of Albufeira Old Town. Further east, Praia da Oura and Praia de Santa Eulália are closest to Areias de São João (The Strip). For dramatic cliffs, head west to Praia de São Rafael or Praia da Galé."
+   },
+   {
+     q: "Buses (GIRO & Vamus): How do local and regional buses work?",
+     a: "GIRO operates the local Albufeira town routes (Blue, Red, Green, and Orange lines) connecting Old Town, The Strip, the Bus Terminal, and shopping areas. Vamus Algarve operates intercity buses across the Algarve (Faro, Vilamoura, Portimão, Lagos). You can pay cash onboard or use the Vamus app/pass."
+   },
+   {
+     q: "Drinking Water: Is tap water safe to drink in Albufeira?",
+     a: "Yes—municipal tap water in Albufeira is treated and safe to drink, though it has a slightly mineral taste in some buildings. Many residents use a simple filter jug or buy bottled water for taste."
+   },
+   {
+     q: "Pharmacies (Farmácias): Where can I find an open or 24-hour pharmacy?",
+     a: "Look for the green illuminated cross sign. Standard hours are roughly 09:00–19:00 (some close for lunch). Every town has a rotating duty pharmacy (Farmácia de Serviço) open overnight—the nearest open duty pharmacy is always posted on the door of every closed pharmacy."
+   },
+   {
+     q: "Supermarkets: Where are the main grocery stores in Albufeira?",
+     a: "Major supermarkets include Pingo Doce (near Avenida dos Descobrimentos and Bela Vista), Continente Modelo (Albufeira Shopping / Modelo), Aldi, and Lidl. Smaller mini-markets (minimercados) are dotted throughout Old Town and Oura."
+   },
+   {
+     q: "Taxis, Uber & Bolt: Do ride-hailing apps work in Albufeira?",
+     a: "Yes—both Uber and Bolt operate widely across Albufeira and the Algarve and are usually cheaper than street-hailed taxis. During peak summer nights or major events, wait times can stretch, so allow extra buffer time."
+   },
+   {
+     q: "Tipping: Is tipping expected in restaurants and bars?",
+     a: "Tipping is appreciated for good service but not mandatory. Rounding up the bill or leaving 5%–10% in sit-down restaurants is standard practice in Portugal."
+   },
+   {
+     q: "Train Station (Albufeira–Ferreiras): How far is it from the beach?",
+     a: "The Albufeira–Ferreiras train station is located about 6 km north of the coast in Ferreiras—not within walking distance of Old Town. Connect from the station via GIRO local bus, taxi, Bolt, or Uber (about 10–12 minutes)."
+   }
+ ];
+
+ let activeFaqLetter = "ALL";
+
+ function renderFaq() {
+   const listEl = document.getElementById("faqList");
+   const letterBarEl = document.getElementById("faqLetterBar");
+   const searchEl = document.getElementById("faqSearchInput");
+   if (!listEl) return;
+
+   const sorted = [...FAQ_ITEMS].sort((a, b) =>
+     a.q.localeCompare(b.q, undefined, { sensitivity: "base" })
+   );
+
+   if (letterBarEl) {
+     const letters = ["ALL", ...new Set(sorted.map((item) => item.q.trim().charAt(0).toUpperCase()))];
+     letterBarEl.innerHTML = letters
+       .map((ltr) => {
+         const isActive = activeFaqLetter === ltr;
+         return `<button type="button" class="btn-secondary js-faq-letter" data-letter="${ltr}" style="padding:4px 10px; font-size:0.78rem; ${isActive ? "border-color:var(--neon-cyan); color:var(--neon-cyan); background:rgba(56,189,248,0.12);" : ""}">${ltr}</button>`;
+       })
+       .join("");
+   }
+
+   const query = (searchEl?.value || "").trim().toLowerCase();
+   const filtered = sorted.filter((item) => {
+     const firstLetter = item.q.trim().charAt(0).toUpperCase();
+     const matchesLetter = activeFaqLetter === "ALL" || firstLetter === activeFaqLetter;
+     const matchesQuery =
+       !query ||
+       item.q.toLowerCase().includes(query) ||
+       item.a.toLowerCase().includes(query);
+     return matchesLetter && matchesQuery;
+   });
+
+   if (!filtered.length) {
+     listEl.innerHTML = `<div class="empty-state">No FAQ entries match your filter.</div>`;
+     return;
+   }
+
+   listEl.innerHTML = filtered
+     .map(
+       (item) => `
+         <details style="background:var(--card-bg, rgba(15,23,42,0.85)); border:1px solid var(--border-subtle); border-radius:12px; padding:12px 16px;">
+           <summary style="cursor:pointer; font-weight:700; font-size:0.96rem; color:var(--text-primary); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+             <span>${escapeHtml(item.q)}</span>
+             <span style="color:var(--neon-cyan); font-size:1.1rem; flex-shrink:0;">+</span>
+           </summary>
+           <p style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-subtle); font-size:0.9rem; line-height:1.55; color:var(--text-muted);">
+             ${escapeHtml(item.a)}
+           </p>
+         </details>
+       `
+     )
+     .join("");
+ }
+
+ document.getElementById("faqSearchInput")?.addEventListener("input", renderFaq);
+ document.getElementById("faqLetterBar")?.addEventListener("click", (e) => {
+   const btn = e.target.closest(".js-faq-letter");
+   if (!btn) return;
+   activeFaqLetter = btn.dataset.letter || "ALL";
+   renderFaq();
+ });
+
+ renderFaq();
       renderSidebarWidgets();
     }
 
@@ -2462,6 +2919,12 @@ function requireAdminUser(actionLabel) {
     nelsonEditBtn.style.display = isAdminUser() ? "inline-block" : "none";
   }
   renderEvents();
+renderVenues();
+const addFaqBtn = document.getElementById("openAddFaqBtn");
+  if (addFaqBtn) {
+    addFaqBtn.style.display = isAdminUser() ? "inline-flex" : "none";
+  }
+  if (typeof renderFaq === "function") renderFaq();
   renderClassifieds();
   renderForum();
 }
@@ -3103,7 +3566,13 @@ const SEED_VENUES = [
               address: v.address || "Albufeira, Algarve",
               lat: Number(v.lat) || 37.0955,
               lng: Number(v.lng) || -8.2505,
-              category: v.category || "Venue"
+              category: v.category || "Venue",
+lat: Number(v.lat) || 37.0955,
+            lng: Number(v.lng) || -8.2505,
+            category: v.category || "Venue",
+            website: v.website || "",
+            logo_url: v.logo_url || ""
+          }));
             }));
           }
         } catch (_) {}
@@ -3598,6 +4067,24 @@ opt.textContent = v.zone ? `${v.name} (${v.zone})` : v.name;
       document.getElementById("venueDetailTitle").textContent = venueObj.name || "Venue";
       document.getElementById("venueDetailAddress").textContent = venueObj.address || `${venueObj.name}, Albufeira, Portugal`;
       document.getElementById("venueDetailGmapsLink").href = buildGoogleMapsUrl(venueObj);
+const webLinkEl = document.getElementById("venueDetailWebsiteLink");
+   if (webLinkEl) {
+     if (venueObj.website) {
+       webLinkEl.href = venueObj.website;
+       webLinkEl.style.display = "inline-flex";
+     } else {
+       webLinkEl.style.display = "none";
+     }
+   }
+   const detailEditBtn = document.getElementById("venueDetailEditBtn");
+   if (detailEditBtn) {
+     detailEditBtn.style.display = isAdminUser() ? "inline-flex" : "none";
+     detailEditBtn.onclick = () => {
+       const v = currentDetailVenue;
+       closeVenueDetailModal();
+       if (v) window.openEditVenueModal(v.id);
+     };
+   }
 
       const eventsListEl = document.getElementById("venueDetailEventsList");
       const vEvents = Array.isArray(venueObj.events) ? venueObj.events : [];
@@ -3917,7 +4404,16 @@ const venueSearchInput = document.getElementById("venueDirectorySearchInput");
           const eventBadges = v.events
             .map((e) => `<span class="vice-sticker sticker-amber">${escapeHtml(e.title)}</span>`)
             .join(" ");
-          const gmapsUrl = buildGoogleMapsUrl(v);
+      const gmapsUrl = buildGoogleMapsUrl(v);
+          const logoHtml = v.logo_url
+            ? `<img src="${escapeHtml(v.logo_url)}" alt="${escapeHtml(v.name)} logo" style="width:44px; height:44px; object-fit:contain; border-radius:9px; background:#090b16; border:1px solid var(--border-subtle); flex-shrink:0;" />`
+            : "";
+          const websiteBtnHtml = v.website
+            ? `<a class="btn-secondary js-stop-prop" href="${escapeHtml(v.website)}" target="_blank" rel="noopener noreferrer">Website ↗</a>`
+            : "";
+          const editVenueBtnHtml = isAdminUser()
+            ? `<button class="btn-edit js-edit-venue js-stop-prop" type="button" data-venue-id="${escapeHtml(String(v.id))}">${t("event.editBtn")}</button>`
+            : "";
           return `
             <article class="card venue-card-clickable js-open-venue" data-venue-idx="${idx}" title="Click to view venue card, map &amp; events">
               <div class="card-body">
@@ -3925,13 +4421,20 @@ const venueSearchInput = document.getElementById("venueDirectorySearchInput");
                   <span>${escapeHtml(v.zone || "Albufeira")}</span>
                   <span class="badge">${escapeHtml(v.category || "Venue")}</span>
                 </div>
-                <h3 class="card-title">${escapeHtml(v.name)}</h3>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  ${logoHtml}
+                  <h3 class="card-title" style="margin:0;">${escapeHtml(v.name)}</h3>
+                </div>
                 <p class="card-text">${escapeHtml(v.address || "")}</p>
                 ${v.description ? `<p class="card-text">${escapeHtml(v.description)}</p>` : ""}
                 ${eventBadges ? `<div class="card-tags">${eventBadges}</div>` : ""}
-                <div class="card-actions">
+                <div class="card-actions" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-top:auto; padding-top:8px;">
                   <span class="coords-tag">GPS: ${v.lat.toFixed(4)}, ${v.lng.toFixed(4)}</span>
-                  <a class="link-btn js-stop-prop" href="${gmapsUrl}" target="_blank" rel="noopener">Google Maps ↗</a>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    ${websiteBtnHtml}
+                    <a class="link-btn js-stop-prop" href="${gmapsUrl}" target="_blank" rel="noopener">Google Maps ↗</a>
+                    ${editVenueBtnHtml}
+                  </div>
                 </div>
               </div>
             </article>
@@ -4596,11 +5099,89 @@ if (lookupVenueCoordsBtn) {
     const venueModal = document.getElementById("venueModal");
     const venueForm = document.getElementById("venueForm");
 
+   const venueLogoFileInput = document.getElementById("venueLogoFileInput");
+    const venueLogoUrlInput = document.getElementById("venueLogoUrlInput");
+    const venueLogoPreviewWrap = document.getElementById("venueLogoPreviewWrap");
+    const venueLogoPreview = document.getElementById("venueLogoPreview");
+    const venueLogoFileName = document.getElementById("venueLogoFileName");
+
+    venueLogoFileInput?.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        alert("Please choose a logo under 2 MB.");
+        venueLogoFileInput.value = "";
+        return;
+      }
+      if (supabaseClient && supabaseClient.storage) {
+        const ext = (file.name.split(".").pop() || "png").toLowerCase();
+        const filePath = `logos/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const { error: upErr } = await supabaseClient.storage
+          .from("venue-logos")
+          .upload(filePath, file, { upsert: true });
+        if (!upErr) {
+          const { data: pubData } = supabaseClient.storage.from("venue-logos").getPublicUrl(filePath);
+          venueLogoUrlInput.value = pubData?.publicUrl || "";
+          venueLogoPreview.src = venueLogoUrlInput.value;
+          venueLogoFileName.textContent = file.name;
+          venueLogoPreviewWrap.style.display = "flex";
+          return;
+        }
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        venueLogoUrlInput.value = reader.result || "";
+        venueLogoPreview.src = venueLogoUrlInput.value;
+        venueLogoFileName.textContent = file.name;
+        venueLogoPreviewWrap.style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("clearVenueLogoBtn")?.addEventListener("click", () => {
+      if (venueLogoFileInput) venueLogoFileInput.value = "";
+      if (venueLogoUrlInput) venueLogoUrlInput.value = "";
+      if (venueLogoPreview) venueLogoPreview.src = "";
+      if (venueLogoFileName) venueLogoFileName.textContent = "";
+      if (venueLogoPreviewWrap) venueLogoPreviewWrap.style.display = "none";
+    });
+
     function openVenueModal() {
       if (!requireRegisteredUser("add a venue")) return;
       venueForm.reset();
+      document.getElementById("editVenueId").value = "";
+      document.getElementById("venueModalTitle").textContent = "Add Venue";
+      document.getElementById("submitVenueBtn").textContent = "Save Venue";
+      venueLogoUrlInput.value = "";
+      venueLogoPreviewWrap.style.display = "none";
       venueModal.classList.add("open");
     }
+
+    window.openEditVenueModal = function (venueId) {
+      if (!requireAdminUser("edit venues")) return;
+      const v = venuesData.find((item) => String(item.id) === String(venueId));
+      if (!v) return;
+      venueForm.reset();
+      document.getElementById("editVenueId").value = v.id;
+      document.getElementById("venueModalTitle").textContent = "Edit Venue";
+      document.getElementById("submitVenueBtn").textContent = "Save Changes";
+      document.getElementById("venueNameInput").value = v.name || "";
+      document.getElementById("venueZoneInput").value = v.zone || "Albufeira";
+      document.getElementById("venueCategoryInput").value = v.category || "Bar";
+      document.getElementById("venueAddressInput").value = v.address || "";
+      document.getElementById("venueLatInput").value = v.lat ?? 37.0955;
+      document.getElementById("venueLngInput").value = v.lng ?? -8.2505;
+      document.getElementById("venueWebsiteInput").value = v.website || "";
+      venueLogoUrlInput.value = v.logo_url || "";
+      if (v.logo_url) {
+        venueLogoPreview.src = v.logo_url;
+        venueLogoFileName.textContent = "Current logo";
+        venueLogoPreviewWrap.style.display = "flex";
+      } else {
+        venueLogoPreviewWrap.style.display = "none";
+      }
+      venueModal.classList.add("open");
+    };
 
     function closeVenueModal() {
       venueModal.classList.remove("open");
@@ -4613,41 +5194,53 @@ if (lookupVenueCoordsBtn) {
       if (e.target === venueModal) closeVenueModal();
     });
 
-    document.getElementById("lookupVenueCoordsBtn").addEventListener("click", async () => {
-      const addr = document.getElementById("venueAddressInput").value.trim() || document.getElementById("venueNameInput").value.trim();
-      if (!addr) return;
-      try {
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(addr + ", Albufeira, Portugal")}`
-        );
-        const json = await res.json();
-        if (Array.isArray(json) && json[0]) {
-          document.getElementById("venueLatInput").value = Number(json[0].lat).toFixed(6);
-          document.getElementById("venueLngInput").value = Number(json[0].lon).toFixed(6);
-        }
-      } catch (_) {}
-    });
-
     venueForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!requireRegisteredUser("save a venue")) return;
-      const newVenue = {
-        id: Date.now(),
+      const editId = document.getElementById("editVenueId").value.trim();
+      const rawWeb = document.getElementById("venueWebsiteInput").value.trim();
+      const normalizedWeb = rawWeb && !/^https?:\/\//i.test(rawWeb) ? `https://${rawWeb}` : rawWeb;
+
+      const payload = {
         name: document.getElementById("venueNameInput").value.trim(),
         zone: document.getElementById("venueZoneInput").value,
         category: document.getElementById("venueCategoryInput").value.trim() || "Venue",
         address: document.getElementById("venueAddressInput").value.trim() || "Albufeira, Portugal",
         lat: Number(document.getElementById("venueLatInput").value) || 37.0955,
-        lng: Number(document.getElementById("venueLngInput").value) || -8.2505
+        lng: Number(document.getElementById("venueLngInput").value) || -8.2505,
+        website: normalizedWeb,
+        logo_url: venueLogoUrlInput.value || ""
       };
-      if (supabaseClient) {
-        try { await supabaseClient.from("directory").insert([newVenue]); } catch (_) {}
+
+      if (editId) {
+        if (!requireAdminUser("edit venues")) return;
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from("directory").update(payload).eq("id", editId);
+          if (error) {
+            alert("Could not update venue: " + error.message);
+            return;
+          }
+        }
+        venuesData = venuesData.map((v) => (String(v.id) === String(editId) ? { ...v, ...payload, id: v.id } : v));
+      } else {
+        const newVenue = { id: Date.now(), ...payload };
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient.from("directory").insert([payload]).select().single();
+          if (error) {
+            alert("Could not save venue: " + error.message);
+            return;
+          }
+          if (data && data.id) newVenue.id = data.id;
+        }
+        venuesData.push(newVenue);
       }
-      venuesData.push(newVenue);
+
       populateVenueDatalist();
       closeVenueModal();
       syncMapDateInputs();
       renderVenues();
+      initHomeMap();
+      initOrUpdateMap();
     });
 
     // Classifieds Modal & Form
@@ -5537,8 +6130,10 @@ if (brandMascotImg) {
           return;
         }
 
-        if (data?.user && !data?.session) {
-          if (statusEl) statusEl.textContent = "Account created! Check your email to confirm your address before logging in.";
+      if (data?.user && !data?.session) {
+          if (statusEl) statusEl.textContent = "";
+          closeMemberModal();
+          alert("Success! Please check your email to confirm your account.");
           return;
         }
 
@@ -6015,6 +6610,12 @@ document.addEventListener("click", (e) => {
     return;
   }
 
+const editVenueBtn = e.target.closest(".js-edit-venue");
+  if (editVenueBtn) {
+    e.stopPropagation();
+    window.openEditVenueModal(editVenueBtn.dataset.venueId);
+    return;
+  }
   const openVenue = e.target.closest(".js-open-venue");
   if (openVenue) {
     window.openVenueCardByIndex(Number(openVenue.dataset.venueIdx));
