@@ -1837,6 +1837,13 @@
       </div>
 
       <p id="eventDetailDesc" style="font-size:0.92rem; color:var(--text-muted); white-space:pre-line;"></p>
+<div id="eventDetailShareBar" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border-subtle);">
+  <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-right:2px;">Share:</span>
+  <a id="shareEventFacebookBtn" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="background:rgba(24,119,242,0.18); border-color:rgba(24,119,242,0.55); color:#7cb3ff;">Facebook</a>
+  <a id="shareEventWhatsappBtn" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="background:rgba(37,211,102,0.16); border-color:rgba(37,211,102,0.55); color:#5ef094;">WhatsApp</a>
+  <button id="shareEventCopyBtn" class="btn-secondary" type="button">Copy for Instagram</button>
+  <button id="shareEventNativeBtn" class="btn-secondary" type="button">More apps</button>
+</div>
 
       <div class="modal-actions">
         <button id="eventDetailDeleteBtn" class="btn-secondary" type="button" style="display:none; border-color:rgba(255,42,133,0.55); color:#ff7ab2;">Delete Event</button>
@@ -3431,6 +3438,17 @@
       renderEmergencyContacts();
       initHomeMap();
       await automatePastEventsCleanup();
+
+// Auto-open a shared event link like #events/123
+const sharedHash = (window.location.hash || "").match(/^#events\/([^/]+)$/i);
+if (sharedHash && sharedHash[1]) {
+  const sharedEventId = decodeURIComponent(sharedHash[1]);
+  setTimeout(() => {
+    if (typeof window.openEventDetailModal === "function") {
+      window.openEventDetailModal(sharedEventId);
+    }
+  }, 150);
+}
     }
 
     function normalizeVenueDedupeKey(name) {
@@ -3831,6 +3849,53 @@
       document.getElementById("eventDetailVenueText").textContent = `${venueObj.name}${venueObj.zone ? " — " + venueObj.zone : ""}`;
       document.getElementById("eventDetailGmapsLink").href = buildGoogleMapsUrl(venueObj);
       document.getElementById("eventDetailDesc").textContent = ev.desc || "";
+
+// --- Share buttons setup ---
+const shareUrl = `${window.location.origin}${window.location.pathname}#events/${encodeURIComponent(String(ev.id))}`;
+const shareSummary = `${ev.title || "Event"} — ${venueObj.name}${ev.date ? ` (${ev.date}${ev.time ? " • " + ev.time : ""})` : ""}`;
+const shareText = `${shareSummary}\nFind it on Albufeira Pulse: ${shareUrl}`;
+
+const fbBtn = document.getElementById("shareEventFacebookBtn");
+if (fbBtn) {
+  fbBtn.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareSummary)}`;
+}
+
+const waBtn = document.getElementById("shareEventWhatsappBtn");
+if (waBtn) {
+  waBtn.href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+}
+
+const copyBtn = document.getElementById("shareEventCopyBtn");
+if (copyBtn) {
+  copyBtn.textContent = "Copy for Instagram";
+  copyBtn.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => { copyBtn.textContent = "Copy for Instagram"; }, 2000);
+    } catch (_) {
+      alert("Copy this text for Instagram:\n\n" + shareText);
+    }
+  };
+}
+
+const nativeBtn = document.getElementById("shareEventNativeBtn");
+if (nativeBtn) {
+  if (navigator.share) {
+    nativeBtn.style.display = "inline-flex";
+    nativeBtn.onclick = async () => {
+      try {
+        await navigator.share({
+          title: ev.title || "Albufeira Pulse Event",
+          text: shareSummary,
+          url: shareUrl
+        });
+      } catch (_) {}
+    };
+  } else {
+    nativeBtn.style.display = "none";
+  }
+}
 
       const posterWrap = document.getElementById("eventDetailPosterWrap");
       const posterImg = document.getElementById("eventDetailPosterImg");
