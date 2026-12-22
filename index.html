@@ -1931,9 +1931,8 @@
 
           <div class="form-group">
             <label for="eventVenue">Venue *</label>
-            <select id="eventVenue" name="venueName" required>
-              <option value="">Select venue...</option>
-            </select>
+            <input id="eventVenue" name="venueName" list="eventVenueDatalist" type="text" autocomplete="off" required placeholder="Type to search venue (e.g., P...)" />
+            <datalist id="eventVenueDatalist"></datalist>
             <button id="addVenueFirstFromEventBtn" class="btn-secondary" type="button" style="margin-top:4px; align-self:flex-start;">
               + Venue not listed? Add Venue First
             </button>
@@ -3498,21 +3497,17 @@ if (sharedHash && sharedHash[1]) {
 
     function populateVenueDatalist() {
       venuesData = dedupeVenuesList(venuesData);
-      const select = document.getElementById("eventVenue");
-      if (!select) return;
-      const previousValue = select.value;
-      select.innerHTML = '<option value="">Select venue...</option>';
+      const datalist = document.getElementById("eventVenueDatalist");
+      if (!datalist) return;
+      datalist.innerHTML = "";
       [...venuesData]
         .sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }))
         .forEach((v) => {
           const opt = document.createElement("option");
           opt.value = v.name;
-          opt.textContent = v.zone ? `${v.name} (${v.zone})` : v.name;
-          select.appendChild(opt);
+          if (v.zone) opt.label = v.zone;
+          datalist.appendChild(opt);
         });
-      if (previousValue) {
-        select.value = previousValue;
-      }
     }
 
     function escapeHtml(str) {
@@ -4757,15 +4752,7 @@ if (nativeBtn) {
       document.getElementById("editEventId").value = ev.id;
       document.getElementById("eventTitle").value = ev.title || "";
       document.getElementById("eventZone").value = ev.zone || "Albufeira";
-      const venueSelect = document.getElementById("eventVenue");
-      const targetVenue = ev.venueName || "";
-      if (targetVenue && ![...venueSelect.options].some((o) => o.value === targetVenue)) {
-        const fallbackOpt = document.createElement("option");
-        fallbackOpt.value = targetVenue;
-        fallbackOpt.textContent = targetVenue;
-        venueSelect.appendChild(fallbackOpt);
-      }
-      venueSelect.value = targetVenue;
+     document.getElementById("eventVenue").value = ev.venueName || "";
       document.getElementById("eventDate").value = normalizeDateKey(ev.date) || getLocalTodayIso();
       document.getElementById("eventTime").value = ev.time || "14:00";
       document.getElementById("eventFee").value = ev.fee || "Free";
