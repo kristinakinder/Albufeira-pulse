@@ -2540,10 +2540,17 @@
                   <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
                     ${commentsHtml}
                   </div>
-                  <form class="js-faq-comment-form" data-faq-id="${escapeHtml(itemIdStr)}" style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <input type="text" name="commentBody" required maxlength="500" placeholder="Add a local tip, update, or question..." style="flex:1 1 220px; padding:8px 10px; border-radius:8px; border:1px solid var(--border-subtle); background:#090b16; color:var(--text-main); font-size:0.85rem;" />
-                    <button type="submit" class="action-btn" style="padding:7px 14px; font-size:0.82rem;">Post</button>
-                  </form>
+             ${
+                    isRegisteredUserLoggedIn()
+                      ? `<form class="js-faq-comment-form" data-faq-id="${escapeHtml(itemIdStr)}" style="display:flex; gap:8px; flex-wrap:wrap;">
+                          <input type="text" name="commentBody" required maxlength="500" placeholder="${currentLang === "pt" ? "Adiciona uma dica, atualização ou pergunta..." : "Add a local tip, update, or question..."}" style="flex:1 1 220px; padding:8px 10px; border-radius:8px; border:1px solid var(--border-subtle); background:#090b16; color:var(--text-main); font-size:0.85rem;" />
+                          <button type="submit" class="action-btn" style="padding:7px 14px; font-size:0.82rem;">${currentLang === "pt" ? "Publicar" : "Post"}</button>
+                        </form>`
+                      : `<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:rgba(9,11,22,0.65); border:1px dashed var(--border-subtle); border-radius:8px; padding:8px 12px;">
+                          <span style="font-size:0.82rem; color:var(--text-muted);">${currentLang === "pt" ? "Inicia sessão para partilhar uma dica ou comentar." : "Log in or sign up to add a tip or comment."}</span>
+                          <button type="button" class="btn-secondary" onclick="openMemberModal('login')" style="padding:5px 12px; font-size:0.78rem;">${currentLang === "pt" ? "Entrar / Registar" : "Log In / Sign Up"}</button>
+                        </div>`
+                  }
                 </div>
               </div>
             </details>
@@ -4574,7 +4581,8 @@ if (nativeBtn) {
               </div>`
             : "";
 
-          const replyBoxHtml = `
+         const replyBoxHtml = isRegisteredUserLoggedIn()
+            ? `
             <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
               <input
                 id="forumReplyInput-${safeId}"
@@ -4590,6 +4598,12 @@ if (nativeBtn) {
                 data-thread-id="${safeId}"
                 style="padding:7px 14px; font-size:0.84rem; white-space:nowrap;"
               >${currentLang === "pt" ? "Responder" : "Reply"}</button>
+            </div>
+          `
+            : `
+            <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:rgba(9,11,22,0.65); border:1px dashed var(--border-subtle); border-radius:10px; padding:8px 12px;">
+              <span style="font-size:0.82rem; color:var(--text-muted);">${currentLang === "pt" ? "Inicia sessão para responder." : "Log in or sign up to reply."}</span>
+              <button type="button" class="btn-secondary" onclick="openMemberModal('login')" style="padding:5px 12px; font-size:0.78rem;">${currentLang === "pt" ? "Entrar / Registar" : "Log In / Sign Up"}</button>
             </div>
           `;
 
