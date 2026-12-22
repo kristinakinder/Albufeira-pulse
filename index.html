@@ -1436,6 +1436,7 @@
         <div class="event-search-field">
           <label for="searchVenueInput">Venue</label>
           <input id="searchVenueInput" list="albufeiraVenueList" type="search" placeholder="Any venue or keyword..." />
+<datalist id="albufeiraVenueList"></datalist>
         </div>
         <div class="event-search-field">
           <label for="searchDateInput">Date</label>
@@ -3495,19 +3496,23 @@ if (sharedHash && sharedHash[1]) {
       return result;
     }
 
-    function populateVenueDatalist() {
+ function populateVenueDatalist() {
       venuesData = dedupeVenuesList(venuesData);
-      const datalist = document.getElementById("eventVenueDatalist");
-      if (!datalist) return;
-      datalist.innerHTML = "";
-      [...venuesData]
-        .sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }))
-        .forEach((v) => {
+      const sorted = [...venuesData].sort((a, b) =>
+        String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" })
+      );
+
+      ["albufeiraVenueList", "eventVenueDatalist"].forEach((listId) => {
+        const datalist = document.getElementById(listId);
+        if (!datalist) return;
+        datalist.innerHTML = "";
+        sorted.forEach((v) => {
           const opt = document.createElement("option");
           opt.value = v.name;
           if (v.zone) opt.label = v.zone;
           datalist.appendChild(opt);
         });
+      });
     }
 
     function escapeHtml(str) {
